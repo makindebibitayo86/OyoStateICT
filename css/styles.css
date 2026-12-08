@@ -50,7 +50,7 @@ input.bad,select.bad,textarea.bad{border-color:var(--red);background:#fdecea}
 #app[hidden]{display:none}
 @media(max-width:640px){.grid{grid-template-columns:1fr}.f,.f.third{grid-column:1/-1}.panel{padding:18px}.sum{grid-template-columns:1fr}.sum dt{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media print{nav.site,footer.site,.guide,.tabs,.nav,.bar,#print{display:none}.done{padding:10px}}
+@media print{nav.site,footer.site,.guide,.tabs,.nav,.bar,.done-actions,.toast{display:none!important}body{background:#fff}.done{padding:10px}}
 
 nav.site{background:linear-gradient(180deg,#7a2638 0%,#6d1f2e 55%,#5e1927 100%);color:#fff;border-bottom:3px solid var(--gold);box-shadow:0 4px 18px rgba(53,13,24,.35);position:relative;z-index:20}
 nav.site .in{max-width:1100px;margin:0 auto;padding:0 24px;min-height:68px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
@@ -140,9 +140,80 @@ footer.site .in{max-width:1100px;margin:0 auto;padding:34px 24px 0}
 .field-group{margin:0 0 24px;padding:0 0 20px;border-bottom:1px solid var(--line)}.field-group:last-child{border-bottom:0;padding-bottom:0;margin-bottom:8px}.field-group h3{margin:0 0 13px;color:var(--wine);font:700 1.12rem "Crimson Pro",Georgia,serif;letter-spacing:.01em}.field-group .grid{row-gap:14px}
 @media(max-width:640px){.form-heading h1{font-size:1.7rem}}
 
-/* Date entry uses explicit Day / Month / Year controls. */
-.date-parts{display:grid;grid-template-columns:.85fr 1.5fr 1fr;gap:8px;min-width:0}
-.date-parts select{min-width:0;padding:9px 8px}
+/* Date entry uses Day / Month / Year dropdowns, so every list opens in full and only valid values can be picked. */
+.date-parts{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr) minmax(0,1.15fr);gap:8px;min-width:0}
+.date-parts select{min-width:0;padding:9px 30px 9px 12px;text-align:left;text-overflow:ellipsis;background-position:right 11px center}
 .date-parts input[type=hidden]{display:none}
 .f.row-pair{grid-column:span 3}
-@media(max-width:640px){.f.row-pair{grid-column:1/-1}.date-parts{grid-template-columns:.85fr 1.4fr 1fr;gap:6px}}
+@media(max-width:640px){.f.row-pair{grid-column:1/-1}.date-parts{gap:6px}.date-parts select{padding:9px 26px 9px 9px;font-size:.95rem;background-position:right 8px center}}
+
+/* Dropdown arrow: custom chevron with breathing room from the right edge. */
+select{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%237a2638' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 18px center;background-size:14px 9px}
+select:disabled{opacity:1;background-color:#faf6f7}
+
+/* Filled and valid fields turn green (colour only, no size change). */
+input.ok:not([type=checkbox]),select.ok,textarea.ok{border-color:#2e8b57;background-color:#e9f7ee}
+input.ok:focus,select.ok:focus,textarea.ok:focus{border-color:var(--wine)}
+.checks label.ok{border-color:#2e8b57;background:#e9f7ee}
+
+/* Review & Submit: identity header with passport photo, then grouped tables */
+.rv-top{display:flex;gap:22px;align-items:center;padding:18px;margin:0 0 22px;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:8px;background:var(--tint)}
+.rv-photo{margin:0;flex:0 0 140px;text-align:center}
+.rv-photo img,.rv-photo-empty{width:140px;height:175px;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
+.rv-photo img{object-fit:cover}
+.rv-photo-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;border-style:dashed;color:var(--muted);font-size:.78rem;line-height:1.3}
+.rv-photo-empty b{color:var(--wine);font-size:.9rem}
+.rv-photo figcaption{margin-top:6px;font-size:.78rem;color:var(--muted);font-weight:600}
+.rv-id{min-width:0}
+.rv-id p{margin:0}
+.rv-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--wine)}
+.rv-name{font:700 1.8rem/1.15 "Crimson Pro",Georgia,serif;color:var(--wine-d);overflow-wrap:anywhere;margin:2px 0 8px!important}
+.rv-sub{font-size:.8rem;color:var(--muted);margin-bottom:8px!important}
+.rv-meta{font-size:.92rem;color:var(--ink)}
+.rv-sec{margin:0 0 26px}
+.rv-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 0 8px;margin:0 0 12px;border-bottom:2px solid var(--wine)}
+.rv-head h3{margin:0;font:700 1.3rem "Crimson Pro",Georgia,serif;color:var(--wine)}
+.rv-tbl{overflow-x:auto;margin:0 0 14px;border:1px solid var(--line);border-radius:8px}
+table.rv{width:100%;border-collapse:collapse;font-size:.92rem;background:#fff}
+table.rv caption{caption-side:top;text-align:left;padding:9px 14px;background:var(--wine);color:#fff;font-weight:700;font-size:.85rem;letter-spacing:.03em}
+table.rv th,table.rv td{padding:9px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+table.rv tbody tr:last-child>*{border-bottom:0}
+table.rv tbody tr:nth-child(even){background:#fdf7f8}
+table.rv tbody th[scope=row]{width:38%;font-weight:600;color:var(--muted)}
+table.rv th small{font-weight:400;font-size:.76rem}
+table.rv thead th{background:var(--tint);color:var(--wine-d);font-size:.82rem;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+table.rv-grid td:first-child{width:1%;white-space:nowrap}
+.rv-strong{font-weight:700;color:var(--ink)}
+.rv-empty,.rv-none{color:#9a8589;font-style:italic;font-weight:400}
+@media(max-width:640px){.rv-top{flex-direction:column;text-align:center}.rv-name{font-size:1.5rem}table.rv tbody th[scope=row]{width:44%}table.rv th,table.rv td{padding:8px 10px}}
+@media print{.rv-head .btn{display:none}}
+
+.f[hidden]{display:none}
+table.rv-docs td:first-child{width:84px;white-space:normal}
+.rv-thumb{display:block;width:64px;height:64px;object-fit:cover;border:1px solid var(--line);border-radius:5px;background:#fff}
+.rv-pdf{display:grid;place-items:center;width:64px;height:64px;border:1px solid var(--wine);border-radius:5px;background:var(--tint);color:var(--wine);font-weight:700;font-size:.9rem;letter-spacing:.05em}
+
+.slip{display:flex;gap:20px;align-items:center;text-align:left;max-width:560px;margin:8px auto 22px;padding:18px;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:8px;background:#fff}
+.slip:empty{display:none}
+.slip-photo{flex:0 0 105px;width:105px;height:135px;object-fit:cover;border:1px solid var(--line);border-radius:6px;background:#fff}
+.slip-nophoto{flex:0 0 105px;width:105px;height:135px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:6px;color:var(--muted);font-size:.78rem;text-align:center;padding:8px}
+.slip dl{margin:0;min-width:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:.92rem}
+.slip dt{color:var(--muted);font-weight:600}
+.slip dd{margin:0;overflow-wrap:anywhere}
+.slip dd.strong{font-weight:700;font-size:1.05rem}
+.done-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@media(max-width:640px){.slip{flex-direction:column;text-align:center}.slip dl{text-align:left}}
+/* "Start a new record" confirmation: a centred dialog over a dimmed page; clicking outside it closes it */
+.modal{border:0;padding:0;background:transparent;width:100%;max-width:min(440px,calc(100vw - 32px));color:var(--ink)}
+.modal::backdrop{background:rgba(28,18,22,.55);backdrop-filter:blur(2px)}
+.modal[open]{animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.modal-card{background:var(--card);border-radius:10px;border-top:4px solid var(--gold);padding:26px 26px 22px;box-shadow:0 18px 50px rgba(28,18,22,.35)}
+.modal-card h3{font:700 1.4rem "Crimson Pro",Georgia,serif;margin:0 0 8px;color:var(--wine)}
+.modal-card p{margin:0 0 22px;color:var(--muted)}
+.modal-actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:480px){.modal-actions .btn{flex:1 1 100%}}
+@media print{.modal{display:none!important}}

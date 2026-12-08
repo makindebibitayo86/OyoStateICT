@@ -1,0 +1,9 @@
+# local scratch / tooling
+acknowledgement-scratch.html
+.vercel/
+node_modules/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.zip

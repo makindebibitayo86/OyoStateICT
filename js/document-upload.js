@@ -1,4 +1,4 @@
-/* Reusable document uploader for Personal Info, Career Info and Qualifications. Files are previewed locally and sent to Apps Script
+/* Reusable document uploader for Personal Info, Career Info and Qualifications. Files are previewed locally and sent to the server
    as base64 during final submission; they are not persisted in the browser draft. */
 (() => {
   const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "image/bmp", "image/tiff"];
@@ -18,7 +18,7 @@
     qualifications: [
       ["academic", "Academic certificate / statement of result"],
       ["professional", "Professional certificate / licence"],
-      ["training", "Training certificate"], ["other", "Other qualification document"]
+      ["nysc", "NYSC certificate"], ["training", "Training certificate"], ["other", "Other qualification document"]
     ]
   };
   const SECTION_COPY = {
@@ -34,6 +34,29 @@
     reader.readAsDataURL(file);
   });
 
+  /* Attached files are also kept in IndexedDB (a browser store built for files), so a refresh does not lose them.
+     They never leave this device until Submit, are removed after a successful submission, and expire after 7 days. */
+  const KEEP_MS = 7 * 24 * 60 * 60 * 1000;
+  const DB_NAME = ((window.CONFIG && window.CONFIG.DRAFT_KEY) || "oyo_ict_draft") + "_files";
+  let dbPromise;
+  const openDb = () => dbPromise || (dbPromise = new Promise((resolve, reject) => {
+    try {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("files", {keyPath: "id"});
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    } catch (err) { reject(err); }
+  }));
+  const withStore = (mode, run) => openDb().then(db => new Promise((resolve, reject) => {
+    const t = db.transaction("files", mode), req = run(t.objectStore("files"));
+    t.oncomplete = () => resolve(req ? req.result : undefined);
+    t.onerror = t.onabort = () => reject(t.error);
+  }));
+  const putFile = rec => withStore("readwrite", s => s.put(rec));
+  const delFile = id => withStore("readwrite", s => s.delete(id));
+  const allFiles = () => withStore("readonly", s => s.getAll());
+  const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
+
   window.DocumentUpload = {
     mount(container, options = {}) {
       const state = [];
@@ -47,7 +70,13 @@
             <strong>${copy[0]}</strong>
             <span>${copy[1]} You can attach more than one document.</span>
           </div>
-          <div class="document-uploader__controls">
+          <small class="document-uploader__help">Accepted formats: PDF, JPG, JPEG, PNG, WEBP, AVIF, GIF, BMP and TIFF. Maximum 5MB per file. Uploads are optional.</small>
+          <div class="document-uploader__error" data-doc-error role="alert"></div>
+          <div class="document-uploader__list" data-doc-list></div>
+          <div class="document-uploader__add" data-doc-add style="display:none;margin-top:12px">
+            <button type="button" class="btn ghost sm" data-doc-add-btn>+ Add another document</button>
+          </div>
+          <div class="document-uploader__controls" data-doc-controls>
             <label class="document-uploader__type"><span>Document category</span>
               <select data-doc-type><option value="">Select document category</option>
                 ${TYPES.map(([value,label]) => `<option value="${value}">${label}</option>`).join("")}
@@ -56,17 +85,29 @@
             <label class="document-uploader__choose"><span>Select image or PDF</span>
               <input data-doc-file type="file" accept="${ACCEPT}" disabled>
             </label>
+            <button type="button" class="btn ghost sm" data-doc-cancel style="display:none">Cancel</button>
           </div>
-          <small class="document-uploader__help">Accepted formats: PDF, JPG, JPEG, PNG, WEBP, AVIF, GIF, BMP and TIFF. Maximum 5MB per file. Uploads are optional.</small>
-          <div class="document-uploader__error" data-doc-error role="alert"></div>
-          <div class="document-uploader__list" data-doc-list></div>
         </div>`;
       const typeSelect = container.querySelector("[data-doc-type]");
       const fileInput = container.querySelector("[data-doc-file]");
       const error = container.querySelector("[data-doc-error]");
       const list = container.querySelector("[data-doc-list]");
+      const addWrap = container.querySelector("[data-doc-add]");
+      const addBtn = container.querySelector("[data-doc-add-btn]");
+      const controls = container.querySelector("[data-doc-controls]");
+      const cancelBtn = container.querySelector("[data-doc-cancel]");
+      let adding = false; /* true while the extra "add another" controls are open */
+      function syncAdd() {
+        const has = state.length > 0;
+        if (!has) adding = false;
+        addWrap.style.display = has && !adding ? "" : "none";
+        controls.style.display = !has || adding ? "" : "none";
+        cancelBtn.style.display = has && adding ? "" : "none";
+      }
+      function closeAdd() { adding = false; typeSelect.value = ""; fileInput.value = ""; fileInput.disabled = true; syncAdd(); }
       const labelFor = key => (TYPES.find(x => x[0] === key) || [key, "Supporting document"])[1];
 
+      const notify = () => { try { options.onChange && options.onChange(); } catch (e) {} };
       function render() {
         list.innerHTML = state.map((item,index) => {
           const preview = item.file.type === "application/pdf" || item.file.name.toLowerCase().endsWith(".pdf")
@@ -80,7 +121,10 @@
             <button type="button" class="btn ghost sm danger" data-doc-remove="${index}">Remove</button>
           </article>`;
         }).join("");
+        syncAdd();
       }
+      addBtn.addEventListener("click", () => { adding = true; error.textContent = ""; syncAdd(); typeSelect.focus(); });
+      cancelBtn.addEventListener("click", () => { error.textContent = ""; closeAdd(); });
       typeSelect.addEventListener("change", () => {
         fileInput.disabled = !typeSelect.value; fileInput.value = ""; error.textContent = "";
       });
@@ -95,23 +139,46 @@
         if (file.size > maxBytes) {
           error.textContent = "This file is larger than 5MB. Please choose a smaller file."; fileInput.value = ""; return;
         }
-        state.push({kind, label:labelFor(kind), file, url:URL.createObjectURL(file)});
-        render(); fileInput.value = "";
+        const item = {id:newId(), kind, label:labelFor(kind), file, url:URL.createObjectURL(file)};
+        state.push(item);
+        putFile({id:item.id, section:mode, kind, name:file.name, type:file.type, blob:file, savedAt:Date.now()})
+          .catch(() => { error.textContent = "This file is attached, but could not be kept after a page refresh."; });
+        adding = false; typeSelect.value = ""; fileInput.disabled = true;
+        render(); fileInput.value = ""; notify();
       });
       list.addEventListener("click", e => {
         const btn = e.target.closest("[data-doc-remove]");
         if (!btn) return;
         const i = Number(btn.dataset.docRemove);
-        URL.revokeObjectURL(state[i].url); state.splice(i,1); render();
+        URL.revokeObjectURL(state[i].url); delFile(state[i].id).catch(() => {}); state.splice(i,1); render(); notify();
       });
+      const ready = (async () => {
+        try {
+          const cutoff = Date.now() - KEEP_MS;
+          const mine = (await allFiles()).filter(r => r.section === mode).sort((a, b) => a.savedAt - b.savedAt);
+          for (const r of mine) {
+            if (r.savedAt < cutoff) { delFile(r.id).catch(() => {}); continue; }
+            const file = new File([r.blob], r.name, {type: r.type});
+            state.push({id:r.id, kind:r.kind, label:labelFor(r.kind), file, url:URL.createObjectURL(file)});
+          }
+          render(); notify();
+        } catch (err) { /* storage unavailable (e.g. private browsing): files simply stay in memory only */ }
+      })();
       return {
+        ready,
+        getFiles: () => state.map(x => ({section:mode, type:x.kind, documentName:x.label, file:x.file})),
+        getPreviewUrl: kind => {
+          const x = state.find(i => i.kind === kind && !(i.file.type === "application/pdf" || i.file.name.toLowerCase().endsWith(".pdf")));
+          return x ? x.url : "";
+        },
+        getItems: () => state.map(x => ({section:mode, type:x.kind, documentName:x.label, fileName:x.file.name, mimeType:x.file.type, size:x.file.size, url:x.url, isPdf:x.file.type === "application/pdf" || x.file.name.toLowerCase().endsWith(".pdf")})),
         getMetadata: () => state.map(x => ({section:mode, type:x.kind, documentName:x.label, fileName:x.file.name, mimeType:x.file.type, size:x.file.size})),
         getFilesAsBase64: async () => Promise.all(state.map(async x => ({
           section:mode, type:x.kind, documentName:x.label, fileName:x.file.name,
           mimeType:x.file.type || (x.file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "application/octet-stream"),
           size:x.file.size, data:await readBase64(x.file)
         }))),
-        clear: () => { state.forEach(x => URL.revokeObjectURL(x.url)); state.length=0; render(); }
+        clear: () => { state.forEach(x => { URL.revokeObjectURL(x.url); delFile(x.id).catch(() => {}); }); state.length=0; render(); notify(); }
       };
     }
   };
