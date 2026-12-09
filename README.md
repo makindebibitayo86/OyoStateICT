@@ -54,7 +54,7 @@ Tabs: Personal Info, Career Info, Qualifications, ICT Skills, Review & Submit.
 Each officer may submit one record only. Enforced in three layers:
 1. **Database (the real guarantee).** Unique indexes on `officer_records` for Staff ID, phone and official email (file number is no longer collected) (older rows may still hold a NIN and its unique index; the form no longer collects one). IDs are compared ignoring case, spaces, dashes and slashes; phones by their last 10 digits. Defined in `supabase/migrations/one_registration_per_officer.sql`.
 2. **`submit_record(p)`** is a wrapper that runs `check_duplicate(p)` and raises a friendly message such as "A record for this Staff ID has already been submitted." The original insert logic lives in `submit_record_core`, which the public cannot call. Re-sending the same submission id returns the same reference number instead of failing.
-3. **The form** calls `check_duplicate` when the officer leaves Personal Info or Career Info, and again before any file is uploaded, so duplicates are found early and no orphan files are left in storage. If the network fails, the form does not block; the database still decides on submit.
+3. **The form** calls `check_duplicate` once, when the officer presses Submit record and before any file is uploaded, so no orphan files are left in storage. Moving between tabs makes no database calls. If the network fails, the form does not block; the database still decides on submit.
 
 The submission id is stored in localStorage (`DRAFT_KEY:sid`) until a submit succeeds, so a retry after a dropped connection is the same record, never a second one. A repeated file upload on retry is treated as already uploaded.
 
@@ -125,3 +125,4 @@ Static host. Vercel is configured. No build step.
 - Career Info: Office address field now spans the full row width so long addresses fit.
 - Career Info: removed the optional "Supervisor's name and phone" field (form and Guidelines text). No database change; old drafts or rows that hold a supervisor value simply ignore it. `app.js` v=45.
 - Career Info: removed the "Previous posting history" section (form, Guidelines and About text). Last posting stays. No database change; old drafts that hold a `postings` list ignore it. `app.js` v=46.
+- Duplicate check moved to submission only: moving between form tabs (Next, tab clicks) no longer calls `check_duplicate`, so tab changes are instant and database traffic is lower. The single check still runs before files are uploaded, and `submit_record` still enforces the rule in the database. `app.js` v=47. No database change.

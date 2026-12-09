@@ -487,7 +487,8 @@ const MIME_BY_EXT = {pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpe
 const sbUrl = () => C.SUPABASE_URL.replace(/\/+$/, "");
 const sbJson = {apikey: C.SUPABASE_KEY, "Content-Type": "application/json"};
 /* One registration per officer: asks the database whether this Staff ID, phone or email is already registered.
-   Returns a message, or "" when clear. A network failure does not block the officer here; the database still enforces the rule on submit. */
+   Called once, at submission, before any file is uploaded. Returns a message, or "" when clear.
+   A network failure does not block the officer here; the database still enforces the rule on submit. */
 async function duplicateMessage(d) {
   if (!sbOn()) return "";
   try {
@@ -664,30 +665,19 @@ function route() {
 /* No skipping ahead: a section can only be reached once every section before it is complete. Going back is always allowed. */
 const sectionOk = j => { const p = form.querySelector(`[data-p="${j}"]`); return !!p && [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity()) && (j !== 0 || hasPhoto()); };
 const firstIncomplete = upTo => { for (let j = 0; j < Math.min(upTo, SECTIONS.length - 1); j++) if (!sectionOk(j)) return j; return -1; };
-let moving = false;
-async function goTo(i) {
-  if (moving || i === cur) return;
+/* Moving between tabs never touches the database: the duplicate check runs once, when the officer submits. */
+function goTo(i) {
+  if (i === cur) return;
   if (i < cur) return show(i);
   const b = firstIncomplete(i);
   if (b >= 0) { show(b); validate(b); return; }
-  if (cur <= 1) {
-    moving = true; const dup = await duplicateMessage(collect()); moving = false;
-    if (dup) { toast(dup + " Each officer may register only once. If this is a mistake, contact the help desk.", 1); return; }
-  }
   show(i);
 }
 tabs.addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) goTo(+t.dataset.i); });
 $("#prev").onclick = () => show(cur - 1);
-$("#next").onclick = async () => {
+$("#next").onclick = () => {
   if (cur === SECTIONS.length - 1) return submit();
   if (!validate(cur)) return;
-  /* Personal Info and Career Info hold the identifiers (phone, email, Staff ID): catch an existing registration now, not after the whole form is filled. */
-  if (cur <= 1) {
-    const b = $("#next"); b.disabled = true;
-    const dup = await duplicateMessage(collect());
-    b.disabled = false;
-    if (dup) { toast(dup + " Each officer may register only once. If this is a mistake, contact the help desk.", 1); return; }
-  }
   show(cur + 1);
 };
 /* "Start a new record" leaves the confirmation page: it forgets the finished submission and reloads to a blank form at section 1. */
