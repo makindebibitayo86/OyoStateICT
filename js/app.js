@@ -24,13 +24,12 @@ const SECTIONS = [
   f("gender","Gender","select",{req:R,opts:["Male","Female"],group:"Birth and origin"}),
   f("stateOrigin","State of origin","select",{req:R,opts:STATES,group:"Birth and origin",rowPair:R}),
   f("lgaOrigin","Local government of origin","select",{req:R,opts:[],group:"Birth and origin",rowPair:R}),
-  f("maritalStatus","Marital status","select",{opts:["Single","Married","Divorced","Widowed"],req:R,group:"Birth and origin"}),
+  f("maritalStatus","Marital status","select",{opts:["Single","Married","Divorced","Widow / Widower"],req:R,group:"Birth and origin"}),
   f("phone","Phone number (WhatsApp)","tel",{req:R,hint:"Use a number that is active on WhatsApp.",pattern:"(\\+?234|0)[789][01]\\d{8}",group:"Contact details"}),
-  f("email","Personal email address","email",{req:R,group:"Contact details"}),
   f("address","Residential address","textarea",{req:R,full:R,group:"Contact details"})
  ]},
  {id: "career", title: "Career Info", hint: "Provide your official identifiers, current post and service history. These details are used to produce the headline register.", fields: [
-  f("staffId","Staff ID","text",{req:R,group:"Staff identifiers"}), f("fileNo","File number","text",{req:R,group:"Staff identifiers"}),
+  f("staffId","Staff ID","text",{req:R,group:"Staff identifiers"}),
   f("mda","Current MDA","text",{req:R,ph:"e.g. Ministry of Finance",group:"Current employment and post"}),
   f("department","Department / Unit","text",{group:"Current employment and post"}),
   f("designation","Present post / designation","text",{req:R,ph:"e.g. Systems Analyst II",group:"Current employment and post"}),
@@ -50,11 +49,8 @@ const SECTIONS = [
   f("lastPostingDate","Date of last posting","date",{req:R,group:"Last posting"}),
   f("expectedRetirement","Expected date of retirement","date",{req:R,hint:"A suggested date is calculated from date of birth and first appointment. Confirm it against your applicable service rules.",group:"Retirement and official contact"}),
   f("officialEmail","Official email address","email",{req:R,hint:"Your government email address.",group:"Retirement and official contact"}),
-  f("officeAddress","Office address","text",{req:R,group:"Retirement and official contact"}),
-  f("supervisor","Supervisor's name and phone","text",{full:R,group:"Retirement and official contact"})
- ], repeat: {key: "postings", title: "Previous posting history (optional)", btn: "Add previous posting", min: 0, fields: [
-  f("mda","MDA / organisation","text",{req:R}), f("post","Post held / location","text",{req:R}), f("from","From","month",{req:R}), f("to","To","month",{req:R})
- ]}},
+  f("officeAddress","Office address","text",{req:R,full:R,group:"Retirement and official contact"})
+ ]},
  {id: "qualifications", title: "Qualifications", hint: "Primary school, secondary school, higher institution (tertiary) and NYSC are required. Add any other qualification with the button below, and use Close on any panel you added but do not want to supply right now. Enter the year awarded and attach the supporting documents below.", fields: [],
   repeat: {key: "academic", title: "Academic qualifications", btn: "Add academic qualification", min: 4, fields: [
    f("level","Qualification","select",{req:R,opts:["Primary / FSLC","SSCE / WAEC / NECO","OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD","NYSC","Other"]}),
@@ -159,8 +155,7 @@ function applyNone() {
 const LEVEL_NAMES = window.Slip.LEVEL_NAMES;
 const REP_TITLE = {
   academic: d => LEVEL_NAMES[d.querySelector('[name="level"]')?.value] || ACAD_ROLE_NAME[d.dataset.role] || "Academic qualification",
-  professional: d => d.querySelector('[name="cert"]')?.value.trim() || "Professional membership",
-  postings: d => d.querySelector('[name="mda"]')?.value.trim() || "Previous posting"
+  professional: d => d.querySelector('[name="cert"]')?.value.trim() || "Professional membership"
 };
 function labelRows(box) {
   const key = box.dataset.rep;
@@ -315,7 +310,7 @@ function collect() {
     if (x.t === "checks") d[x.n] = [...form.querySelectorAll(`[name="${x.n}"]:checked`)].map(i => i.value);
     else d[x.n] = ($(`#${x.n}`).value || "").trim();
   }));
-  ["postings", "academic", "professional"].forEach(k => {
+  ["academic", "professional"].forEach(k => {
     d[k] = [...$(`[data-rep="${k}"]`).children].map(row => Object.fromEntries([...row.querySelectorAll("[name]")].map(i => [i.name, i.value.trim()])));
   });
   ["personal", "career", "qualifications"].forEach(section => {
@@ -324,13 +319,14 @@ function collect() {
   return d;
 }
 function restore(d) {
+  if (d.maritalStatus === "Widowed") d.maritalStatus = "Widow / Widower"; /* drafts saved before the rename */
   SECTIONS.forEach(s => s.fields.forEach(x => {
     if (x.t === "checks") (d[x.n] || []).forEach(v => { const i = form.querySelector(`[name="${x.n}"][value="${v}"]`); if (i) i.checked = true; });
     else if (d[x.n] != null) { if (x.t === "date") setDateParts(x.n, d[x.n]); else $(`#${x.n}`).value = d[x.n]; if (x.n === "stateOrigin") fillLga(d.lgaOrigin); }
   }));
   const rr = $("#expectedRetirement");
   if (rr) { rr.dataset.manual = rr.value && rr.value !== retireDate() ? "1" : ""; autoRetire(); }
-  ["postings", "academic", "professional"].forEach(k => {
+  ["academic", "professional"].forEach(k => {
     if (!(d[k] || []).length) return;
     /* Drafts saved before the Primary panel existed start at secondary: put a blank primary row in front so every row lands in its own panel. */
     if (k === "academic" && !d.academic.some(v => v.level === PRIMARY)) d.academic = [{level: PRIMARY}, ...d.academic];
@@ -490,7 +486,7 @@ const sbOn = () => !!(C.SUPABASE_URL && C.SUPABASE_KEY);
 const MIME_BY_EXT = {pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", avif: "image/avif", gif: "image/gif", bmp: "image/bmp", tif: "image/tiff", tiff: "image/tiff"};
 const sbUrl = () => C.SUPABASE_URL.replace(/\/+$/, "");
 const sbJson = {apikey: C.SUPABASE_KEY, "Content-Type": "application/json"};
-/* One registration per officer: asks the database whether this Staff ID, file number, phone or email is already registered.
+/* One registration per officer: asks the database whether this Staff ID, phone or email is already registered.
    Returns a message, or "" when clear. A network failure does not block the officer here; the database still enforces the rule on submit. */
 async function duplicateMessage(d) {
   if (!sbOn()) return "";
@@ -561,7 +557,7 @@ function passportThumb() {
 }
 async function makeSlip(d, refNo, at) {
   const docs = ["personal", "career", "qualifications"].flatMap(k => window.documentUploaders?.[k]?.getItems?.() || []).map(x => ({section: x.section, category: slipDocName(x.documentName), file: x.fileName}));
-  return {ref: refNo, at, name: ["surname", "firstName", "middleName"].map(n => d[n]).filter(Boolean).join(" "), staffId: d.staffId, fileNo: d.fileNo,
+  return {ref: refNo, at, name: ["surname", "firstName", "middleName"].map(n => d[n]).filter(Boolean).join(" "), staffId: d.staffId,
     designation: d.designation, mda: d.mda, gradeLevel: d.gradeLevel, photo: await passportThumb(), docs};
 }
 const readSlip = () => { try { return JSON.parse(sessionStorage.getItem(SLIP_KEY) || "null"); } catch (e) { return null; } };
@@ -685,7 +681,7 @@ $("#prev").onclick = () => show(cur - 1);
 $("#next").onclick = async () => {
   if (cur === SECTIONS.length - 1) return submit();
   if (!validate(cur)) return;
-  /* Personal Info and Career Info hold the identifiers (phone, email, Staff ID, file number): catch an existing registration now, not after the whole form is filled. */
+  /* Personal Info and Career Info hold the identifiers (phone, email, Staff ID): catch an existing registration now, not after the whole form is filled. */
   if (cur <= 1) {
     const b = $("#next"); b.disabled = true;
     const dup = await duplicateMessage(collect());

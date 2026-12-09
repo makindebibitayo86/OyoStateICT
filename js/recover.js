@@ -73,7 +73,7 @@
 
   function show(r) {
     /* Same short document names as the slip made at submission. */
-    const slip = {ref: r.ref, at: r.at, name: r.name, staffId: r.staffId, fileNo: r.fileNo, designation: r.designation, mda: r.mda, gradeLevel: r.gradeLevel, photo: r.photo || "",
+    const slip = {ref: r.ref, at: r.at, name: r.name, staffId: r.staffId, designation: r.designation, mda: r.mda, gradeLevel: r.gradeLevel, photo: r.photo || "",
       docs: (r.docs || []).map(d => ({section: d.section, category: S.slipDocName(d.category), file: d.file}))};
     $("#rcvFormBox").hidden = true; $("#rcvResult").hidden = false;
     $("#rcvLead").textContent = `${slip.name}, here is your acknowledgement slip for reference ${slip.ref}.`;

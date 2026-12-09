@@ -91,9 +91,9 @@ function buildPdf(s, crest, k, brief) {
   };
   heading("Officer details", hy + hh + 12 * k);
   const split = L + CW * 4 / 6;
-  const cells = [[{k: "Full name", v: s.name, big: true, w: CW}], [{k: "Staff ID", v: s.staffId, w: split - L}, {k: "File number", v: s.fileNo, w: R - split}],
-    [{k: "Present post", v: s.designation, w: split - L}, {k: "Grade level", v: s.gradeLevel ? "GL " + s.gradeLevel : "", w: R - split}],
-    [{k: "Ministry / Department / Agency", v: s.mda, w: split - L}, {k: "Documents", v: s.docs.length + " received", w: R - split}]];
+  const cells = [[{k: "Full name", v: s.name, big: true, w: CW}], [{k: "Staff ID", v: s.staffId, w: split - L}, {k: "Grade level", v: s.gradeLevel ? "GL " + s.gradeLevel : "", w: R - split}],
+    [{k: "Present post", v: s.designation, w: split - L}, {k: "Documents", v: s.docs.length + " received", w: R - split}],
+    [{k: "Ministry / Department / Agency", v: s.mda, w: CW}]];
   let gy = hy + hh + 12 * k + 6; const gTop = gy;
   doc.setDrawColor(...LINE); doc.setLineWidth(0.3);
   const rowH = cells.map(r => Math.max(...r.map(c => { doc.setFont(c.big ? "times" : "helvetica", "bold"); doc.setFontSize(c.big ? 17 : 10.5); return doc.splitTextToSize(T(c.v) || "-", c.w - 9).length * (c.big ? 7 : 4.8) + 9 * m; })));
