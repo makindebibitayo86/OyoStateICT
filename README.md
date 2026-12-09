@@ -9,7 +9,6 @@ Online register of ICT officers in the Oyo State Public Service. Vanilla HTML, C
 - Navbar (every page): **Guidelines** (`guidelines.html`), **Record** (`index.html`) and **Recover** (`recover.html`). The brand logo goes to `index.html`. On pages that use `js/site.js` the link of the current page is highlighted.
 - `recover.html` is the Recover page (see "Recover a lost slip" below).
 - Information pages: `guidelines.html`, `about.html`, `faq.html`, `news.html`, `library.html`, `contact.html`, `submission.html`. They share `css/pages.css` and `js/site.js`, which injects the header and footer. `index.html` has its own header markup; keep the two navbars identical.
-- `acknowledgement-scratch.html` is a leftover scratch file, not linked from anywhere.
 - Page content (contact details, news, circulars, downloads) is edited in `js/config.js`. The contact details there are still empty.
 - When a CSS or JS file changes, bump its `?v=` number in the HTML so browsers reload it.
 
@@ -117,3 +116,4 @@ Static host. Vercel is configured. No build step.
 - Qualifications uploader: the NYSC entry is no longer listed as an academic certificate; it has its own "Your NYSC certificate" group (`app.js` v=38, `document-upload.js` v=11, `slip.js` v=3).
 - One professional certification panel is now open on load (soft: compulsory only once the officer starts filling it), with a Close button (`app.js` v=39).
 - Qualifications: Primary School Certificate (FSLC) is now required like Secondary, Higher institution and NYSC (blank-primary handling removed). "Professional certification" renamed "Professional membership" (examples CPN, NCS; "Awarding body" is now "Professional body"; upload category and guidelines reworded). ICT Skills: removed "Do you have a personal laptop?" and "Available for redeployment if required?" (and the redeployment line on the About page). `app.js` v=40, `document-upload.js` v=12.
+- Removed the stray `index (1).html` (old copy of the form) and the README note about a scratch file that is not in the repo.
