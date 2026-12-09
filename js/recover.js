@@ -1,18 +1,18 @@
-/* Recover page: the officer enters surname + NIN (or surname + Staff ID + phone if no NIN was given), the database function recover_slip() checks them,
+/* Recover page: the officer enters surname + Staff ID + phone number, the database function recover_slip() checks them,
    and the same A4 acknowledgement slip as on the confirmation page is rebuilt (js/slip.js) and offered for download. */
 (() => {
   const C = window.CONFIG || {}, S = window.Slip;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
   const MSG = {
-    invalid: "Please fill in every box correctly. The NIN is exactly 11 digits.",
-    not_found: "We could not find a record that matches these details. Check the spelling of your surname and the NIN you gave, then try again. If it still does not work, contact the help desk.",
+    invalid: "Please fill in every box correctly. Enter your surname, Staff ID and the phone number on your record.",
+    not_found: "We could not find a record that matches these details. Check the spelling of your surname, your Staff ID and the phone number you gave, then try again. If it still does not work, contact the help desk.",
     too_many: "Too many unsuccessful tries. Please wait about 15 minutes and try again, or contact the help desk.",
     network: "Could not reach the register. Check your connection and try again.",
     off: "Recovery is not available right now. Please contact the help desk."
   };
   const form = $("#rcv"), err = $("#rcvErr"), go = $("#rcvGo");
-  let noNin = false, made = null, blobUrl = "";
+  let made = null, blobUrl = "";
 
   /* A scanned slip opens this page with ?ref=...: show it as a hint only (it is never used to fetch anything). */
   try {
@@ -20,14 +20,7 @@
     if (ref && /^[A-Za-z0-9\/-]{4,30}$/.test(ref)) { const n = $("#rcvRef"); n.innerHTML = `Looking for the slip with reference number <b>${esc(ref)}</b>? Enter your details below to get it back.`; n.hidden = false; }
   } catch (e) {}
 
-  const setMode = on => {
-    noNin = on;
-    $("#fNin").hidden = on; $("#fStaff").hidden = !on; $("#fPhone").hidden = !on;
-    $("#rcvToggle").textContent = on ? "I have my NIN, use it instead" : "I did not give a NIN when I registered";
-    showErr("");
-  };
   const showErr = m => { err.textContent = m; err.hidden = !m; };
-  $("#rcvToggle").onclick = () => setMode(!noNin);
 
   async function lookup(p) {
     if (!C.SUPABASE_URL || !C.SUPABASE_KEY) return {error: "off"};
@@ -62,10 +55,9 @@
 
   form.addEventListener("submit", async e => {
     e.preventDefault(); showErr("");
-    const surname = $("#rSurname").value.trim(), nin = $("#rNin").value.replace(/\s+/g, ""), staff = $("#rStaff").value.trim(), phone = $("#rPhone").value.trim();
-    const p = {surname};
-    if (noNin) { p.staffId = staff; p.phone = phone; } else p.nin = nin;
-    const ok = surname && (noNin ? staff && phone.replace(/\D/g, "").length >= 10 : /^\d{11}$/.test(nin));
+    const surname = $("#rSurname").value.trim(), staff = $("#rStaff").value.trim(), phone = $("#rPhone").value.trim();
+    const p = {surname, staffId: staff, phone};
+    const ok = surname && staff && phone.replace(/\D/g, "").length >= 10;
     if (!ok) { showErr(MSG.invalid); return; }
     go.disabled = true; go.textContent = "Searching...";
     const r = await lookup(p);

@@ -8,6 +8,13 @@ const GL = Array.from({length: 17}, (_, i) => String(i + 1));
 const R = true;
 const SSCE = "SSCE / WAEC / NECO";
 const NYSC = "NYSC";
+const PRIMARY = "Primary / FSLC";
+const HIGHER_LEVELS = ["OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD"];
+/* The first four academic panels are always open on load and cannot be closed: 1 primary school (level fixed, required),
+   2 secondary school (level fixed, required), 3 higher institution / tertiary (officer picks the level, required), 4 NYSC (level fixed, required).
+   Later panels are additional, at the officer's discretion, and can be closed. */
+const ACAD_ROLES = ["primary", "secondary", "higher", "nysc"];
+const ACAD_ROLE_NAME = {primary: "Primary School Certificate (FSLC)", secondary: "Secondary School Certificate", higher: "Higher institution qualification", nysc: "NYSC Certificate", extra: "Additional qualification"};
 const f = (n, l, t = "text", o = {}) => ({n, l, t, ...o});
 
 const SECTIONS = [
@@ -18,7 +25,6 @@ const SECTIONS = [
   f("stateOrigin","State of origin","select",{req:R,opts:STATES,group:"Birth and origin",rowPair:R}),
   f("lgaOrigin","Local government of origin","select",{req:R,opts:[],group:"Birth and origin",rowPair:R}),
   f("maritalStatus","Marital status","select",{opts:["Single","Married","Divorced","Widowed"],req:R,group:"Birth and origin"}),
-  f("nin","NIN (National Identification Number)","text",{pattern:"\\d{11}",ph:"11-digit NIN",group:"Identification"}),
   f("phone","Phone number (WhatsApp)","tel",{req:R,hint:"Use a number that is active on WhatsApp.",pattern:"(\\+?234|0)[789][01]\\d{8}",group:"Contact details"}),
   f("email","Personal email address","email",{req:R,group:"Contact details"}),
   f("address","Residential address","textarea",{req:R,full:R,group:"Contact details"})
@@ -29,12 +35,12 @@ const SECTIONS = [
   f("department","Department / Unit","text",{group:"Current employment and post"}),
   f("designation","Present post / designation","text",{req:R,ph:"e.g. Systems Analyst II",group:"Current employment and post"}),
   f("gradeLevel","Current grade level","select",{req:R,opts:GL,group:"Current employment and post"}),
-  f("employmentType","Employment type","select",{req:R,opts:["Permanent","Contract","Secondment","Temporary"],group:"Current employment and post"}),
+  f("employmentType","Employment type","select",{req:R,opts:["Permanent","Contract","Temporary"],group:"Current employment and post"}),
   f("firstApptDate","Date of first appointment","date",{req:R,group:"Appointment and service dates"}),
   f("confirmDate","Date of confirmation of appointment","date",{req:R,group:"Appointment and service dates"}),
   f("presentApptDate","Date of present post / appointment","date",{req:R,group:"Appointment and service dates"}),
-  f("lastConversion","Last conversion / transfer of service","text",{req:R,ph:"Describe it, or type None",hint:"Type None if you have never had a conversion or transfer.",group:"Conversion and promotion"}),
-  f("lastConversionDate","Date of last conversion / transfer","date",{req:R,hint:"Not needed if you typed None above.",group:"Conversion and promotion"}),
+  f("lastConversion","Last conversion / transfer of service","text",{ph:"Describe it, or leave blank",hint:"Optional. Leave blank if you have never had a conversion or transfer.",group:"Conversion and promotion"}),
+  f("lastConversionDate","Date of last conversion / transfer","date",{hint:"Optional. Leave blank if you have never had a conversion or transfer.",group:"Conversion and promotion"}),
   f("lastPromotion","Last promotion (post / grade level)","text",{req:R,ph:"Post and grade level, or type None",hint:"Type None if you have never been promoted.",group:"Conversion and promotion"}),
   f("lastPromotionDate","Date of last promotion","date",{req:R,hint:"Not needed if you typed None above.",group:"Conversion and promotion"}),
   f("nextPromotion","Next promotion (post / grade level)","text",{req:R,ph:"Post and grade level, or type None",hint:"Type None if it is not yet known.",group:"Conversion and promotion"}),
@@ -49,21 +55,19 @@ const SECTIONS = [
  ], repeat: {key: "postings", title: "Previous posting history (optional)", btn: "Add previous posting", min: 0, fields: [
   f("mda","MDA / organisation","text",{req:R}), f("post","Post held / location","text",{req:R}), f("from","From","month",{req:R}), f("to","To","month",{req:R})
  ]}},
- {id: "qualifications", title: "Qualifications", hint: "Add each academic qualification and professional certification separately. Enter the year/date awarded and attach the supporting documents below.", fields: [],
-  repeat: {key: "academic", title: "Academic qualifications", btn: "Add academic qualification", min: 1, fields: [
-   f("level","Qualification","select",{req:R,opts:["SSCE / WAEC / NECO","OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD","NYSC","Other"]}),
+ {id: "qualifications", title: "Qualifications", hint: "Primary school, secondary school, higher institution (tertiary) and NYSC are required. Add any other qualification with the button below, and use Close on any panel you added but do not want to supply right now. Enter the year awarded and attach the supporting documents below.", fields: [],
+  repeat: {key: "academic", title: "Academic qualifications", btn: "Add academic qualification", min: 4, fields: [
+   f("level","Qualification","select",{req:R,opts:["Primary / FSLC","SSCE / WAEC / NECO","OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD","NYSC","Other"]}),
    f("course","Course / Discipline","text",{req:R,sscHide:R,nyscHide:R}), f("institution","Institution","text",{req:R,nyscHide:R}),
    f("nyscNo","NYSC certificate number","text",{req:R,nyscOnly:R,ph:"As printed on your NYSC certificate"}),
    f("year","Year obtained","number",{req:R,min:1960,max:2100}),
    f("grade","Grade / Class","text",{ph:"e.g. Second Class Upper",sscHide:R,nyscHide:R})]},
-  repeat2: {key: "professional", title: "Professional certifications", btn: "Add professional certification", min: 0, fields: [
-   f("cert","Certification","text",{req:R,ph:"e.g. CCNA, CompTIA A+, PMP"}), f("body","Awarding body","text",{req:R}),
+  repeat2: {key: "professional", title: "Professional memberships", btn: "Add professional membership", min: 0, openExtra: 1, fields: [
+   f("cert","Professional membership","text",{req:R,ph:"e.g. CPN, NCS"}), f("body","Professional body","text",{req:R}),
    f("year","Year obtained","number",{req:R,min:1960,max:2100}), f("expiry","Expiry year (if any)","number")] }},
  {id: "skills", title: "ICT Skills", hint: "Capture your ICT capabilities, relevant training and work contributions.", fields: [
   f("skills","Areas of ICT competence","checks",{full:R,group:"ICT competencies",opts:["Software development","Web development","Mobile app development","Database management","Networking","Systems administration","Cloud computing","Cyber security","Hardware repair & maintenance","Data analysis","Graphic design / Multimedia","GIS","Technical support / Helpdesk","Project management","Data entry / Digitisation"]}),
   f("ictYears","Years of ICT experience","number",{req:R,min:0,max:50,group:"ICT competencies"}),
-  f("devices","Do you have a personal laptop?","select",{opts:["Yes","No"],req:R,group:"Work resources"}),
-  f("willing","Available for redeployment if required?","select",{req:R,opts:["Yes","No","Undecided"],group:"Work resources"}),
   f("trainings","Relevant ICT trainings attended (title, organiser, year)","textarea",{full:R,group:"Training and work contributions"}),
   f("projects","Notable ICT projects you have handled in government","textarea",{full:R,group:"Training and work contributions"}),
   f("remarks","Additional information","textarea",{full:R,group:"Additional information"})
@@ -95,7 +99,7 @@ function fieldHTML(x, pre = "") {
     el = `<div class="date-parts" data-date-for="${id}">${sel("Day", "Day", dayList)}${sel("Month", "Month", months)}${sel("Year", "Year", yearList)}<input type="hidden" id="${id}" name="${x.n}"></div>`;
   } else {
     const at = [x.pattern && `pattern="${x.pattern}"`, x.ph && `placeholder="${x.ph}"`, x.min != null && `min="${x.min}"`, x.max != null && `max="${x.max}"`,
-      (x.t === "number" || x.n === "nin") && `inputmode="numeric"`, x.age && `max="${new Date(Date.now() - x.age * 31557600000).toISOString().slice(0, 10)}"`].filter(Boolean).join(" ");
+      (x.t === "number") && `inputmode="numeric"`, x.age && `max="${new Date(Date.now() - x.age * 31557600000).toISOString().slice(0, 10)}"`].filter(Boolean).join(" ");
     el = `<input id="${id}" name="${x.n}" type="${x.t}" ${at} ${req}>`;
   }
   return `<div data-f="${x.n}" class="f${x.full ? " full" : ""}${x.third ? " third" : ""}${x.rowPair ? " row-pair" : ""}">${lab}${el}${x.hint ? `<small class="note" style="text-align:left">${x.hint}</small>` : ""}<span class="err"></span></div>`;
@@ -120,7 +124,7 @@ function repBlock(r) {
    and shows the NYSC certificate number instead. Hidden fields are disabled (so they are not validated) and cleared. */
 function applyLevel(row) {
   const lvl = row.querySelector('[name="level"]'); if (!lvl) return;
-  const ssce = lvl.value === SSCE, nysc = lvl.value === NYSC;
+  const ssce = lvl.value === SSCE || lvl.value === PRIMARY, nysc = lvl.value === NYSC;
   const rules = {course: ssce || nysc, grade: ssce || nysc, institution: nysc, nyscNo: !nysc};
   Object.entries(rules).forEach(([n, hide]) => {
     const wrap = row.querySelector(`.f[data-f="${n}"]`), el = wrap && wrap.querySelector("[name]"); if (!el) return;
@@ -128,8 +132,8 @@ function applyLevel(row) {
     if (hide) { el.value = ""; el.classList.remove("ok", "bad"); const e = wrap.querySelector(".err"); if (e) e.textContent = ""; }
   });
 }
-/* Conversion and the two promotion lines are compulsory, but an officer may truly have none: typing "None" in the text box
-   lifts the date requirement for that line (its date is cleared and switched off). */
+/* The two promotion lines are compulsory, but an officer may truly have none: typing "None" in the text box
+   lifts the date requirement for that line (its date is cleared and switched off). Conversion / transfer is optional (both boxes may stay blank). */
 const NONE_RE = /^\s*(none|nil|n\/?a|not applicable|not yet due)\s*\.?\s*$/i;
 /* Sensible years for service dates. Past events (appointments, confirmation, conversion, last promotion, last posting) run from 1975 up to this year and may not be in the future.
    The expected next promotion runs from this year to 4 years ahead. */
@@ -141,7 +145,7 @@ function dateRule(id) {
   if (id === "nextPromotionDate") return {min: cy, max: cy + NEXT_PROMO_YEARS_AHEAD};
   return null;
 }
-const NONE_PAIRS = {lastConversion: "lastConversionDate", lastPromotion: "lastPromotionDate", nextPromotion: "nextPromotionDate"};
+const NONE_PAIRS = {lastPromotion: "lastPromotionDate", nextPromotion: "nextPromotionDate"};
 function applyNone() {
   Object.entries(NONE_PAIRS).forEach(([t, d]) => {
     const txt = $("#" + t), wrap = $(`[data-date-for="${d}"]`); if (!txt || !wrap) return;
@@ -154,8 +158,8 @@ function applyNone() {
    (for example "Secondary School Certificate" or "Bachelor's Degree"), taken from what the officer picked or typed. */
 const LEVEL_NAMES = window.Slip.LEVEL_NAMES;
 const REP_TITLE = {
-  academic: d => LEVEL_NAMES[d.querySelector('[name="level"]')?.value] || "Academic qualification",
-  professional: d => d.querySelector('[name="cert"]')?.value.trim() || "Professional certification",
+  academic: d => LEVEL_NAMES[d.querySelector('[name="level"]')?.value] || ACAD_ROLE_NAME[d.dataset.role] || "Academic qualification",
+  professional: d => d.querySelector('[name="cert"]')?.value.trim() || "Professional membership",
   postings: d => d.querySelector('[name="mda"]')?.value.trim() || "Previous posting"
 };
 function labelRows(box) {
@@ -166,25 +170,44 @@ function labelRows(box) {
     h.querySelector(".rep-name").textContent = REP_TITLE[key](d);
   });
 }
-function addRow(key, vals = {}) {
+/* A "soft" row is the optional panel that is open from the start (professional membership): its boxes are not compulsory while the whole panel is empty,
+   but once the officer types anything in it, the usual required boxes apply so the entry is complete. */
+function applySoft(row) {
+  const any = [...row.querySelectorAll("input,select,textarea")].some(el => el.value.trim());
+  row.querySelectorAll("[data-soft-req]").forEach(el => { el.required = any; });
+  row.querySelectorAll("label i").forEach(i => { i.hidden = !any; });
+}
+function addRow(key, vals = {}, soft = false) {
   const r = SECTIONS.flatMap(repsOf).find(r => r.key === key);
   const box = $(`[data-rep="${key}"]`), n = box.children.length + 1;
   const d = document.createElement("div"); d.className = "rep";
-  d.innerHTML = `<div class="rep-h"><div class="rep-t"><span class="badge"></span><span class="rep-name"></span></div>${n > r.min ? `<button type="button" class="btn ghost sm danger" data-del>Remove</button>` : ""}</div><div class="grid">${r.fields.map(x => fieldHTML(x, `${key}${n}_`)).join("")}</div>`;
+  const closable = n > r.min, acad = key === "academic", role = acad ? (ACAD_ROLES[n - 1] || "extra") : "";
+  if (acad) d.dataset.role = role;
+  d.innerHTML = `<div class="rep-h"><div class="rep-t"><span class="badge"></span><span class="rep-name"></span>${acad && !closable ? `<span class="req-tag">Required</span>` : ""}</div>${closable ? `<button type="button" class="btn ghost sm danger" data-del>${acad || key === "professional" ? "Close" : "Remove"}</button>` : ""}</div><div class="grid">${r.fields.map(x => fieldHTML(x, `${key}${n}_`)).join("")}</div>`;
   box.appendChild(d);
+  if (acad) {
+    /* Level choices follow the panel: secondary and NYSC are fixed, higher institution and extra panels offer the higher levels (extras also "Other"). */
+    const lvl = d.querySelector('[name="level"]');
+    const opts = role === "primary" ? [PRIMARY] : role === "secondary" ? [SSCE] : role === "nysc" ? [NYSC] : role === "higher" ? HIGHER_LEVELS : [...HIGHER_LEVELS, "Other"];
+    lvl.innerHTML = (opts.length > 1 ? `<option value="">Select</option>` : "") + opts.map(o => `<option value="${o}">${o}</option>`).join("");
+    if (opts.length === 1) { lvl.value = opts[0]; lvl.disabled = true; vals = {...vals, level: opts[0]}; }
+  }
   Object.entries(vals).forEach(([k, v]) => { const i = d.querySelector(`[name="${k}"]`); if (i) i.value = v; });
-  applyLevel(d); labelRows(box);
+  if (soft) { d.dataset.soft = "1"; d.querySelectorAll("[required]").forEach(el => { el.dataset.softReq = "1"; }); }
+  applyLevel(d); if (soft) applySoft(d); labelRows(box);
 }
 
-/* The officer's own academic qualifications and professional certifications, described for the Qualifications uploader's category list,
+/* The officer's own academic qualifications and professional memberships, described for the Qualifications uploader's category list,
    so each document can be linked to an entry. The text is saved with the document when it is attached. */
 function qualLinked() {
   const rows = k => [...document.querySelectorAll(`[data-rep="${k}"] .rep`)];
-  const val = (row, n) => { const el = row.querySelector(`[name="${n}"]`); return el && !el.disabled ? el.value.trim() : ""; };
+  const val = (row, n) => { const el = row.querySelector(`[name="${n}"]`); return el && (n === "level" || !el.disabled) ? el.value.trim() : ""; };
   const out = [];
   rows("academic").forEach((row, i) => {
     const level = val(row, "level"); if (!level) return;
     const course = val(row, "course"), inst = val(row, "institution"), year = val(row, "year");
+    /* NYSC is national service, not an academic certificate: it has its own group and its own document type. */
+    if (level === NYSC) { const no = val(row, "nyscNo"); out.push({value: `nysc#${i + 1}`, kind: "nysc", label: "NYSC certificate" + (no ? " \u2013 No. " + no : "") + (year ? " (" + year + ")" : "")}); return; }
     out.push({value: `academic#${i + 1}`, kind: "academic", label: "Academic: " + level + (course ? ", " + course : "") + (inst ? " \u2013 " + inst : "") + (year ? " (" + year + ")" : "")});
   });
   rows("professional").forEach((row, i) => {
@@ -200,7 +223,7 @@ function build() {
   form.innerHTML = SECTIONS.map((s, i) => `<section class="panel" data-p="${i}" hidden><h2>${s.title}</h2><p class="hint">${s.hint}</p>
    ${s.review ? `<div id="summary"></div><label class="decl"><input type="checkbox" id="decl" required><span>I declare that the information I have given is true and complete. I understand that I may register only once, that duplicate registrations are not accepted, and that correcting a submitted record is slow and difficult. I also understand that false information may attract disciplinary action under the Oyo State Public Service rules.</span></label>`
    : `${groupedFieldsHTML(s.fields)}${s.id === "personal" ? `<div id="personalDocumentUpload"></div>` : ""}${repsOf(s).map(repBlock).join("")}${s.id === "career" ? `<div id="careerDocumentUpload"></div>` : ""}${s.id === "qualifications" ? `<div id="qualificationsDocumentUpload"></div>` : ""}`}</section>`).join("");
-  SECTIONS.forEach(s => repsOf(s).forEach(r => { for (let i = 0; i < r.min; i++) addRow(r.key); }));
+  SECTIONS.forEach(s => repsOf(s).forEach(r => { for (let i = 0; i < r.min + (r.openExtra || 0); i++) addRow(r.key, {}, i >= r.min); }));
   window.documentUploaders = {};
   ["personal", "career", "qualifications"].forEach(section => {
     const uploadMount = $("#" + section + "DocumentUpload");
@@ -309,8 +332,13 @@ function restore(d) {
   if (rr) { rr.dataset.manual = rr.value && rr.value !== retireDate() ? "1" : ""; autoRetire(); }
   ["postings", "academic", "professional"].forEach(k => {
     if (!(d[k] || []).length) return;
+    /* Drafts saved before the Primary panel existed start at secondary: put a blank primary row in front so every row lands in its own panel. */
+    if (k === "academic" && !d.academic.some(v => v.level === PRIMARY)) d.academic = [{level: PRIMARY}, ...d.academic];
     $(`[data-rep="${k}"]`).innerHTML = "";
-    d[k].forEach(v => addRow(k, v));
+    d[k].forEach(v => addRow(k, v, k === "professional" && !Object.values(v).some(Boolean)));
+    /* The fixed panels always come back: a draft saved with fewer rows than the form requires is topped up with empty ones. */
+    const need = SECTIONS.flatMap(repsOf).find(r => r.key === k).min || 0, box = $(`[data-rep="${k}"]`);
+    while (box.children.length < need) addRow(k);
   });
   Object.entries(FOLLOW).forEach(([src, dst]) => { const el = $("#" + dst), sv = $("#" + src); if (el) el.dataset.manual = el.value && sv && el.value !== sv.value ? "1" : ""; });
   { const el = $("#lastPostingDate"), sv = $("#presentApptDate"); if (el) el.dataset.manual = el.value && sv && el.value !== sv.value ? "1" : ""; }
@@ -442,7 +470,7 @@ function renderSummary() {
       const rows = (d[r.key] || []).filter(row => Object.values(row).some(Boolean));
       h += `<div class="rv-tbl"><table class="rv rv-grid"><caption>${esc(r.title.replace(/ \(optional\)$/, ""))}</caption>`;
       if (!rows.length) h += `<tbody><tr><td class="rv-none">None added</td></tr></tbody>`;
-      else h += `<thead><tr><th scope="col">#</th>${r.fields.map(x => `<th scope="col">${esc(x.l)}</th>`).join("")}</tr></thead><tbody>${rows.map((row, i) => `<tr><td>${i + 1}</td>${r.fields.map(x => `<td>${r.key === "academic" && ((row.level === SSCE && x.sscHide) || (row.level === NYSC && x.nyscHide) || (row.level !== NYSC && x.nyscOnly)) ? '<span class="rv-empty">Not applicable</span>' : val(x, row[x.n])}</td>`).join("")}</tr>`).join("")}</tbody>`;
+      else h += `<thead><tr><th scope="col">#</th>${r.fields.map(x => `<th scope="col">${esc(x.l)}</th>`).join("")}</tr></thead><tbody>${rows.map((row, i) => `<tr><td>${i + 1}</td>${r.fields.map(x => `<td>${r.key === "academic" && (((row.level === SSCE || row.level === PRIMARY) && x.sscHide) || (row.level === NYSC && x.nyscHide) || (row.level !== NYSC && x.nyscOnly)) ? '<span class="rv-empty">Not applicable</span>' : val(x, row[x.n])}</td>`).join("")}</tr>`).join("")}</tbody>`;
       h += `</table></div>`;
     });
     h += `</section>`;
@@ -462,7 +490,7 @@ const sbOn = () => !!(C.SUPABASE_URL && C.SUPABASE_KEY);
 const MIME_BY_EXT = {pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", avif: "image/avif", gif: "image/gif", bmp: "image/bmp", tif: "image/tiff", tiff: "image/tiff"};
 const sbUrl = () => C.SUPABASE_URL.replace(/\/+$/, "");
 const sbJson = {apikey: C.SUPABASE_KEY, "Content-Type": "application/json"};
-/* One registration per officer: asks the database whether this Staff ID, NIN, file number, phone or email is already registered.
+/* One registration per officer: asks the database whether this Staff ID, file number, phone or email is already registered.
    Returns a message, or "" when clear. A network failure does not block the officer here; the database still enforces the rule on submit. */
 async function duplicateMessage(d) {
   if (!sbOn()) return "";
@@ -591,6 +619,7 @@ async function submit() {
   if (!await askSubmit()) return;
   const btn = $("#next"); btn.disabled = true; btn.textContent = "Submitting...";
   const payload = {...collect(), submittedAt: new Date().toISOString()};
+  payload.professional = payload.professional.filter(row => Object.values(row).some(Boolean));
   // Convert each section's selected documents to base64 only at submission time.
   try {
     if (!sbOn()) for (const section of ["personal", "career", "qualifications"]) {
@@ -656,7 +685,7 @@ $("#prev").onclick = () => show(cur - 1);
 $("#next").onclick = async () => {
   if (cur === SECTIONS.length - 1) return submit();
   if (!validate(cur)) return;
-  /* Personal Info and Career Info hold the identifiers (NIN, phone, email, Staff ID, file number): catch an existing registration now, not after the whole form is filled. */
+  /* Personal Info and Career Info hold the identifiers (phone, email, Staff ID, file number): catch an existing registration now, not after the whole form is filled. */
   if (cur <= 1) {
     const b = $("#next"); b.disabled = true;
     const dup = await duplicateMessage(collect());
@@ -696,6 +725,7 @@ form.addEventListener("click", e => {
   if (e.target.matches("[data-del]")) { const rep = e.target.closest(".rep"), box = rep.parentElement; rep.remove(); labelRows(box); refreshTabs(); refreshDocCats(); save(); }
 });
 form.addEventListener("input", e => {
+  { const sr = e.target.closest?.(".rep[data-soft]"); if (sr) applySoft(sr); }
   if (NONE_PAIRS[e.target.id]) applyNone();
   if (e.target.id === "expectedRetirement") { e.target.dataset.manual = e.target.value ? "1" : ""; autoRetire(); }
   if (FOLLOW[e.target.id]) followCurrent(e.target.id);
@@ -718,7 +748,7 @@ form.addEventListener("change", e => {
   if (e.target.name === "level" && e.target.closest(".rep")) { applyLevel(e.target.closest(".rep")); labelRows(e.target.closest("[data-rep]")); save(); }
   paintAll();
 });
-// Number fields (and NIN / phone) accept digits only; letters are blocked as they are typed or pasted.
+// Number fields (and phone) accept digits only; letters are blocked as they are typed or pasted.
 form.addEventListener("keydown", e => {
   const el = e.target;
   if (el.tagName === "INPUT" && el.type === "number" && /^[eE+\-.,]$/.test(e.key)) e.preventDefault();
@@ -726,15 +756,14 @@ form.addEventListener("keydown", e => {
 form.addEventListener("beforeinput", e => {
   const el = e.target;
   if (el.tagName !== "INPUT" || e.inputType !== "insertText" || !e.data || e.data.length !== 1) return; // multi-character input (autofill, paste) is cleaned afterwards
-  if ((el.type === "number" || el.name === "nin") && /\D/.test(e.data)) e.preventDefault();
+  if ((el.type === "number") && /\D/.test(e.data)) e.preventDefault();
   else if (el.name === "phone" && /[^\d+]/.test(e.data)) e.preventDefault();
 });
 function digitsOnly(el) {
   if (el.tagName !== "INPUT") return;
-  const re = el.type === "number" || el.name === "nin" ? /\D/g : el.name === "phone" ? /[^\d+]/g : null;
+  const re = el.type === "number" ? /\D/g : el.name === "phone" ? /[^\d+]/g : null;
   if (!re) return;
   let v = el.value.replace(re, "");
-  if (el.name === "nin") v = v.slice(0, 11);
   if (v !== el.value) el.value = v;
 }
 form.addEventListener("input", e => digitsOnly(e.target), true);

@@ -2,7 +2,7 @@
    Needs jsPDF (CDN), js/qrcode.js and js/crest-data.js on the page. A slip is {ref, at, name, staffId, fileNo, designation, mda, gradeLevel, photo, docs:[{section, category, file}]}. */
 (() => {
 const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const LEVEL_NAMES = {"SSCE / WAEC / NECO": "Secondary School Certificate", "OND": "Ordinary National Diploma (OND)", "NCE": "Education Certificate (NCE)",
+const LEVEL_NAMES = {"Primary / FSLC": "Primary School Certificate (FSLC)", "SSCE / WAEC / NECO": "Secondary School Certificate", "OND": "Ordinary National Diploma (OND)", "NCE": "Education Certificate (NCE)",
   "HND": "Higher National Diploma (HND)", "B.Sc / B.Tech / B.Eng": "Bachelor's Degree", "PGD": "Postgraduate Diploma (PGD)",
   "M.Sc / M.Tech / M.Eng": "Master's Degree", "MBA / MPA": "Master's (MBA / MPA)", "PhD": "Doctorate (PhD)",
   "NYSC": "NYSC Certificate", "Other": "Other Qualification"};
@@ -14,6 +14,7 @@ const OLD_DOC_NAMES = {"Other personal supporting document": "Other supporting d
 function slipDocName(label) {
   const t = String(label || ""); if (OLD_DOC_NAMES[t]) return OLD_DOC_NAMES[t];
   if (t.startsWith("Academic: ")) { const k = Object.keys(LEVEL_NAMES).find(k => t.startsWith("Academic: " + k)); if (k) return LEVEL_NAMES[k]; }
+  if (t.startsWith("NYSC certificate")) return "NYSC certificate";
   if (t.startsWith("Professional: ")) return t.slice(14).split(/ \u2013 | \(\d{4}\)$/)[0].trim() || t;
   return t;
 }

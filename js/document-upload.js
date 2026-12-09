@@ -7,7 +7,7 @@
   const MIME = ["application/pdf", ...IMAGE_TYPES];
   const CATEGORY_SETS = {
     personal: [
-      ["passport", "Passport photograph"], ["nin", "NIN document"],
+      ["passport", "Passport photograph"],
       ["birth", "Birth certificate / age declaration"], ["other", "Other supporting document"]
     ],
     career: [
@@ -17,7 +17,7 @@
     ],
     qualifications: [
       ["academic", "Academic certificate / result"],
-      ["professional", "Professional certificate / licence"],
+      ["professional", "Professional membership certificate"],
       ["nysc", "NYSC certificate"], ["training", "Training certificate"], ["other", "Other qualification document"]
     ]
   };
@@ -75,7 +75,7 @@
       function categoryHTML() {
         const L = safeLinked();
         if (!L.length) return TYPES.map(plainOpt).join("");
-        const groups = [["academic", "Your academic qualifications"], ["professional", "Your professional certifications"]];
+        const groups = [["academic", "Your academic qualifications"], ["nysc", "Your NYSC certificate"], ["professional", "Your professional memberships"]];
         let h = groups.map(([k, g]) => { const rows = L.filter(x => x.kind === k); return rows.length ? `<optgroup label="${g}">${rows.map(x => `<option value="${esc(x.value)}" data-kind="${k}" data-label="${esc(x.label)}">${esc(x.label)}</option>`).join("")}</optgroup>` : ""; }).join("");
         const rest = TYPES.filter(([v]) => !L.some(x => x.kind === v));
         if (rest.length) h += `<optgroup label="Other documents">${rest.map(plainOpt).join("")}</optgroup>`;

@@ -5,7 +5,7 @@
   const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 
   const BRAND = `<span class="crest"><img src="assets/crest.png" alt="Oyo State crest"></span>
-      <div class="brand"><b><span>Officers</span><span>Record</span></b><i class="sep" aria-hidden="true"></i><span class="tag"><span>Oyo State</span><span>Public Service</span></span></div>`;
+      <div class="brand"><b><span>IT</span><span>Officers</span></b><i class="sep" aria-hidden="true"></i><span class="tag"><span>Oyo State Government</span><span>Civil / Public Service</span></span></div>`;
   const HEADER = `<nav class="site" id="siteNav">
   <div class="in">
     <a class="brandwrap" href="index.html">${BRAND}</a>
