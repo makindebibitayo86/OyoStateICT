@@ -20,7 +20,7 @@ function slipDocName(label) {
 }
 /* jsPDF's built-in fonts cannot draw dotted/accented letters (e.g. Yoruba ọ, ṣ), so the PDF writes them as plain letters; the screen and print versions keep them exactly. */
 const pdfText = v => String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2013\u2014]/g, "-").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[^\x20-\x7E]/g, "?");
-/* What the slip's QR code holds: the address of the Recover page with the reference number (e.g. https://your-site.vercel.app/recover.html?ref=OYSG%2FICT%2F77025),
+/* What the slip's QR code holds: the address of the Recover page with the reference number (e.g. https://your-site.vercel.app/recover.html?ref=OYSG%2FIT%2F77025),
    so scanning a lost-and-found slip leads the finder or the officer to the right place. Opened from a local file there is no web address, so it holds the plain reference number. */
 function slipQrText(ref) {
   return /^https?:$/.test(location.protocol) ? new URL("recover.html?ref=" + encodeURIComponent(ref), location.href).href : ref;
@@ -199,7 +199,9 @@ async function makePdf(s) {
   const crest = await crestData();
   let doc;
   for (const [k, brief] of PDF_DENSITY) { doc = buildPdf(s, crest, k, brief); if (doc.getNumberOfPages() === 1) break; }
-  return {doc, name: `${pdfText(s.ref).replace(/[^A-Za-z0-9-]+/g, "-")}-acknowledgement.pdf`};
+  /* File name: the officer's full name (surname first) then the reference, e.g. "Makinde Uthman Bibitayo OYSG-IT-14865.pdf". A file name cannot hold "/", so the reference's slashes become hyphens. */
+  const fileSafe = v => String(v == null ? "" : v).replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, "-").replace(/\s+/g, " ").trim();
+  return {doc, name: (fileSafe([s.name, s.ref].filter(Boolean).join(" ")) || "acknowledgement") + ".pdf"};
 }
 window.Slip = {MONTH_NAMES, LEVEL_NAMES, longDate, longStamp, slipDocName, pdfText, slipQrText, crestData, buildPdf, pdfLibReady, makePdf, PDF_DENSITY};
 })();
