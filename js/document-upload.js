@@ -8,23 +8,23 @@
   const CATEGORY_SETS = {
     personal: [
       ["passport", "Passport photograph"], ["nin", "NIN document"],
-      ["birth", "Birth certificate / age declaration"], ["other", "Other personal supporting document"]
+      ["birth", "Birth certificate / age declaration"], ["other", "Other supporting document"]
     ],
     career: [
       ["appointment", "Letter of first appointment"], ["confirmation", "Letter of confirmation"],
-      ["promotion", "Last promotion letter"], ["conversion", "Conversion / transfer of service letter"],
-      ["posting", "Current or previous posting letter"], ["other", "Other career supporting document"]
+      ["promotion", "Last promotion letter"], ["conversion", "Conversion / Transfer Letter"],
+      ["posting", "Current or previous posting letter"], ["other", "Other supporting document"]
     ],
     qualifications: [
-      ["academic", "Academic certificate / statement of result"],
+      ["academic", "Academic certificate / result"],
       ["professional", "Professional certificate / licence"],
       ["nysc", "NYSC certificate"], ["training", "Training certificate"], ["other", "Other qualification document"]
     ]
   };
   const SECTION_COPY = {
-    personal: ["Personal supporting documents (optional)", "Attach documents that support the personal information entered in this section."],
+    personal: ["Personal documents", "A passport photograph is required. Other documents that support your personal information are optional."],
     career: ["Career supporting documents (optional)", "Attach documents that support appointment, confirmation, promotion, posting and other career details."],
-    qualifications: ["Qualification documents (optional)", "Attach certificates and other documents supporting your academic, professional and training qualifications."]
+    qualifications: ["Qualification documents (optional)", "Attach certificates and other documents supporting your academic, professional and training qualifications. In the category list, pick the qualification you entered above that each document belongs to."]
   };
   const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const readBase64 = file => new Promise((resolve, reject) => {
@@ -64,13 +64,31 @@
       const TYPES = CATEGORY_SETS[mode] || CATEGORY_SETS.career;
       const copy = SECTION_COPY[mode] || SECTION_COPY.career;
       const maxBytes = options.maxBytes || 5 * 1024 * 1024;
+      /* Categories that must be attached before the section counts as complete (the passport photograph, on the Personal tab). */
+      const REQUIRED = options.required || (mode === "personal" ? ["passport"] : []);
+      const IMAGE_ONLY = options.imageOnly || REQUIRED;
+      const isPdf = f => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf");
+      /* The category list. Where the form can describe the officer's own entries (options.getLinked, used on Qualifications), those are offered first
+         so each document is linked to a qualification they entered; the generic categories follow, minus any the entries already cover. */
+      const safeLinked = () => { try { return (options.getLinked && options.getLinked()) || []; } catch (e) { return []; } };
+      const plainOpt = ([value, label]) => `<option value="${value}">${esc(label)}${REQUIRED.includes(value) ? " (required)" : ""}</option>`;
+      function categoryHTML() {
+        const L = safeLinked();
+        if (!L.length) return TYPES.map(plainOpt).join("");
+        const groups = [["academic", "Your academic qualifications"], ["professional", "Your professional certifications"]];
+        let h = groups.map(([k, g]) => { const rows = L.filter(x => x.kind === k); return rows.length ? `<optgroup label="${g}">${rows.map(x => `<option value="${esc(x.value)}" data-kind="${k}" data-label="${esc(x.label)}">${esc(x.label)}</option>`).join("")}</optgroup>` : ""; }).join("");
+        const rest = TYPES.filter(([v]) => !L.some(x => x.kind === v));
+        if (rest.length) h += `<optgroup label="Other documents">${rest.map(plainOpt).join("")}</optgroup>`;
+        return h;
+      }
+      let lastCats = categoryHTML();
       container.innerHTML = `
         <div class="document-uploader">
           <div class="document-uploader__heading">
             <strong>${copy[0]}</strong>
             <span>${copy[1]} You can attach more than one document.</span>
           </div>
-          <small class="document-uploader__help">Accepted formats: PDF, JPG, JPEG, PNG, WEBP, AVIF, GIF, BMP and TIFF. Maximum 5MB per file. Uploads are optional.</small>
+          <small class="document-uploader__help">Accepted formats: PDF, JPG, JPEG, PNG, WEBP, AVIF, GIF, BMP and TIFF. Maximum 5MB per file. ${REQUIRED.length ? "The passport photograph must be an image, not a PDF. Other uploads are optional." : "Uploads are optional."}</small>
           <div class="document-uploader__error" data-doc-error role="alert"></div>
           <div class="document-uploader__list" data-doc-list></div>
           <div class="document-uploader__add" data-doc-add style="display:none;margin-top:12px">
@@ -79,7 +97,7 @@
           <div class="document-uploader__controls" data-doc-controls>
             <label class="document-uploader__type"><span>Document category</span>
               <select data-doc-type><option value="">Select document category</option>
-                ${TYPES.map(([value,label]) => `<option value="${value}">${label}</option>`).join("")}
+                ${lastCats}
               </select>
             </label>
             <label class="document-uploader__choose"><span>Select image or PDF</span>
@@ -96,6 +114,15 @@
       const addBtn = container.querySelector("[data-doc-add-btn]");
       const controls = container.querySelector("[data-doc-controls]");
       const cancelBtn = container.querySelector("[data-doc-cancel]");
+      /* Rebuild the list when the officer's entries changed; keeps the current choice when it still exists. */
+      function refreshCategories() {
+        const h = categoryHTML(); if (h === lastCats) return; lastCats = h;
+        const cur = typeSelect.value;
+        typeSelect.innerHTML = `<option value="">Select document category</option>` + h;
+        typeSelect.value = [...typeSelect.options].some(o => o.value === cur) ? cur : "";
+        fileInput.disabled = !typeSelect.value;
+      }
+      ["pointerdown", "focus", "keydown"].forEach(ev => typeSelect.addEventListener(ev, refreshCategories));
       let adding = false; /* true while the extra "add another" controls are open */
       function syncAdd() {
         const has = state.length > 0;
@@ -130,18 +157,22 @@
       });
       fileInput.addEventListener("change", () => {
         error.textContent = "";
-        const file = fileInput.files && fileInput.files[0], kind = typeSelect.value;
+        const opt = typeSelect.selectedOptions[0], file = fileInput.files && fileInput.files[0], kind = (opt && opt.dataset.kind) || typeSelect.value;
+        const chosenLabel = (opt && opt.dataset.label) || labelFor(kind);
         if (!file || !kind) return;
         const ext = "." + file.name.split(".").pop().toLowerCase();
         if (!MIME.includes(file.type) && !ACCEPT.split(",").includes(ext)) {
           error.textContent = "Unsupported file. Please choose an image or PDF."; fileInput.value = ""; return;
         }
+        if (IMAGE_ONLY.includes(kind) && isPdf(file)) {
+          error.textContent = "The " + labelFor(kind).toLowerCase() + " must be an image (JPG, PNG, WEBP and similar), not a PDF."; fileInput.value = ""; return;
+        }
         if (file.size > maxBytes) {
           error.textContent = "This file is larger than 5MB. Please choose a smaller file."; fileInput.value = ""; return;
         }
-        const item = {id:newId(), kind, label:labelFor(kind), file, url:URL.createObjectURL(file)};
+        const item = {id:newId(), kind, label:chosenLabel, file, url:URL.createObjectURL(file)};
         state.push(item);
-        putFile({id:item.id, section:mode, kind, name:file.name, type:file.type, blob:file, savedAt:Date.now()})
+        putFile({id:item.id, section:mode, kind, label:chosenLabel, name:file.name, type:file.type, blob:file, savedAt:Date.now()})
           .catch(() => { error.textContent = "This file is attached, but could not be kept after a page refresh."; });
         adding = false; typeSelect.value = ""; fileInput.disabled = true;
         render(); fileInput.value = ""; notify();
@@ -159,13 +190,20 @@
           for (const r of mine) {
             if (r.savedAt < cutoff) { delFile(r.id).catch(() => {}); continue; }
             const file = new File([r.blob], r.name, {type: r.type});
-            state.push({id:r.id, kind:r.kind, label:labelFor(r.kind), file, url:URL.createObjectURL(file)});
+            state.push({id:r.id, kind:r.kind, label:r.label || labelFor(r.kind), file, url:URL.createObjectURL(file)});
           }
           render(); notify();
         } catch (err) { /* storage unavailable (e.g. private browsing): files simply stay in memory only */ }
       })();
       return {
         ready,
+        refreshCategories,
+        hasPassport: () => state.some(x => x.kind === "passport" && !isPdf(x.file)),
+        missingRequired: () => REQUIRED.filter(k => !state.some(x => x.kind === k && !(IMAGE_ONLY.includes(k) && isPdf(x.file)))).map(labelFor),
+        setRequiredError: (show, scroll) => {
+          error.textContent = show ? "A passport photograph is required. Choose \u201cPassport photograph\u201d as the category, then attach an image." : "";
+          if (show && scroll) container.scrollIntoView({behavior: "smooth", block: "center"});
+        },
         getFiles: () => state.map(x => ({section:mode, type:x.kind, documentName:x.label, file:x.file})),
         getPreviewUrl: kind => {
           const x = state.find(i => i.kind === kind && !(i.file.type === "application/pdf" || i.file.name.toLowerCase().endsWith(".pdf")));

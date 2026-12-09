@@ -31,19 +31,19 @@ const SECTIONS = [
   f("gradeLevel","Current grade level","select",{req:R,opts:GL,group:"Current employment and post"}),
   f("employmentType","Employment type","select",{req:R,opts:["Permanent","Contract","Secondment","Temporary"],group:"Current employment and post"}),
   f("firstApptDate","Date of first appointment","date",{req:R,group:"Appointment and service dates"}),
-  f("confirmDate","Date of confirmation of appointment","date",{group:"Appointment and service dates"}),
+  f("confirmDate","Date of confirmation of appointment","date",{req:R,group:"Appointment and service dates"}),
   f("presentApptDate","Date of present post / appointment","date",{req:R,group:"Appointment and service dates"}),
-  f("lastConversion","Last conversion / transfer of service (if any)","text",{ph:"Describe the conversion or transfer, if applicable",group:"Conversion and promotion"}),
-  f("lastConversionDate","Date of last conversion / transfer","date",{group:"Conversion and promotion"}),
-  f("lastPromotion","Last promotion (post / grade level)","text",{ph:"Leave blank if not applicable",group:"Conversion and promotion"}),
-  f("lastPromotionDate","Date of last promotion","date",{group:"Conversion and promotion"}),
-  f("nextPromotion","Next promotion (post / grade level)","text",{ph:"If known",group:"Conversion and promotion"}),
-  f("nextPromotionDate","Expected date of next promotion","date",{hint:"Leave blank if you are not sure.",group:"Conversion and promotion"}),
+  f("lastConversion","Last conversion / transfer of service","text",{req:R,ph:"Describe it, or type None",hint:"Type None if you have never had a conversion or transfer.",group:"Conversion and promotion"}),
+  f("lastConversionDate","Date of last conversion / transfer","date",{req:R,hint:"Not needed if you typed None above.",group:"Conversion and promotion"}),
+  f("lastPromotion","Last promotion (post / grade level)","text",{req:R,ph:"Post and grade level, or type None",hint:"Type None if you have never been promoted.",group:"Conversion and promotion"}),
+  f("lastPromotionDate","Date of last promotion","date",{req:R,hint:"Not needed if you typed None above.",group:"Conversion and promotion"}),
+  f("nextPromotion","Next promotion (post / grade level)","text",{req:R,ph:"Post and grade level, or type None",hint:"Type None if it is not yet known.",group:"Conversion and promotion"}),
+  f("nextPromotionDate","Expected date of next promotion","date",{req:R,hint:"Your expected date. Not needed if you typed None above.",group:"Conversion and promotion"}),
   f("lastPostingMda","Last posting – MDA / organisation","text",{req:R,group:"Last posting"}),
   f("lastPostingPost","Last posting – post / location","text",{req:R,group:"Last posting"}),
   f("lastPostingDate","Date of last posting","date",{req:R,group:"Last posting"}),
   f("expectedRetirement","Expected date of retirement","date",{req:R,hint:"A suggested date is calculated from date of birth and first appointment. Confirm it against your applicable service rules.",group:"Retirement and official contact"}),
-  f("officialEmail","Official email address","email",{hint:"Your government email address, if assigned.",group:"Retirement and official contact"}),
+  f("officialEmail","Official email address","email",{req:R,hint:"Your government email address.",group:"Retirement and official contact"}),
   f("officeAddress","Office address","text",{req:R,group:"Retirement and official contact"}),
   f("supervisor","Supervisor's name and phone","text",{full:R,group:"Retirement and official contact"})
  ], repeat: {key: "postings", title: "Previous posting history (optional)", btn: "Add previous posting", min: 0, fields: [
@@ -60,7 +60,7 @@ const SECTIONS = [
    f("cert","Certification","text",{req:R,ph:"e.g. CCNA, CompTIA A+, PMP"}), f("body","Awarding body","text",{req:R}),
    f("year","Year obtained","number",{req:R,min:1960,max:2100}), f("expiry","Expiry year (if any)","number")] }},
  {id: "skills", title: "ICT Skills", hint: "Capture your ICT capabilities, relevant training and work contributions.", fields: [
-  f("skills","Areas of ICT competence","checks",{full:R,group:"ICT competencies",opts:["Software development","Web development","Mobile app development","Database management","Networking","Systems administration","Cloud computing","Cyber security","Hardware repair & maintenance","Data analysis","Graphic design / Multimedia","GIS","Technical support / Helpdesk","Project management","Data entry / Records digitisation"]}),
+  f("skills","Areas of ICT competence","checks",{full:R,group:"ICT competencies",opts:["Software development","Web development","Mobile app development","Database management","Networking","Systems administration","Cloud computing","Cyber security","Hardware repair & maintenance","Data analysis","Graphic design / Multimedia","GIS","Technical support / Helpdesk","Project management","Data entry / Digitisation"]}),
   f("ictYears","Years of ICT experience","number",{req:R,min:0,max:50,group:"ICT competencies"}),
   f("devices","Do you have a personal laptop?","select",{opts:["Yes","No"],req:R,group:"Work resources"}),
   f("willing","Available for redeployment if required?","select",{req:R,opts:["Yes","No","Undecided"],group:"Work resources"}),
@@ -68,7 +68,7 @@ const SECTIONS = [
   f("projects","Notable ICT projects you have handled in government","textarea",{full:R,group:"Training and work contributions"}),
   f("remarks","Additional information","textarea",{full:R,group:"Additional information"})
  ]},
- {id: "review", title: "Review & Submit", hint: "Check your details. Use Back or click a tab to correct anything.", review: true, fields: []}
+ {id: "review", title: "Review & Submit", hint: "Check every detail carefully. A submitted record cannot be edited here, and duplicate registrations are not accepted.", review: true, fields: []}
 ];
 
 let cur = 0, ref = null;
@@ -87,7 +87,10 @@ function fieldHTML(x, pre = "") {
     const cy = new Date().getFullYear();
     const dayList = Array.from({length:31}, (_, i) => i + 1);
     // Date of birth only offers years that make the officer at least 18; other dates run from 1950 to 50 years ahead.
-    const yearList = x.n === "dob" ? Array.from({length:73}, (_, i) => cy - 18 - i) : Array.from({length: cy + 50 - 1950 + 1}, (_, i) => cy + 50 - i);
+    const rule = dateRule(x.n);
+    const yearList = x.n === "dob" ? Array.from({length:73}, (_, i) => cy - 18 - i)
+      : rule ? Array.from({length: rule.max - rule.min + 1}, (_, i) => rule.max - i)
+      : Array.from({length: cy + 50 - 1950 + 1}, (_, i) => cy + 50 - i);
     const sel = (k, label, list) => `<select id="${id}${k}" aria-label="${x.l} ${label.toLowerCase()}" ${req}><option value="">${label}</option>${list.map(v => `<option value="${v}">${v}</option>`).join("")}</select>`;
     el = `<div class="date-parts" data-date-for="${id}">${sel("Day", "Day", dayList)}${sel("Month", "Month", months)}${sel("Year", "Year", yearList)}<input type="hidden" id="${id}" name="${x.n}"></div>`;
   } else {
@@ -125,27 +128,87 @@ function applyLevel(row) {
     if (hide) { el.value = ""; el.classList.remove("ok", "bad"); const e = wrap.querySelector(".err"); if (e) e.textContent = ""; }
   });
 }
+/* Conversion and the two promotion lines are compulsory, but an officer may truly have none: typing "None" in the text box
+   lifts the date requirement for that line (its date is cleared and switched off). */
+const NONE_RE = /^\s*(none|nil|n\/?a|not applicable|not yet due)\s*\.?\s*$/i;
+/* Sensible years for service dates. Past events (appointments, confirmation, conversion, last promotion, last posting) run from 1975 up to this year and may not be in the future.
+   The expected next promotion runs from this year to 4 years ahead. */
+const FIRST_SERVICE_YEAR = 1975, NEXT_PROMO_YEARS_AHEAD = 4;
+const PAST_DATES = ["firstApptDate", "confirmDate", "presentApptDate", "lastConversionDate", "lastPromotionDate", "lastPostingDate"];
+function dateRule(id) {
+  const cy = new Date().getFullYear();
+  if (PAST_DATES.includes(id)) return {min: FIRST_SERVICE_YEAR, max: cy, noFuture: true};
+  if (id === "nextPromotionDate") return {min: cy, max: cy + NEXT_PROMO_YEARS_AHEAD};
+  return null;
+}
+const NONE_PAIRS = {lastConversion: "lastConversionDate", lastPromotion: "lastPromotionDate", nextPromotion: "nextPromotionDate"};
+function applyNone() {
+  Object.entries(NONE_PAIRS).forEach(([t, d]) => {
+    const txt = $("#" + t), wrap = $(`[data-date-for="${d}"]`); if (!txt || !wrap) return;
+    const none = NONE_RE.test(txt.value);
+    wrap.querySelectorAll("select").forEach(s => { s.disabled = none; s.required = !none; if (none) { s.value = ""; s.setCustomValidity(""); s.classList.remove("ok", "bad"); } });
+    if (none) { $("#" + d).value = ""; const e = wrap.closest(".f")?.querySelector(".err"); if (e) e.textContent = ""; }
+  });
+}
+/* Heading of each repeated entry: a badge with its position, then what the entry is
+   (for example "Secondary School Certificate" or "Bachelor's Degree"), taken from what the officer picked or typed. */
+const LEVEL_NAMES = {"SSCE / WAEC / NECO": "Secondary School Certificate", "OND": "Ordinary National Diploma (OND)", "NCE": "Education Certificate (NCE)",
+  "HND": "Higher National Diploma (HND)", "B.Sc / B.Tech / B.Eng": "Bachelor's Degree", "PGD": "Postgraduate Diploma (PGD)",
+  "M.Sc / M.Tech / M.Eng": "Master's Degree", "MBA / MPA": "Master's (MBA / MPA)", "PhD": "Doctorate (PhD)",
+  "NYSC": "NYSC Certificate", "Other": "Other Qualification"};
+const REP_TITLE = {
+  academic: d => LEVEL_NAMES[d.querySelector('[name="level"]')?.value] || "Academic qualification",
+  professional: d => d.querySelector('[name="cert"]')?.value.trim() || "Professional certification",
+  postings: d => d.querySelector('[name="mda"]')?.value.trim() || "Previous posting"
+};
+function labelRows(box) {
+  const key = box.dataset.rep;
+  [...box.children].forEach((d, i) => {
+    const h = d.querySelector(".rep-t"); if (!h) return;
+    h.querySelector(".badge").textContent = i + 1;
+    h.querySelector(".rep-name").textContent = REP_TITLE[key](d);
+  });
+}
 function addRow(key, vals = {}) {
   const r = SECTIONS.flatMap(repsOf).find(r => r.key === key);
   const box = $(`[data-rep="${key}"]`), n = box.children.length + 1;
   const d = document.createElement("div"); d.className = "rep";
-  d.innerHTML = `<div class="rep-h"><span>${n}</span>${n > r.min ? `<button type="button" class="btn ghost sm danger" data-del>Remove</button>` : ""}</div><div class="grid">${r.fields.map(x => fieldHTML(x, `${key}${n}_`)).join("")}</div>`;
+  d.innerHTML = `<div class="rep-h"><div class="rep-t"><span class="badge"></span><span class="rep-name"></span></div>${n > r.min ? `<button type="button" class="btn ghost sm danger" data-del>Remove</button>` : ""}</div><div class="grid">${r.fields.map(x => fieldHTML(x, `${key}${n}_`)).join("")}</div>`;
   box.appendChild(d);
   Object.entries(vals).forEach(([k, v]) => { const i = d.querySelector(`[name="${k}"]`); if (i) i.value = v; });
-  applyLevel(d);
+  applyLevel(d); labelRows(box);
 }
 
+/* The officer's own academic qualifications and professional certifications, described for the Qualifications uploader's category list,
+   so each document can be linked to an entry. The text is saved with the document when it is attached. */
+function qualLinked() {
+  const rows = k => [...document.querySelectorAll(`[data-rep="${k}"] .rep`)];
+  const val = (row, n) => { const el = row.querySelector(`[name="${n}"]`); return el && !el.disabled ? el.value.trim() : ""; };
+  const out = [];
+  rows("academic").forEach((row, i) => {
+    const level = val(row, "level"); if (!level) return;
+    const course = val(row, "course"), inst = val(row, "institution"), year = val(row, "year");
+    out.push({value: `academic#${i + 1}`, kind: "academic", label: "Academic: " + level + (course ? ", " + course : "") + (inst ? " \u2013 " + inst : "") + (year ? " (" + year + ")" : "")});
+  });
+  rows("professional").forEach((row, i) => {
+    const cert = val(row, "cert"); if (!cert) return;
+    const body = val(row, "body"), year = val(row, "year");
+    out.push({value: `professional#${i + 1}`, kind: "professional", label: "Professional: " + cert + (body ? " \u2013 " + body : "") + (year ? " (" + year + ")" : "")});
+  });
+  return out;
+}
+const refreshDocCats = () => window.documentUploaders?.qualifications?.refreshCategories?.();
 function build() {
   tabs.innerHTML = SECTIONS.map((s, i) => `<button type="button" class="tab" role="tab" data-i="${i}"><span class="n">${i + 1}</span><span>${s.title}</span></button>`).join("");
   form.innerHTML = SECTIONS.map((s, i) => `<section class="panel" data-p="${i}" hidden><h2>${s.title}</h2><p class="hint">${s.hint}</p>
-   ${s.review ? `<div id="summary"></div><label class="decl"><input type="checkbox" id="decl" required><span>I declare that the information I have given is true and complete. I understand that false information may attract disciplinary action under the Oyo State Public Service rules.</span></label>`
+   ${s.review ? `<div id="summary"></div><label class="decl"><input type="checkbox" id="decl" required><span>I declare that the information I have given is true and complete. I understand that I may register only once, that duplicate registrations are not accepted, and that correcting a submitted record is slow and difficult. I also understand that false information may attract disciplinary action under the Oyo State Public Service rules.</span></label>`
    : `${groupedFieldsHTML(s.fields)}${s.id === "personal" ? `<div id="personalDocumentUpload"></div>` : ""}${repsOf(s).map(repBlock).join("")}${s.id === "career" ? `<div id="careerDocumentUpload"></div>` : ""}${s.id === "qualifications" ? `<div id="qualificationsDocumentUpload"></div>` : ""}`}</section>`).join("");
   SECTIONS.forEach(s => repsOf(s).forEach(r => { for (let i = 0; i < r.min; i++) addRow(r.key); }));
   window.documentUploaders = {};
   ["personal", "career", "qualifications"].forEach(section => {
     const uploadMount = $("#" + section + "DocumentUpload");
     if (uploadMount && window.DocumentUpload) {
-      window.documentUploaders[section] = window.DocumentUpload.mount(uploadMount, { mode: section, onChange: () => { if (cur === SECTIONS.length - 1 && !$("#app").hidden) renderSummary(); } });
+      window.documentUploaders[section] = window.DocumentUpload.mount(uploadMount, { mode: section, getLinked: section === "qualifications" ? qualLinked : null, onChange: () => { refreshTabs(); if (cur === SECTIONS.length - 1 && !$("#app").hidden) renderSummary(); } });
     }
   });
 }
@@ -168,11 +231,13 @@ function syncDate(id) {
   let iso = "", valid = true;
   if (complete) {
     const dt = new Date(Date.UTC(y, m - 1, d));
-    valid = d >= 1 && m >= 1 && y >= 1900 && y <= maxYear && dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+    const rule = dateRule(id);
+    valid = d >= 1 && m >= 1 && y >= (rule ? rule.min : 1900) && y <= (rule ? rule.max : maxYear) && dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
     if (valid && id === "dob") {
       const cutoff = new Date(); cutoff.setFullYear(cutoff.getFullYear() - 18); cutoff.setHours(0,0,0,0);
       if (dt > new Date(Date.UTC(cutoff.getFullYear(), cutoff.getMonth(), cutoff.getDate()))) valid = false;
     }
+    if (valid && rule && rule.noFuture) { const t = new Date(); if (dt > new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()))) valid = false; }
     if (valid) iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   }
   // Tidy what the officer typed: "5" stays 5, "nov" or "11" becomes November.
@@ -206,6 +271,22 @@ function retireDate() {
   const c = [addYears($("#dob").value, 60), addYears($("#firstApptDate").value, 35)].filter(Boolean).sort((a, b) => a - b)[0];
   return c ? c.toISOString().slice(0, 10) : "";
 }
+/* Last posting follows the current post until the officer types in it themselves: MDA <- Current MDA, post / location <- Department / Unit.
+   Typing in a last-posting box stops the copying; clearing the box lets it follow again. */
+const FOLLOW = {mda: "lastPostingMda", department: "lastPostingPost"};
+function followCurrent(srcId) {
+  const dst = $("#" + FOLLOW[srcId]), src = $("#" + srcId);
+  if (!dst || !src || dst.dataset.manual === "1") return;
+  dst.value = src.value; dst.classList.remove("bad");
+  const e = dst.closest(".f")?.querySelector(".err"); if (e && dst.value) e.textContent = "";
+}
+function followAll() { Object.keys(FOLLOW).forEach(followCurrent); followDate(); }
+/* Date of last posting follows Date of present post / appointment the same way, until the officer picks its date themselves. */
+function followDate() {
+  const dst = $("#lastPostingDate"), src = $("#presentApptDate");
+  if (!dst || !src || dst.dataset.manual === "1") return;
+  setDateParts("lastPostingDate", src.value);
+}
 function autoRetire() { const r = $("#expectedRetirement"); if (r && r.dataset.manual !== "1") setDateParts("expectedRetirement", retireDate()); }
 
 function collect() {
@@ -234,11 +315,16 @@ function restore(d) {
     $(`[data-rep="${k}"]`).innerHTML = "";
     d[k].forEach(v => addRow(k, v));
   });
+  Object.entries(FOLLOW).forEach(([src, dst]) => { const el = $("#" + dst), sv = $("#" + src); if (el) el.dataset.manual = el.value && sv && el.value !== sv.value ? "1" : ""; });
+  { const el = $("#lastPostingDate"), sv = $("#presentApptDate"); if (el) el.dataset.manual = el.value && sv && el.value !== sv.value ? "1" : ""; }
+  followAll();
+  applyNone();
   paintAll();
+  refreshDocCats();
 }
 /* Where the officer is (tab, or the confirmation page) survives a refresh. */
 const TAB_KEY = C.DRAFT_KEY + ":tab", DONE_KEY = C.DRAFT_KEY + ":done";
-const save = () => { try { localStorage.setItem(C.DRAFT_KEY, JSON.stringify({d: collect(), at: Date.now(), cur})); $("#draftNote").textContent = "Draft saved on this device"; } catch (e) {} };
+const save = () => { try { localStorage.setItem(C.DRAFT_KEY, JSON.stringify({d: collect(), at: Date.now(), cur})); } catch (e) {} };
 
 function show(i) {
   cur = Math.max(0, Math.min(SECTIONS.length - 1, i));
@@ -247,7 +333,6 @@ function show(i) {
   tabs.querySelectorAll(".tab").forEach((t, j) => t.setAttribute("aria-selected", j === cur));
   $("#prev").style.visibility = cur ? "visible" : "hidden";
   const last = cur === SECTIONS.length - 1;
-  $("#navStep").textContent = `Section ${cur + 1} of ${SECTIONS.length}`;
   $("#next").textContent = last ? "Submit record" : "Next";
   if (last) renderSummary();
   tabs.children[cur].scrollIntoView({inline: "center", block: "nearest"});
@@ -276,10 +361,11 @@ function refreshTabs() {
     if (s.review) return;
     const p = form.querySelector(`[data-p="${i}"]`);
     if (!p) return;
-    const done = [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity());
+    const done = [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity()) && (s.id !== "personal" || hasPhoto());
     tabs.children[i].classList.toggle("ok", done);
   });
 }
+const hasPhoto = () => !!window.documentUploaders?.personal?.hasPassport?.();
 const paintAll = () => { form.querySelectorAll("input,select,textarea").forEach(paint); refreshTabs(); };
 
 function validate(i, report = true) {
@@ -292,11 +378,26 @@ function validate(i, report = true) {
     if (e) e.textContent = bad ? (el.validity.valueMissing ? "Required" : el.validity.patternMismatch ? "Check the format" : el.validity.typeMismatch ? "Enter a valid value" : "Value not allowed") : "";
     if (bad && !first) first = el;
   });
-  if (first && report) { first.focus(); toast("Complete the highlighted fields", 1); }
-  tabs.children[i].classList.toggle("ok", !first);
-  return !first;
+  /* The passport photograph (Personal Info) is compulsory. */
+  const photoBad = i === 0 && !hasPhoto();
+  if (report && i === 0) window.documentUploaders?.personal?.setRequiredError?.(photoBad, photoBad && !first);
+  if (report && (first || photoBad)) {
+    if (first) first.focus();
+    toast(first && photoBad ? "Complete the highlighted fields and upload your passport photograph." : first ? "Complete the highlighted fields." : "A passport photograph is required. Please upload one before you continue.", 1);
+  }
+  tabs.children[i].classList.toggle("ok", !first && !photoBad);
+  return !first && !photoBad;
 }
-function toast(m, bad) { const t = $("#toast"); t.textContent = m; t.className = "toast show" + (bad ? " bad" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "toast", 3200); }
+/* Our own notice: a centred card over a dimmed page. Problems wait for OK; good news closes itself after a moment. */
+function toast(m, bad, title) {
+  const d = $("#msgDlg"); if (!d) return;
+  $("#msgTitle").textContent = title || (bad ? "Please check" : "Done");
+  $("#msgText").textContent = m;
+  $("#msgCard").classList.toggle("bad", !!bad);
+  clearTimeout(toast.t);
+  if (!d.open) d.showModal();
+  if (!bad) toast.t = setTimeout(() => { if (d.open) d.close(); }, 2800);
+}
 
 function renderSummary() {
   const d = collect(), esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -305,14 +406,14 @@ function renderSummary() {
     if (x.t === "month" && /^\d{4}-\d{2}$/.test(v)) return `${MONTH_NAMES[+v.slice(5) - 1]} ${v.slice(0, 4)}`;
     return v;
   };
-  const val = (x, v) => (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)) ? '<span class="rv-empty">Not provided</span>' : esc(Array.isArray(v) ? v.join(", ") : fmt(x, v));
+  const val = (x, v) => (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)) ? '<span class="rv-empty">Not provided</span>' : x.t === "textarea" ? `<span class="rv-text">${esc(fmt(x, v))}</span>` : esc(Array.isArray(v) ? v.join(", ") : fmt(x, v));
   const NAME_FIELDS = ["surname", "firstName", "middleName"];
   const fullName = NAME_FIELDS.map(n => d[n]).filter(Boolean).join(" ");
 
   /* Passport photograph: the uploader hands back the local preview of the file chosen as "Passport photograph". */
   const photo = window.documentUploaders?.personal?.getPreviewUrl?.("passport") || "";
 
-  let h = `<div class="rv-top">
+  let h = `<p class="warnbox"><b>Check everything before you submit.</b> You can register only once, duplicate registrations are not accepted, and correcting a submitted record is slow. Use Edit beside any section to fix it now.</p><div class="rv-top">
     <figure class="rv-photo">${photo ? `<img src="${esc(photo)}" alt="Passport photograph">` : `<div class="rv-photo-empty"><b>No photo</b><span>Upload your passport photograph on the Personal Info tab</span></div>`}<figcaption>Passport photograph</figcaption></figure>
     <div class="rv-id"><p class="rv-eyebrow">Officer</p><p class="rv-name">${fullName ? esc(fullName) : '<span class="rv-empty">Name not provided</span>'}</p>
       <p class="rv-meta">${[d.designation, d.mda].filter(Boolean).map(esc).join(" &middot; ")}</p>
@@ -362,9 +463,30 @@ function renderSummary() {
 /* ---- Supabase submission: files go to the private "officer-documents" bucket, the record goes through the submit_record() function ---- */
 const sbOn = () => !!(C.SUPABASE_URL && C.SUPABASE_KEY);
 const MIME_BY_EXT = {pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", avif: "image/avif", gif: "image/gif", bmp: "image/bmp", tif: "image/tiff", tiff: "image/tiff"};
+const sbUrl = () => C.SUPABASE_URL.replace(/\/+$/, "");
+const sbJson = {apikey: C.SUPABASE_KEY, "Content-Type": "application/json"};
+/* One registration per officer: asks the database whether this Staff ID, NIN, file number, phone or email is already registered.
+   Returns a message, or "" when clear. A network failure does not block the officer here; the database still enforces the rule on submit. */
+async function duplicateMessage(d) {
+  if (!sbOn()) return "";
+  try {
+    const res = await fetch(`${sbUrl()}/rest/v1/rpc/check_duplicate`, {method: "POST", headers: sbJson, body: JSON.stringify({p: {id: subId(), ...d}})});
+    if (!res.ok) return "";
+    const m = await res.json();
+    return typeof m === "string" ? m : "";
+  } catch (e) { return ""; }
+}
+/* The submission id is kept until the submit succeeds, so a retry after a dropped connection is recognised as the same record, never a second one. */
+const SUBID_KEY = C.DRAFT_KEY + ":sid";
+function subId() {
+  try { let v = localStorage.getItem(SUBID_KEY); if (!v) { v = crypto.randomUUID(); localStorage.setItem(SUBID_KEY, v); } return v; }
+  catch (e) { return subId.m || (subId.m = crypto.randomUUID()); }
+}
 async function supabaseSubmit(payload) {
-  const url = C.SUPABASE_URL.replace(/\/+$/, ""), headers = {apikey: C.SUPABASE_KEY};
-  const id = crypto.randomUUID(), documents = [];
+  const url = sbUrl(), headers = {apikey: C.SUPABASE_KEY};
+  const dup = await duplicateMessage(payload);
+  if (dup) throw new Error(dup);
+  const id = subId(), documents = [];
   let n = 0;
   for (const section of ["personal", "career", "qualifications"]) {
     for (const item of window.documentUploaders?.[section]?.getFiles() || []) {
@@ -375,7 +497,7 @@ async function supabaseSubmit(payload) {
         method: "POST", body: item.file,
         headers: {...headers, "Content-Type": item.file.type || MIME_BY_EXT[ext] || "application/octet-stream", "x-upsert": "false"}
       });
-      if (!res.ok) throw new Error(`Could not upload ${item.file.name}. Check the file and try again.`);
+      if (!res.ok && res.status !== 409 && !(await res.clone().text()).includes("already exists")) throw new Error(`Could not upload ${item.file.name}. Check the file and try again.`);
       documents.push({section, type: item.type, documentName: item.documentName, fileName: item.file.name, mimeType: item.file.type || MIME_BY_EXT[ext] || "", size: item.file.size, path});
     }
   }
@@ -383,7 +505,7 @@ async function supabaseSubmit(payload) {
   ["personalDocuments", "careerDocuments", "qualificationsDocuments"].forEach(k => delete body[k]);
   const res = await fetch(`${url}/rest/v1/rpc/submit_record`, {method: "POST", headers: {...headers, "Content-Type": "application/json"}, body: JSON.stringify({p: body})});
   const j = await res.json().catch(() => ({}));
-  if (!res.ok || !j.ref) throw new Error(j.message || "Submission failed");
+  if (!res.ok || !j.ref) throw new Error(/duplicate key|unique/i.test(j.message || "") ? "A record for this officer has already been submitted." : (j.message || "Submission failed"));
   return j.ref;
 }
 
@@ -409,22 +531,34 @@ function passportThumb() {
     img.src = p.url;
   });
 }
+/* The slip shows the short name of each linked qualification document ("Bachelor's Degree", "CCNA"), not the full label with course, institution and year. */
+const OLD_DOC_NAMES = {"Other personal supporting document": "Other supporting document", "Other career supporting document": "Other supporting document",
+  "Conversion / transfer of service letter": "Conversion / Transfer Letter", "Academic certificate / statement of result": "Academic certificate / result"};
+function slipDocName(label) {
+  const t = String(label || ""); if (OLD_DOC_NAMES[t]) return OLD_DOC_NAMES[t];
+  if (t.startsWith("Academic: ")) { const k = Object.keys(LEVEL_NAMES).find(k => t.startsWith("Academic: " + k)); if (k) return LEVEL_NAMES[k]; }
+  if (t.startsWith("Professional: ")) return t.slice(14).split(/ \u2013 | \(\d{4}\)$/)[0].trim() || t;
+  return t;
+}
 async function makeSlip(d, refNo, at) {
-  const docs = ["personal", "career", "qualifications"].flatMap(k => window.documentUploaders?.[k]?.getItems?.() || []).map(x => ({section: x.section, category: x.documentName, file: x.fileName}));
+  const docs = ["personal", "career", "qualifications"].flatMap(k => window.documentUploaders?.[k]?.getItems?.() || []).map(x => ({section: x.section, category: slipDocName(x.documentName), file: x.fileName}));
   return {ref: refNo, at, name: ["surname", "firstName", "middleName"].map(n => d[n]).filter(Boolean).join(" "), staffId: d.staffId, fileNo: d.fileNo,
     designation: d.designation, mda: d.mda, gradeLevel: d.gradeLevel, photo: await passportThumb(), docs};
 }
 const readSlip = () => { try { return JSON.parse(sessionStorage.getItem(SLIP_KEY) || "null"); } catch (e) { return null; } };
 function showDone(refNo) {
-  $("#app").hidden = true; $("#done").hidden = false; $("#refNo").textContent = refNo;
+  finished = true; $("#refNo").textContent = refNo;
   const s = readSlip(), esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
   $("#slip").innerHTML = s && s.ref === refNo ? `${s.photo ? `<img class="slip-photo" src="${s.photo}" alt="Passport photograph">` : `<div class="slip-nophoto">No passport photograph</div>`}
     <dl><dt>Name</dt><dd class="strong">${esc(s.name)}</dd><dt>Staff ID</dt><dd>${esc(s.staffId)}</dd><dt>Post</dt><dd>${esc(s.designation)}</dd><dt>MDA</dt><dd>${esc(s.mda)}</dd><dt>Submitted</dt><dd>${esc(longStamp(s.at))}</dd><dt>Documents</dt><dd>${s.docs.length} attached</dd></dl>` : "";
   $("#pdf").hidden = !(s && s.ref === refNo);
-  window.scrollTo(0, 0);
+  const first = s && s.ref === refNo && s.name ? s.name.split(" ")[0] : "";
+  $("#doneLead").textContent = (first ? `Thank you, ${first}. ` : "") + "Your record has been received by the Oyo State ICT Officers Records Collation committee.";
+  showSlipPdf(refNo);
+  route(true); window.scrollTo(0, 0);
 }
 /* jsPDF's built-in fonts cannot draw dotted/accented letters (e.g. Yoruba ọ, ṣ), so the PDF writes them as plain letters; the screen and print versions keep them exactly. */
-const pdfText = v => String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[^\x20-\x7E]/g, "?");
+const pdfText = v => String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2013\u2014]/g, "-").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[^\x20-\x7E]/g, "?");
 /* What the slip's QR code holds: the live page address with the reference number (e.g. https://your-site.vercel.app/?ref=OYSG%2FICT%2F77025).
    Opened from a local file there is no web address, so it holds the plain reference number instead. */
 function slipQrText(ref) {
@@ -450,39 +584,43 @@ async function crestData() {
     return {data, w: 1, h: 1};
   } catch (e) { return null; }
 }
-async function downloadPdf() {
-  const s = readSlip(), J = window.jspdf && window.jspdf.jsPDF;
-  if (!s || !J) { window.print(); return; }
-  const doc = new J({unit: "mm", format: "a4"}), W = 210, L = 14, R = 196, CW = R - L;
+/* The slip must always fit on one A4 page. buildPdf draws it at a given vertical density k; makePdf tries the roomiest first and tightens until it is one page. */
+const PDF_DENSITY = [[1], [0.92], [0.85], [0.72], [0.62], [0.62, true]];   /* [density, leave out file names]: the last resort for a very long list */
+function buildPdf(s, crest, k, brief) {
+  const doc = new window.jspdf.jsPDF({unit: "mm", format: "a4"}), W = 210, L = 14, R = 196, CW = R - L, m = Math.max(k, 0.78);
   const WINE = [109, 31, 46], WINE_D = [74, 18, 32], GOLD = [196, 150, 42], GOLD_L = [226, 184, 77], GREY = [92, 74, 78], LINE = [232, 208, 213], TINT = [249, 240, 242], INK = [28, 18, 22];
-  const crest = await crestData(), T = pdfText;
+  const T = pdfText;
   const label = (t, x, y, col = GREY, size = 7.5) => { doc.setFont("helvetica", "bold"); doc.setFontSize(size); doc.setTextColor(...col); doc.text(T(t).toUpperCase(), x, y, {charSpace: 0.35}); };
   const stampAt = longStamp(s.at).replace(/, (\d+:\d+ [ap]m)$/, " at $1");
 
   // header band
-  doc.setFillColor(...WINE); doc.rect(0, 0, W, 40, "F"); doc.setFillColor(...GOLD); doc.rect(0, 40, W, 1.6, "F");
+  const hH = 40 * k;
+  doc.setFillColor(...WINE); doc.rect(0, 0, W, hH, "F"); doc.setFillColor(...GOLD); doc.rect(0, hH, W, 1.6, "F");
   let tx = L;
   if (crest) {
-    doc.setFillColor(255, 255, 255); doc.setDrawColor(...GOLD); doc.setLineWidth(0.5); doc.roundedRect(L, 9, 22, 22, 4, 4, "FD");
+    const cs = 22 * k, cy = (hH - cs) / 2;
+    doc.setFillColor(255, 255, 255); doc.setDrawColor(...GOLD); doc.setLineWidth(0.5); doc.roundedRect(L, cy, cs, cs, 4 * k, 4 * k, "FD");
     try {
-      const box = 17, sc = Math.min(box / crest.w, box / crest.h), iw = crest.w * sc, ih = crest.h * sc;
-      doc.addImage(crest.data, "PNG", L + (22 - iw) / 2, 9 + (22 - ih) / 2, iw, ih);
-      tx = L + 28;
-    } catch (e) { doc.setFillColor(...WINE); doc.rect(L - 1, 8, 24, 24, "F"); }
+      const box = 17 * k, sc = Math.min(box / crest.w, box / crest.h), iw = crest.w * sc, ih = crest.h * sc;
+      doc.addImage(crest.data, "PNG", L + (cs - iw) / 2, cy + (cs - ih) / 2, iw, ih);
+      tx = L + cs + 6;
+    } catch (e) { doc.setFillColor(...WINE); doc.rect(L - 1, cy - 1, cs + 2, cs + 2, "F"); }
   }
-  doc.setTextColor(255, 255, 255); doc.setFont("times", "bold"); doc.setFontSize(18); doc.text("Oyo State Public Service", tx, 21);
-  label("ICT Officers Record", tx, 28, GOLD_L, 8.5);
-  doc.setDrawColor(...GOLD_L); doc.setLineWidth(0.3); doc.roundedRect(130, 17, 66, 9, 4.5, 4.5, "S");
-  { const bt = "ACKNOWLEDGEMENT OF SUBMISSION"; doc.setFont("helvetica", "bold"); doc.setFontSize(6.4); label(bt, 163 - (doc.getTextWidth(bt) + bt.length * 0.35) / 2, 22.6, GOLD_L, 6.4); }
+  doc.setTextColor(255, 255, 255); doc.setFont("times", "bold"); doc.setFontSize(18); doc.text("Oyo State Public Service", tx, hH * 0.525);
+  label("ICT Officers Record", tx, hH * 0.7, GOLD_L, 8.5);
+  { const ph = 9 * Math.max(k, 0.8), py = (hH - ph) / 2;
+    doc.setDrawColor(...GOLD_L); doc.setLineWidth(0.3); doc.roundedRect(130, py, 66, ph, ph / 2, ph / 2, "S");
+    const bt = "ACKNOWLEDGEMENT OF SUBMISSION"; doc.setFont("helvetica", "bold"); doc.setFontSize(6.4); label(bt, 163 - (doc.getTextWidth(bt) + bt.length * 0.35) / 2, py + ph * 0.62, GOLD_L, 6.4); }
   // hero: reference card + photo
-  doc.setFillColor(...TINT); doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.roundedRect(L, 50, 134, 44, 1.5, 1.5, "FD");
-  doc.setFillColor(...GOLD); doc.rect(L, 50, 1.6, 44, "F");
-  label("Reference number", L + 9, 63);
-  doc.setTextColor(...WINE); doc.setFont("times", "bold"); doc.setFontSize(31); doc.text(T(s.ref), L + 9, 76);
-  doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...GREY); doc.text(T("Submitted " + stampAt), L + 9, 85.5);
-  doc.setDrawColor(...LINE); doc.roundedRect(162, 50, 34, 44, 1.5, 1.5, "S");
-  if (s.photo) { try { doc.addImage(s.photo, "JPEG", 162.4, 50.4, 33.2, 43.2); } catch (e) {} }
-  else { doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...GREY); doc.text(["No passport", "photograph"], 179, 71, {align: "center"}); }
+  const hy = hH + 1.6 + 8.4 * k, hh = 44 * k, pw = 34 * k, cardW = CW - pw - 14;
+  doc.setFillColor(...TINT); doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.roundedRect(L, hy, cardW, hh, 1.5, 1.5, "FD");
+  doc.setFillColor(...GOLD); doc.rect(L, hy, 1.6, hh, "F");
+  label("Reference number", L + 9, hy + 13 * k);
+  doc.setTextColor(...WINE); doc.setFont("times", "bold"); doc.setFontSize(31 * Math.max(k, 0.8)); doc.text(T(s.ref), L + 9, hy + 26 * k);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...GREY); doc.text(T("Submitted " + stampAt), L + 9, hy + 35.5 * k);
+  doc.setDrawColor(...LINE); doc.roundedRect(R - pw, hy, pw, hh, 1.5, 1.5, "S");
+  if (s.photo) { try { doc.addImage(s.photo, "JPEG", R - pw + 0.4, hy + 0.4, pw - 0.8, hh - 0.8); } catch (e) {} }
+  else { doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...GREY); doc.text(["No passport", "photograph"], R - pw / 2, hy + hh / 2, {align: "center"}); }
 
   // officer details grid
   const heading = (t, y, right) => {
@@ -490,22 +628,22 @@ async function downloadPdf() {
     if (right) { doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...GREY); doc.text(right, R, y, {align: "right"}); }
     doc.setDrawColor(...WINE); doc.setLineWidth(0.5); doc.line(L, y + 2.4, R, y + 2.4);
   };
-  heading("Officer details", 106);
+  heading("Officer details", hy + hh + 12 * k);
   const split = L + CW * 4 / 6;
   const cells = [[{k: "Full name", v: s.name, big: true, w: CW}], [{k: "Staff ID", v: s.staffId, w: split - L}, {k: "File number", v: s.fileNo, w: R - split}],
     [{k: "Present post", v: s.designation, w: split - L}, {k: "Grade level", v: s.gradeLevel ? "GL " + s.gradeLevel : "", w: R - split}],
     [{k: "Ministry / Department / Agency", v: s.mda, w: split - L}, {k: "Documents", v: s.docs.length + " received", w: R - split}]];
-  let gy = 112; const gTop = gy;
+  let gy = hy + hh + 12 * k + 6; const gTop = gy;
   doc.setDrawColor(...LINE); doc.setLineWidth(0.3);
-  const rowH = cells.map(r => Math.max(...r.map(c => { doc.setFont(c.big ? "times" : "helvetica", "bold"); doc.setFontSize(c.big ? 17 : 10.5); return doc.splitTextToSize(T(c.v) || "-", c.w - 9).length * (c.big ? 7 : 4.8) + 9; })));
+  const rowH = cells.map(r => Math.max(...r.map(c => { doc.setFont(c.big ? "times" : "helvetica", "bold"); doc.setFontSize(c.big ? 17 : 10.5); return doc.splitTextToSize(T(c.v) || "-", c.w - 9).length * (c.big ? 7 : 4.8) + 9 * m; })));
   const gH = rowH.reduce((a, b) => a + b, 0);
   doc.roundedRect(L, gTop, CW, gH, 1.5, 1.5, "S");
   cells.forEach((r, i) => {
     let x = L;
-    r.forEach((c, j) => {
-      label(c.k, x + 4.5, gy + 5.6);
+    r.forEach(c => {
+      label(c.k, x + 4.5, gy + 5.6 * m);
       doc.setFont(c.big ? "times" : "helvetica", "bold"); doc.setFontSize(c.big ? 17 : 10.5); doc.setTextColor(...(c.big ? WINE_D : INK));
-      doc.text(doc.splitTextToSize(T(c.v) || "-", c.w - 9), x + 4.5, gy + (c.big ? 12.6 : 11.2));
+      doc.text(doc.splitTextToSize(T(c.v) || "-", c.w - 9), x + 4.5, gy + (c.big ? 12.6 : 11.2) * m);
       x += c.w;
     });
     gy += rowH[i];
@@ -513,18 +651,19 @@ async function downloadPdf() {
   });
   doc.line(split, gTop + rowH[0], split, gTop + gH);
 
-  // documents received, two columns
-  let y = gTop + gH + 10;
-  heading("Documents received", y, s.docs.length + (s.docs.length === 1 ? " file" : " files")); y += 9;
+  // documents received, three columns: short name in bold, file name under it
+  const NH = Math.max(26, 36 * k), LIMIT = 282 - NH - 7;
+  let y = gTop + gH + 10 * k;
+  heading("Documents received", y, s.docs.length + (s.docs.length === 1 ? " file" : " files")); y += 9 * k;
   const groups = [["personal", "Personal"], ["career", "Career"], ["qualifications", "Qualifications"]]
-    .map(([k, n]) => ({n, items: s.docs.filter(d => d.section === k)}));
+    .map(([key, n]) => ({n, items: s.docs.filter(d => d.section === key)}));
   const other = s.docs.filter(d => !["personal", "career", "qualifications"].includes(d.section));
   if (other.length) groups.push({n: "Other", items: other});
   const colW = (CW - 12) / 3, colX = [L, L + colW + 6, L + 2 * (colW + 6)], colY = [y, y, y];
   const newPage = () => { doc.addPage(); colY[0] = colY[1] = colY[2] = 20; };
   groups.filter(g => g.items.length).forEach(g => {
     let c = colY.indexOf(Math.min(...colY));
-    if (colY[c] + 16 > 270) { newPage(); c = 0; }
+    if (colY[c] + 16 > LIMIT) { newPage(); c = 0; }
     let cy = colY[c], x = colX[c];
     label(g.n, x, cy + 3); const tw = doc.getTextWidth(T(g.n).toUpperCase()) + T(g.n).length * 0.35;
     doc.setFillColor(...WINE); doc.roundedRect(x + tw + 3, cy - 0.6, 6.5, 4.6, 2.3, 2.3, "F");
@@ -532,15 +671,20 @@ async function downloadPdf() {
     cy += 8; colY[c] = cy;
     g.items.forEach((d, i) => {
       doc.setFont("helvetica", "bold"); doc.setFontSize(8.5);
-      const cl = doc.splitTextToSize(T(d.category), colW - 7);
+      let name = T(d.category); while (name.length > 1 && doc.getTextWidth(name) > colW - 7) name = name.replace(/.\.{0,3}$/, "") + "...";   /* a header never wraps: if it is too long, cut it with "..." */
+      const cl = [name];
       doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
-      const fl = doc.splitTextToSize(T(d.file), colW - 7), h = 3.7 * cl.length + 3.2 * fl.length + 3.6;
-      if (colY[c] + h > 270) newPage();
+      const fl = brief ? [] : doc.splitTextToSize(T(d.file), colW - 7), h = 3.7 * cl.length + 3.2 * fl.length + 3.6 * m;
+      if (colY[c] + h > LIMIT) {   /* a long group carries on in the emptiest column, or on a new page as a last resort */
+        const o = colY.indexOf(Math.min(...colY));
+        if (o !== c && colY[o] + h + 8 <= LIMIT) c = o; else { newPage(); c = 0; }
+        label(g.n + " (cont.)", colX[c], colY[c] + 3); colY[c] += 8;
+      }
       const yy = colY[c], xx = colX[c];
       doc.setFillColor(233, 247, 238); doc.circle(xx + 2.1, yy + 1.3, 2, "F");
       doc.setDrawColor(46, 139, 87); doc.setLineWidth(0.4); doc.lines([[0.9, 0.9], [1.8, -2.1]], xx + 1.2, yy + 1.4, [1, 1], "S");
       doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...INK); doc.text(cl, xx + 6, yy + 2);
-      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...GREY); doc.text(fl, xx + 6, yy + 2 + 3.7 * cl.length);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...GREY); if (fl.length) doc.text(fl, xx + 6, yy + 2 + 3.7 * cl.length);
       const bottom = yy + h - 1.3;
       if (i < g.items.length - 1) { doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.setLineDashPattern([0.8, 0.8], 0); doc.line(xx, bottom, xx + colW, bottom); doc.setLineDashPattern([], 0); }
       colY[c] = yy + h;
@@ -551,24 +695,23 @@ async function downloadPdf() {
 
   // note
   y = Math.max(...colY) + 3;
-  const NH = 36;
   if (y > 282 - NH - 4) { doc.addPage(); y = 20; }
   doc.setFillColor(251, 243, 220); doc.setDrawColor(...GOLD); doc.setLineWidth(0.4); doc.roundedRect(L, y, CW, NH, 1.5, 1.5, "FD");
-  doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...WINE_D); doc.text("Keep this slip.", L + 6, y + 8);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...WINE_D); doc.text("Keep this slip.", L + 6, y + NH * 0.22);
   doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...INK);
-  const PS = NH - 7, PX = R - 4 - PS, PY = y + 3.5;   // white square on the right holding the QR code
+  const PS = NH - 7, PX = R - 4 - PS, PY = y + 3.5, step = NH >= 32 ? 4.9 : 4.3;   // white square on the right holding the QR code
   ["It confirms that your record was received.", "Quote the reference number above for any follow-up or verification.", "You do not need to submit again."]   // one sentence per line
-    .flatMap(t => doc.splitTextToSize(t, PX - (L + 6) - 6)).forEach((ln, k) => doc.text(ln, L + 6, y + 14 + k * 4.9));
+    .flatMap(t => doc.splitTextToSize(t, PX - (L + 6) - 6)).forEach((ln, i) => doc.text(ln, L + 6, y + NH * 0.39 + i * step));
   doc.setFillColor(255, 255, 255); doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.roundedRect(PX, PY, PS, PS, 1.2, 1.2, "FD");
   try {
     const qr = window.qrcode(0, "M"); qr.addData(slipQrText(T(s.ref))); qr.make();
-    const n = qr.getModuleCount(), size = PS - 8, m = size / n, qx = PX + 4, qy = PY + 4;   // 4 mm of white all round is the quiet zone
+    const n = qr.getModuleCount(), size = PS - 8, mod = size / n, qx = PX + 4, qy = PY + 4;   // 4 mm of white all round is the quiet zone
     doc.setFillColor(0, 0, 0);
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
         if (!qr.isDark(r, c)) continue;
         let e = c; while (e + 1 < n && qr.isDark(r, e + 1)) e++;   // join a run of dark modules into one bar
-        doc.rect(qx + c * m, qy + r * m, (e - c + 1) * m, m + 0.03, "F"); c = e;
+        doc.rect(qx + c * mod, qy + r * mod, (e - c + 1) * mod, mod + 0.03, "F"); c = e;
       }
     }
   } catch (e) { doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(...GREY); doc.text(T(s.ref), PX + PS / 2, PY + PS / 2, {align: "center"}); }
@@ -580,12 +723,63 @@ async function downloadPdf() {
     doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(233, 211, 216);
     doc.text("Oyo State Government - ICT Officers Record", L, 291); doc.text(`Generated ${longDate(new Date())} - Page ${p} of ${pages}`, R, 291, {align: "right"});
   }
-  doc.save(`${T(s.ref).replace(/[^A-Za-z0-9-]+/g, "-")}-acknowledgement.pdf`);
+  return doc;
+}
+/* jsPDF is loaded with "defer" from a CDN, so on a fresh page load it may not be ready yet when the done page is built. Wait for it (up to 15 s) instead of giving up. */
+function pdfLibReady() {
+  return new Promise(resolve => {
+    const ok = () => !!(window.jspdf && window.jspdf.jsPDF);
+    if (ok()) return resolve(true);
+    let waited = 0; const t = setInterval(() => { waited += 100; if (ok()) { clearInterval(t); resolve(true); } else if (waited >= 15000) { clearInterval(t); resolve(false); } }, 100);
+  });
+}
+async function makePdf() {
+  const s = readSlip();
+  if (!s || !(await pdfLibReady())) return null;
+  const crest = await crestData();
+  let doc;
+  for (const [k, brief] of PDF_DENSITY) { doc = buildPdf(s, crest, k, brief); if (doc.getNumberOfPages() === 1) break; }
+  return {doc, name: `${pdfText(s.ref).replace(/[^A-Za-z0-9-]+/g, "-")}-acknowledgement.pdf`};
+}
+/* After submission the finished slip is shown on the page itself, as an A4 sheet, with the download button under it. Browsers that cannot show a PDF in a page
+   (navigator.pdfViewerEnabled === false, many phones) keep the simple on-screen card and download the PDF when asked. */
+let slipPdf = null, slipUrl = "";
+async function showSlipPdf(refNo) {
+  const s = readSlip();
+  if (!s || s.ref !== refNo || navigator.pdfViewerEnabled === false) return;
+  const wait = $("#slipWait"); $("#slipFallback").hidden = true; wait.hidden = false;
+  try {
+    const made = await makePdf(); if (!made) throw new Error("no pdf");
+    slipPdf = made; if (slipUrl) URL.revokeObjectURL(slipUrl);
+    slipUrl = URL.createObjectURL(made.doc.output("blob"));
+    $("#slipPdf").src = slipUrl + "#toolbar=0&navpanes=0&scrollbar=0&view=FitH";
+    $("#slipPdfWrap").hidden = false; wait.hidden = true;
+  } catch (e) { wait.hidden = true; $("#slipFallback").hidden = false; /* keep the on-screen card */ }
+}
+async function downloadPdf() {
+  const made = slipPdf || await makePdf();
+  if (!made) { window.print(); return false; }
+  made.doc.save(made.name); return true;
 }
 
+/* Last chance before sending: a centred confirmation, because a record can be registered only once. */
+function askSubmit() {
+  const d = $("#subDlg");
+  return new Promise(resolve => {
+    let yes = false;
+    const done = () => { d.removeEventListener("close", onClose); d.removeEventListener("click", onBackdrop); $("#subConfirm").onclick = $("#subCancel").onclick = null; };
+    const onClose = () => { done(); resolve(yes); };
+    const onBackdrop = e => { if (e.target === d) d.close(); };
+    $("#subConfirm").onclick = () => { yes = true; d.close(); };
+    $("#subCancel").onclick = () => d.close();
+    d.addEventListener("close", onClose); d.addEventListener("click", onBackdrop);
+    d.showModal();
+  });
+}
 async function submit() {
   for (let i = 0; i < SECTIONS.length - 1; i++) if (!validate(i, false)) { show(i); validate(i); return; }
   if (!$("#decl").checked) { toast("Tick the declaration to submit", 1); return; }
+  if (!await askSubmit()) return;
   const btn = $("#next"); btn.disabled = true; btn.textContent = "Submitting...";
   const payload = {...collect(), submittedAt: new Date().toISOString()};
   // Convert each section's selected documents to base64 only at submission time.
@@ -615,6 +809,7 @@ async function submit() {
     }
     let slip = null; try { slip = await makeSlip(payload, ref, payload.submittedAt); } catch (e) {}
     localStorage.removeItem(C.DRAFT_KEY);
+    try { localStorage.removeItem(SUBID_KEY); } catch (e) {}
     try { localStorage.removeItem(TAB_KEY); sessionStorage.setItem(DONE_KEY, ref); if (slip) sessionStorage.setItem(SLIP_KEY, JSON.stringify(slip)); } catch (e) {}
     Object.values(window.documentUploaders || {}).forEach(u => u.clear());
     showDone(ref);
@@ -624,33 +819,60 @@ async function submit() {
   }
 }
 
-const navLinks = [...document.querySelectorAll(".navlink")], guide = $("#guide");
-const spy = () => {
-  if (guide.offsetParent === null) return navLinks.forEach(l => l.classList.remove("on"));
-  const atEnd = window.scrollY > 0 && window.scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
-  const g = guide.getBoundingClientRect().top < innerHeight * 0.4 || atEnd;
-  navLinks[0].classList.toggle("on", !g); navLinks[1].classList.toggle("on", g);
-};
-addEventListener("scroll", spy, {passive: true}); addEventListener("resize", spy);
-tabs.addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) show(+t.dataset.i); });
+/* The record form is the home page. After a finished submission the confirmation page is shown instead. */
+let finished = false;
+function route() {
+  $("#app").hidden = finished;
+  $("#done").hidden = !finished;
+}
+/* No skipping ahead: a section can only be reached once every section before it is complete. Going back is always allowed. */
+const sectionOk = j => { const p = form.querySelector(`[data-p="${j}"]`); return !!p && [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity()) && (j !== 0 || hasPhoto()); };
+const firstIncomplete = upTo => { for (let j = 0; j < Math.min(upTo, SECTIONS.length - 1); j++) if (!sectionOk(j)) return j; return -1; };
+let moving = false;
+async function goTo(i) {
+  if (moving || i === cur) return;
+  if (i < cur) return show(i);
+  const b = firstIncomplete(i);
+  if (b >= 0) { show(b); validate(b); return; }
+  if (cur <= 1) {
+    moving = true; const dup = await duplicateMessage(collect()); moving = false;
+    if (dup) { toast(dup + " Each officer may register only once. If this is a mistake, contact the help desk.", 1); return; }
+  }
+  show(i);
+}
+tabs.addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) goTo(+t.dataset.i); });
 $("#prev").onclick = () => show(cur - 1);
-$("#next").onclick = () => { if (cur === SECTIONS.length - 1) return submit(); if (validate(cur)) show(cur + 1); };
+$("#next").onclick = async () => {
+  if (cur === SECTIONS.length - 1) return submit();
+  if (!validate(cur)) return;
+  /* Personal Info and Career Info hold the identifiers (NIN, phone, email, Staff ID, file number): catch an existing registration now, not after the whole form is filled. */
+  if (cur <= 1) {
+    const b = $("#next"); b.disabled = true;
+    const dup = await duplicateMessage(collect());
+    b.disabled = false;
+    if (dup) { toast(dup + " Each officer may register only once. If this is a mistake, contact the help desk.", 1); return; }
+  }
+  show(cur + 1);
+};
 /* "Start a new record" leaves the confirmation page: it forgets the finished submission and reloads to a blank form at section 1. */
 let pdfSaved = false;
-$("#pdf").onclick = async () => { await downloadPdf(); pdfSaved = true; };
+$("#pdf").onclick = async () => { if (await downloadPdf()) pdfSaved = true; };
 const newDlg = $("#newDlg");
 function startNew() {
   try {
     sessionStorage.removeItem(DONE_KEY); sessionStorage.removeItem(SLIP_KEY);
-    localStorage.removeItem(C.DRAFT_KEY); localStorage.removeItem(TAB_KEY);
+    localStorage.removeItem(C.DRAFT_KEY); localStorage.removeItem(TAB_KEY); localStorage.removeItem(SUBID_KEY);
   } catch (e) {}
   location.replace(location.pathname + location.search);
 }
 $("#newRecord").onclick = () => {
   if (pdfSaved) return startNew();
-  if (newDlg && newDlg.showModal) newDlg.showModal();
-  else if (confirm("Start a new record? Your reference number and acknowledgement will not be shown here again, so download the PDF or note the number first.")) startNew();
+  newDlg.showModal();
 };
+const msgDlg = $("#msgDlg");
+$("#msgOk").onclick = () => msgDlg.close();
+msgDlg.addEventListener("click", e => { if (e.target === msgDlg) msgDlg.close(); });
+msgDlg.addEventListener("close", () => clearTimeout(toast.t));
 $("#newCancel").onclick = () => newDlg.close();
 $("#newConfirm").onclick = startNew;
 /* Clicking the dimmed area outside the card closes the dialog (Esc does too); a drag that starts inside the card does not. */
@@ -659,11 +881,16 @@ newDlg.addEventListener("mousedown", e => { dlgDown = e.target; });
 newDlg.addEventListener("click", e => { if (e.target === newDlg && dlgDown === newDlg) newDlg.close(); dlgDown = null; });
 form.addEventListener("click", e => {
   const g = e.target.closest("[data-goto]"); if (g) { show(+g.dataset.goto); return; }
-  const a = e.target.closest("[data-add]"); if (a) { addRow(a.dataset.add); refreshTabs(); save(); }
-  if (e.target.matches("[data-del]")) { e.target.closest(".rep").remove(); refreshTabs(); save(); }
+  const a = e.target.closest("[data-add]"); if (a) { addRow(a.dataset.add); refreshTabs(); refreshDocCats(); save(); }
+  if (e.target.matches("[data-del]")) { const rep = e.target.closest(".rep"), box = rep.parentElement; rep.remove(); labelRows(box); refreshTabs(); refreshDocCats(); save(); }
 });
 form.addEventListener("input", e => {
+  if (NONE_PAIRS[e.target.id]) applyNone();
   if (e.target.id === "expectedRetirement") { e.target.dataset.manual = e.target.value ? "1" : ""; autoRetire(); }
+  if (FOLLOW[e.target.id]) followCurrent(e.target.id);
+  if (e.target.closest?.('[data-rep="academic"],[data-rep="professional"]')) refreshDocCats();
+  { const rb = e.target.closest?.("[data-rep]"); if (rb) labelRows(rb); }
+  if (Object.values(FOLLOW).includes(e.target.id)) e.target.dataset.manual = e.target.value ? "1" : "";
   e.target.classList.remove("bad"); paintAll(); clearTimeout(save.t); save.t = setTimeout(save, 600); });
 form.addEventListener("change", e => {
   const dateWrap = e.target.closest("[data-date-for]");
@@ -671,10 +898,13 @@ form.addEventListener("change", e => {
     const id = dateWrap.dataset.dateFor, result = syncDate(id);
     if (id === "expectedRetirement" && result?.complete) $("#expectedRetirement").dataset.manual = "1";
     if (id === "dob" || id === "firstApptDate") autoRetire();
+    if (id === "presentApptDate") followDate();
+    if (id === "lastPostingDate") { $("#lastPostingDate").dataset.manual = result?.touched ? "1" : ""; if (!result?.touched) followDate(); }
     e.target.classList.remove("bad"); save();
   }
+  if (Object.values(FOLLOW).includes(e.target.id) && !e.target.value) { e.target.dataset.manual = ""; followAll(); save(); }  /* left empty: follow the current post again */
   if (e.target.id === "stateOrigin") { fillLga(); save(); }
-  if (e.target.name === "level" && e.target.closest(".rep")) { applyLevel(e.target.closest(".rep")); save(); }
+  if (e.target.name === "level" && e.target.closest(".rep")) { applyLevel(e.target.closest(".rep")); labelRows(e.target.closest("[data-rep]")); save(); }
   paintAll();
 });
 // Number fields (and NIN / phone) accept digits only; letters are blocked as they are typed or pasted.
@@ -699,8 +929,23 @@ function digitsOnly(el) {
 form.addEventListener("input", e => digitsOnly(e.target), true);
 form.addEventListener("submit", e => e.preventDefault());
 
-build(); fillLga(); spy();
-Promise.all(Object.values(window.documentUploaders || {}).map(u => u.ready)).then(() => { if (cur === SECTIONS.length - 1 && !$("#app").hidden) renderSummary(); });
+/* Mobile menu: the hamburger opens/closes it; a link tap, a tap elsewhere, Esc or a wider screen closes it. */
+const siteNav = $("#siteNav"), burger = $("#burger");
+const setMenu = open => { siteNav.classList.toggle("open", open); burger.setAttribute("aria-expanded", String(open)); burger.setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
+burger.addEventListener("click", () => setMenu(!siteNav.classList.contains("open")));
+$("#menu").addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("click", e => { if (!siteNav.contains(e.target)) setMenu(false); });
+addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+matchMedia("(min-width:761px)").addEventListener("change", e => { if (e.matches) setMenu(false); });
+
+build(); fillLga();
+Promise.all(Object.values(window.documentUploaders || {}).map(u => u.ready)).then(() => {
+  refreshTabs(); refreshDocCats();
+  /* Saved files are back now (they live in IndexedDB), so it is safe to check the restored tab: never sit beyond the first incomplete section. */
+  const stop = finished ? -1 : firstIncomplete(cur);
+  if (stop >= 0) { show(stop); return; }
+  if (cur === SECTIONS.length - 1 && !$("#app").hidden) renderSummary();
+});
 try {
   const doneRef = sessionStorage.getItem(DONE_KEY);
   if (doneRef) { ref = doneRef; showDone(doneRef); }
@@ -708,7 +953,8 @@ try {
     const s = JSON.parse(localStorage.getItem(C.DRAFT_KEY) || "null"), t = parseInt(localStorage.getItem(TAB_KEY), 10);
     if (s) restore(s.d);
     show(Number.isInteger(t) ? t : (s && s.cur) || 0);
-    if (s) toast("Your saved draft was restored");
+    if (s) toast("Your saved draft was restored. You can continue where you stopped.", 0, "Welcome back");
   }
 } catch (e) { show(0); }
+route();
 })();
