@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recover your slip | Oyo State Public Service</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css?v=24">
+<link rel="stylesheet" href="css/pages.css?v=2">
+</head>
+<body>
+<div id="siteHeader"></div>
+<main class="page">
+<header class="form-heading"><p class="eyebrow">RECOVER</p><h1>Recover your acknowledgement slip</h1><p>Lost your slip? Enter the details you gave when you registered to get it back and download it again.</p></header>
+
+<section class="psec rcv" id="rcvFormBox">
+  <p class="pnote" id="rcvRef" hidden></p>
+  <form id="rcv" novalidate autocomplete="off">
+    <div class="rcv-grid">
+      <div class="f"><label for="rSurname">Surname <i>*</i></label><input id="rSurname" name="surname" type="text" autocomplete="family-name" required></div>
+      <div class="f" id="fNin"><label for="rNin">NIN (National Identification Number) <i>*</i></label><input id="rNin" name="nin" type="text" inputmode="numeric" maxlength="11" placeholder="11-digit NIN"></div>
+      <div class="f" id="fStaff" hidden><label for="rStaff">Staff ID <i>*</i></label><input id="rStaff" name="staffId" type="text"></div>
+      <div class="f" id="fPhone" hidden><label for="rPhone">Phone number on your record <i>*</i></label><input id="rPhone" name="phone" type="tel" inputmode="tel" placeholder="e.g. 08012345678"></div>
+    </div>
+    <p class="rcv-alt"><button type="button" class="linkbtn" id="rcvToggle">I did not give a NIN when I registered</button></p>
+    <p class="err rcv-err" id="rcvErr" role="alert" hidden></p>
+    <div class="rcv-actions"><button type="submit" class="btn" id="rcvGo">Find my slip</button></div>
+    <p class="rcv-help">Your details are checked against the register and are not stored by this page. Still stuck? <a href="contact.html#help-desk">Contact the help desk</a>.</p>
+  </form>
+</section>
+
+<section class="done rcv-result" id="rcvResult" hidden>
+  <div class="done-hero">
+    <span class="done-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <h2>We found your record</h2>
+    <p class="done-lead" id="rcvLead"></p>
+  </div>
+  <div id="slipFallback" hidden>
+    <p>Your reference number is</p>
+    <p class="ref" id="refNo"></p>
+    <div class="slip" id="slip"></div>
+  </div>
+  <p class="slip-wait" id="slipWait" hidden>Preparing your confirmation slip...</p>
+  <div class="slip-pdf" id="slipPdfWrap" hidden><iframe id="slipPdf" title="Your acknowledgement slip"></iframe></div>
+  <div class="done-actions"><button class="btn" id="pdf">Download slip (PDF)</button><button class="btn ghost" id="again">Look up another slip</button></div>
+</section>
+</main>
+<div id="siteFooter"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="js/config.js?v=7"></script>
+<script src="js/site.js?v=3"></script>
+<script src="js/crest-data.js?v=6"></script>
+<script src="js/qrcode.js?v=6"></script>
+<script src="js/slip.js?v=1"></script>
+<script src="js/recover.js?v=2"></script>
+</body>
+</html>

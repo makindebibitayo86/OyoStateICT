@@ -6,7 +6,8 @@ Online register of ICT officers in the Oyo State Public Service. Vanilla HTML, C
 
 ## Pages and navigation
 - `index.html` is the home page and **is the record form** (no landing or "Before you start" page; it was removed on purpose).
-- Navbar (every page): **Guidelines** (`guidelines.html`) and **Record** (`index.html`). The brand logo goes to `index.html`.
+- Navbar (every page): **Guidelines** (`guidelines.html`), **Record** (`index.html`) and **Recover** (`recover.html`). The brand logo goes to `index.html`. On pages that use `js/site.js` the link of the current page is highlighted.
+- `recover.html` is the Recover page (see "Recover a lost slip" below).
 - Information pages: `guidelines.html`, `about.html`, `faq.html`, `news.html`, `library.html`, `contact.html`, `submission.html`. They share `css/pages.css` and `js/site.js`, which injects the header and footer. `index.html` has its own header markup; keep the two navbars identical.
 - `acknowledgement-scratch.html` is a leftover scratch file, not linked from anywhere.
 - Page content (contact details, news, circulars, downloads) is edited in `js/config.js`. The contact details there are still empty.
@@ -18,6 +19,8 @@ Online register of ICT officers in the Oyo State Public Service. Vanilla HTML, C
 - `js/site.js` shared header and footer, config-driven lists, contact details.
 - `js/config.js` Supabase URL and public key, draft key, page content.
 - `js/qrcode.js`, `js/crest-data.js` QR code and crest used on the slip and PDF.
+- `js/slip.js` everything that draws the acknowledgement slip (`window.Slip`: `makePdf`, `buildPdf`, `slipDocName`, `longStamp`, `LEVEL_NAMES`, `MONTH_NAMES`, ...). Shared by the form (`index.html`) and the Recover page. Change the slip here, once.
+- `js/recover.js` the Recover page: lookup, error messages, passport photo fetch for older records, inline A4 slip, download.
 - `supabase/migrations/` SQL that the live database already has (see below).
 
 ## The form
@@ -51,10 +54,18 @@ The submission id is stored in localStorage (`DRAFT_KEY:sid`) until a submit suc
 
 Known trade-off: phone and email are unique too, so two officers sharing one will be blocked and must use the help desk. `check_duplicate` is callable by the public and reveals whether an identifier is registered.
 
+## Recover a lost slip
+`recover.html` (third link in the navbar, and the target of the slip's QR code as `recover.html?ref=<reference>`; the `?ref` value is only shown as a hint, never used to fetch). The officer enters **surname + NIN**. If no NIN was given at registration, "I did not give a NIN" switches to **surname + Staff ID + phone number**. The page calls `recover_slip(p)`, then rebuilds the same A4 slip with `Slip.makePdf` and offers the PDF. Reference number and submission time are the originals.
+- **Wrong or unknown details** always give the same "could not find a record" message; it never says which part was wrong.
+- **Throttle:** failed lookups are logged in `recover_attempts` (no public access). More than 8 failures per address in 15 minutes, or 20 per surname in an hour, returns `too_many`. Log rows older than a day are deleted on each call.
+- **Passport photo:** the slip photo is a small 7:9 JPEG. Records submitted after the feature have it stored (`officer_records.slip_photo`, saved by `attach_slip_photo({id, photo})` right after a successful submit; it only writes if none is stored). **Older records** have none, so `recover_slip` finds the uploaded passport image in the private bucket and returns a short-lived token (`photoToken`, table `recover_photo_tokens`, 3 minutes, no public access) plus the record `id`. `js/recover.js` sends the token to the Edge Function `recover-photo`, which returns a 60-second signed link to that one file; the browser cuts it to the same 7:9 JPEG, draws it on the slip and saves it with `attach_slip_photo` so the next recovery is instant. A wrong, expired or missing token gets nothing. If the photo cannot be loaded (for example the passport was uploaded as a PDF) the slip says "No passport photograph".
+- The original uploaded files stay in the private bucket. The only one ever reachable from this page is the matched officer's own passport image, through a 60-second link issued after a successful match.
+- Database: `supabase/migrations/recover_slip.sql` and `supabase/migrations/recover_photo_token.sql` (both already applied to the live project; the second replaces `recover_slip` and adds `recover_photo_tokens`). The Edge Function source is `supabase/functions/recover-photo/index.ts` (deployed with JWT check off, because the token is the credential). It adds `officer_records.slip_photo`, `recover_attempts`, `attach_slip_photo` and `recover_slip`, and does not touch `submit_record`, `submit_record_core` or `check_duplicate`.
+
 ## Supabase backend
 Project ref `onpfkbyiggcruwzxmeqq` (URL and publishable key are in `js/config.js`; the publishable key is meant to be public).
 - Table `officer_records`; files in the private storage bucket `officer-documents` (path `<submission id>/<section>-<type>-<n>-<name>`).
-- Public functions: `submit_record(p jsonb)`, `check_duplicate(p jsonb)`. Reference numbers look like `OYSG/ICT/12345`.
+- Public functions: `submit_record(p jsonb)`, `check_duplicate(p jsonb)`, `recover_slip(p jsonb)`, `attach_slip_photo(p jsonb)`. Reference numbers look like `OYSG/ICT/12345`.
 - The record sheet holds NINs and phone numbers: restrict dashboard access to the committee.
 - Database changes: write the SQL into `supabase/migrations/` and say so here.
 
@@ -83,3 +94,7 @@ Static host. Vercel is configured. No build step.
 - Done page now starts with a congratulations message (tick, headline, thank-you line, "here is your confirmation slip") above the A4 slip, replacing the bare "Record submitted" heading.
 - Fixed the done page showing only the small card instead of the A4 slip: jsPDF loads late (`defer`), so `makePdf` now waits for it (`pdfLibReady`, up to 15 s) and the page shows "Preparing your confirmation slip..." meanwhile. The small card appears only if the slip really cannot be built.
 - Removed the "Here is your confirmation slip. Download it..." line from the done page. The inline slip now fills its A4 box edge to edge: the PDF is opened with `view=FitH` and the frame is oversized and clipped (`.slip-pdf iframe` in `css/styles.css`) to hide the PDF viewer's dark gutter; the frame ignores the mouse.
+- Added the Recover page (`recover.html`, `js/recover.js`): surname + NIN (or surname + Staff ID + phone) brings back the A4 slip for download. New navbar link, footer link, and the slip's QR code now opens it.
+- Moved all slip drawing code out of `js/app.js` into `js/slip.js` so the form and the Recover page share it; `makePdf` now takes the slip as an argument.
+- Database: added `recover_slip`, `attach_slip_photo`, `recover_attempts` and `officer_records.slip_photo` (`supabase/migrations/recover_slip.sql`). The form saves the slip photo with the record after a successful submit.
+- Recover page now shows the officer's passport photograph for every record, including those submitted before the slip photo was saved: `recover_slip` issues a short-lived token, the new Edge Function `recover-photo` returns a 60-second signed link to the passport file, and the photo is cached with `attach_slip_photo` (`supabase/migrations/recover_photo_token.sql`, `supabase/functions/recover-photo/index.ts`, `js/recover.js` v2).

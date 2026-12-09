@@ -11,7 +11,7 @@
     <a class="brandwrap" href="index.html">${BRAND}</a>
     <button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     <div class="menu" id="menu">
-      <div class="links"><a class="navlink" href="guidelines.html">Guidelines</a><a class="navlink" href="index.html">Record</a></div>
+      <div class="links"><a class="navlink" href="guidelines.html">Guidelines</a><a class="navlink" href="index.html">Record</a><a class="navlink" href="recover.html">Recover</a></div>
     </div>
   </div>
 </nav>`;
@@ -24,7 +24,7 @@
         <p>The register of ICT officers in the Oyo State Public Service, kept for official records and workforce planning.</p>
       </div>
       ${col("About", [["About the register", "about.html#about"], ["Purpose", "about.html#purpose"], ["Data protection", "about.html#data-protection"], ["News and notices", "news.html"]])}
-      ${col("Records", [["Fill the record form", "index.html"], ["Guidelines", "guidelines.html"], ["Update a record", "submission.html#update"], ["Check submission", "submission.html#check"]])}
+      ${col("Records", [["Fill the record form", "index.html"], ["Guidelines", "guidelines.html"], ["Update a record", "submission.html#update"], ["Check submission", "submission.html#check"], ["Recover my slip", "recover.html"]])}
       ${col("Resources", [["FAQ", "faq.html"], ["Circulars", "library.html#circulars"], ["Downloads", "library.html#downloads"]])}
       ${col("Contact", [["Help desk", "contact.html#help-desk"], ["Send an email", "contact.html#email"], ["Call the office", "contact.html#phone"], ["Find the office", "contact.html#office"]])}
     </div>
@@ -36,6 +36,8 @@
   const hasOwnHeader = !!$("#siteNav");          /* index.html has its own header and menu code in app.js */
   if (hasOwnHeader) { const ph = $("#siteHeader"); if (ph) ph.remove(); } else mount("siteHeader", HEADER);
   mount("siteFooter", FOOTER);
+  /* Highlight the navbar link of the page being viewed (index.html has its own header and marks itself). */
+  if (!hasOwnHeader) { const here = location.pathname.split("/").pop() || "index.html"; $$(".navlink").forEach(a => a.classList.toggle("on", a.getAttribute("href") === here)); }
 
   /* Hamburger menu for the injected header. */
   if (!hasOwnHeader) {
