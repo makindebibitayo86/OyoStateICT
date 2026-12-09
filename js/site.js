@@ -5,7 +5,7 @@
   const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 
   const BRAND = `<span class="crest"><img src="assets/crest.png" alt="Oyo State crest"></span>
-      <div class="brand"><b><span>IT</span><span>Officers</span></b><i class="sep" aria-hidden="true"></i><span class="tag"><span>Oyo State Government</span><span>Civil / Public Service</span></span></div>`;
+      <div class="brand"><img class="itlogo" src="assets/logo-it-officers.png" alt="IT Officers"><i class="sep" aria-hidden="true"></i><span class="tag"><span>Oyo State Government</span><span>Civil / Public Service</span></span></div>`;
   const HEADER = `<nav class="site" id="siteNav">
   <div class="in">
     <a class="brandwrap" href="index.html">${BRAND}</a>
@@ -21,7 +21,7 @@
     <div class="fgrid">
       <div class="fbrand">
         <div class="brandwrap">${BRAND}</div>
-        <p>The register of ICT officers in the Oyo State Public Service, kept for official records and workforce planning.</p>
+        <p>The register of IT officers in the Oyo State Public Service, kept for official records and workforce planning.</p>
       </div>
       ${col("About", [["About the register", "about.html#about"], ["Purpose", "about.html#purpose"], ["Data protection", "about.html#data-protection"], ["News and notices", "news.html"]])}
       ${col("Records", [["Fill the record form", "index.html"], ["Guidelines", "guidelines.html"], ["Update a record", "submission.html#update"], ["Check submission", "submission.html#check"], ["Recover my slip", "recover.html"]])}

@@ -572,7 +572,7 @@ function showDone(refNo) {
     <dl><dt>Name</dt><dd class="strong">${esc(s.name)}</dd><dt>Staff ID</dt><dd>${esc(s.staffId)}</dd><dt>Post</dt><dd>${esc(s.designation)}</dd><dt>MDA</dt><dd>${esc(s.mda)}</dd><dt>Submitted</dt><dd>${esc(longStamp(s.at))}</dd><dt>Documents</dt><dd>${s.docs.length} attached</dd></dl>` : "";
   $("#pdf").hidden = !(s && s.ref === refNo);
   const first = s && s.ref === refNo && s.name ? s.name.split(" ")[0] : "";
-  $("#doneLead").textContent = (first ? `Thank you, ${first}. ` : "") + "Your record has been received by the Oyo State ICT Officers Records Collation committee.";
+  $("#doneLead").textContent = (first ? `Thank you, ${first}. ` : "") + "Your record has been received by the Oyo State IT Officers Records Collation committee.";
   showSlipPdf(refNo);
   route(true); window.scrollTo(0, 0);
 }

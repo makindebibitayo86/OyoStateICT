@@ -1,6 +1,6 @@
-# Oyo State ICT Officers Records Collation
+# Oyo State IT Officers Records Collation
 
-Online register of ICT officers in the Oyo State Public Service. Vanilla HTML, CSS and JavaScript. No build step. Hosted on Vercel (`vercel.json` sets security headers). Data goes to Supabase.
+Online register of IT officers in the Oyo State Public Service. Vanilla HTML, CSS and JavaScript. No build step. Hosted on Vercel (`vercel.json` sets security headers). Data goes to Supabase.
 
 > **For anyone working on this repo (people and AI agents): read this file first, and update it in the same change as any code change.** If you change behaviour, structure, a rule, a table or a function, edit the matching section below before you finish. Keep it short and true. Add a line to "Change log" for every change.
 
@@ -118,3 +118,5 @@ Static host. Vercel is configured. No build step.
 - One professional certification panel is now open on load (soft: compulsory only once the officer starts filling it), with a Close button (`app.js` v=39).
 - Qualifications: Primary School Certificate (FSLC) is now required like Secondary, Higher institution and NYSC (blank-primary handling removed). "Professional certification" renamed "Professional membership" (examples CPN, NCS; "Awarding body" is now "Professional body"; upload category and guidelines reworded). ICT Skills: removed "Do you have a personal laptop?" and "Available for redeployment if required?" (and the redeployment line on the About page). `app.js` v=40, `document-upload.js` v=12.
 - Reference numbers now read `OYSG/IT/12345` (no "C"): the prefix is set in `submit_record_core` (migration `reference_prefix_oysg_it` applied to the live project; see `supabase/migrations/reference_prefix_it.sql`). The downloaded slip is now named after the officer, e.g. `Makinde Uthman Bibitayo OYSG-IT-14865.pdf` (a file name cannot contain "/", so it becomes "-"), in `makePdf` in `js/slip.js` v=4 (the Recover page uses it too).
+- "ICT Officers" renamed "IT Officers" everywhere it names the register or its officers (slip header and footer, thank-you line, page title, About, FAQ, footer, news item, app name). Section names such as "ICT Skills" are unchanged. `slip.js` v=5, `app.js` v=41, `site.js` v=5, `config.js` v=8.
+- Navbar and footer brand: the text "IT Officers" is replaced by the logo image `assets/logo-it-officers.png` (white Oyo map outline with "IT OFFICERS", transparent background) beside the crest; the gold divider and the "Oyo State Government / Civil / Public Service" tag stay. Markup in `index.html` and `BRAND` in `js/site.js`; styles `.brand .itlogo` in `css/styles.css` v=28 (all pages), `site.js` v=6.

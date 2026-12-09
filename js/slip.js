@@ -68,7 +68,7 @@ function buildPdf(s, crest, k, brief) {
     } catch (e) { doc.setFillColor(...WINE); doc.rect(L - 1, cy - 1, cs + 2, cs + 2, "F"); }
   }
   doc.setTextColor(255, 255, 255); doc.setFont("times", "bold"); doc.setFontSize(18); doc.text("Oyo State Public Service", tx, hH * 0.525);
-  label("ICT Officers Record", tx, hH * 0.7, GOLD_L, 8.5);
+  label("IT Officers Record", tx, hH * 0.7, GOLD_L, 8.5);
   { const ph = 9 * Math.max(k, 0.8), py = (hH - ph) / 2;
     doc.setDrawColor(...GOLD_L); doc.setLineWidth(0.3); doc.roundedRect(130, py, 66, ph, ph / 2, ph / 2, "S");
     const bt = "ACKNOWLEDGEMENT OF SUBMISSION"; doc.setFont("helvetica", "bold"); doc.setFontSize(6.4); label(bt, 163 - (doc.getTextWidth(bt) + bt.length * 0.35) / 2, py + ph * 0.62, GOLD_L, 6.4); }
@@ -182,7 +182,7 @@ function buildPdf(s, crest, k, brief) {
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p); doc.setFillColor(...GOLD); doc.rect(0, 282, W, 1.2, "F"); doc.setFillColor(...WINE_D); doc.rect(0, 283.2, W, 14, "F");
     doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(233, 211, 216);
-    doc.text("Oyo State Government - ICT Officers Record", L, 291); doc.text(`Generated ${longDate(new Date())} - Page ${p} of ${pages}`, R, 291, {align: "right"});
+    doc.text("Oyo State Government - IT Officers Record", L, 291); doc.text(`Generated ${longDate(new Date())} - Page ${p} of ${pages}`, R, 291, {align: "right"});
   }
   return doc;
 }

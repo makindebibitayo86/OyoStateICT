@@ -5,7 +5,7 @@ window.CONFIG = {
   ENDPOINT: "",
   SUPABASE_URL: "https://onpfkbyiggcruwzxmeqq.supabase.co",
   SUPABASE_KEY: "sb_publishable_8DmX4LuLbeI4CiSwm9o8pA_IFE4TTbQ",
-  APP_NAME: "Oyo ICT Officers Records",
+  APP_NAME: "Oyo IT Officers Records",
   DRAFT_KEY: "oyo_ict_draft_v1",
 
   // ---- Content for the information pages (fill these in; empty ones show a "not yet published" message) ----
@@ -19,7 +19,7 @@ window.CONFIG = {
   },
   // News and notices page, newest first. Each item: {title, date, summary, url, action}. date, url and action are optional.
   NEWS: [
-    {title: "Online records collation is open", summary: "ICT officers can now complete the record form online. Read the Guidelines first to see what to have ready."}
+    {title: "Online records collation is open", summary: "IT officers can now complete the record form online. Read the Guidelines first to see what to have ready."}
   ],
   // Circulars and Downloads (library page). Each item: {title, date, summary, url, action}.
   CIRCULARS: [],
