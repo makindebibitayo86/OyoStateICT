@@ -7,19 +7,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css?v=24">
-<link rel="stylesheet" href="css/pages.css?v=2">
+<link rel="stylesheet" href="css/pages.css?v=3">
 </head>
 <body>
 <div id="siteHeader"></div>
 <main class="page">
-<header class="form-heading"><p class="eyebrow">RECOVER</p><h1>Recover your acknowledgement slip</h1><p>Lost your slip? Enter the details you gave when you registered to get it back and download it again.</p></header>
+<header class="form-heading rcv-head"><p class="eyebrow">RECOVER</p><h1>Recover your acknowledgement slip</h1><p>Lost your slip? Enter the details you gave when you registered to get it back and download it again.</p></header>
 
-<section class="psec rcv" id="rcvFormBox">
+<div id="rcvFormBox">
+<section class="psec rcv">
   <p class="pnote" id="rcvRef" hidden></p>
   <form id="rcv" novalidate autocomplete="off">
     <div class="rcv-grid">
       <div class="f"><label for="rSurname">Surname <i>*</i></label><input id="rSurname" name="surname" type="text" autocomplete="family-name" required></div>
-      <div class="f" id="fNin"><label for="rNin">NIN (National Identification Number) <i>*</i></label><input id="rNin" name="nin" type="text" inputmode="numeric" maxlength="11" placeholder="11-digit NIN"></div>
+      <div class="f" id="fNin"><label for="rNin">NIN <i>*</i></label><input id="rNin" name="nin" type="text" inputmode="numeric" maxlength="11" placeholder="11-digit NIN"></div>
       <div class="f" id="fStaff" hidden><label for="rStaff">Staff ID <i>*</i></label><input id="rStaff" name="staffId" type="text"></div>
       <div class="f" id="fPhone" hidden><label for="rPhone">Phone number on your record <i>*</i></label><input id="rPhone" name="phone" type="tel" inputmode="tel" placeholder="e.g. 08012345678"></div>
     </div>
@@ -29,6 +30,14 @@
     <p class="rcv-help">Your details are checked against the register and are not stored by this page. Still stuck? <a href="contact.html#help-desk">Contact the help desk</a>.</p>
   </form>
 </section>
+
+<ol class="rcv-steps" aria-label="How it works">
+  <li><strong>Enter your details</strong><span>Surname and NIN, exactly as registered.</span></li>
+  <li><strong>We find your record</strong><span>Your original reference number and time are kept.</span></li>
+  <li><strong>Download your slip</strong><span>The same A4 slip, as a PDF.</span></li>
+</ol>
+</div>
+
 
 <section class="done rcv-result" id="rcvResult" hidden>
   <div class="done-hero">
