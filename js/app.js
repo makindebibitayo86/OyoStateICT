@@ -40,7 +40,7 @@ const NYSC = "NYSC";
 const PRIMARY = "Primary / FSLC";
 const HIGHER_LEVELS = ["OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD"];
 /* The first four academic panels are always open on load and cannot be closed: 1 primary school (level fixed, required),
-   2 secondary school (level fixed, required), 3 higher institution / tertiary (officer picks the level, required), 4 NYSC (level fixed, required).
+   2 secondary school (level fixed, required), 3 higher institution / tertiary (officer picks the level, required), 4 NYSC (level fixed, optional: officers granted exemption leave it empty).
    Later panels are additional, at the officer's discretion, and can be closed. */
 const ACAD_ROLES = ["primary", "secondary", "higher", "nysc"];
 const ACAD_ROLE_NAME = {primary: "Primary School Certificate (FSLC)", secondary: "Secondary School Certificate", higher: "Higher institution qualification", nysc: "NYSC Certificate", extra: "Additional qualification"};
@@ -76,7 +76,7 @@ const SECTIONS = [
   f("expectedRetirement","Expected date of retirement","date",{req:R,hint:"A suggested date is calculated from date of birth and first appointment. Confirm it against your applicable service rules.",group:"Retirement and official contact"}),
   f("officialEmail","Official email address","email",{req:R,hint:"Your government email address.",group:"Retirement and official contact"})
  ]},
- {id: "qualifications", title: "Qualifications", hint: "Primary school, secondary school, higher institution (tertiary) and NYSC are required. Add any other qualification with the button below, and use Close on any panel you added but do not want to supply right now. Enter the year awarded.", fields: [],
+ {id: "qualifications", title: "Qualifications", hint: "Primary school, secondary school and higher institution (tertiary) are required. NYSC is optional: leave it empty if you were exempted. Add any other qualification with the button below, and use Close on any panel you added but do not want to supply right now. Enter the year awarded.", fields: [],
   repeat: {key: "academic", title: "Academic qualifications", btn: "Add another qualification (optional)", min: 4, fields: [
    f("level","Qualification","select",{req:R,opts:["Primary / FSLC","SSCE / WAEC / NECO","OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD","NYSC","Other"]}),
    f("course","Course / Discipline","text",{req:R,sscHide:R,nyscHide:R}), f("institution","Institution","text",{req:R,nyscHide:R}),
@@ -197,8 +197,10 @@ function labelRows(box) {
 }
 /* A "soft" row is the optional panel that is open from the start (professional membership): its boxes are not compulsory while the whole panel is empty,
    but once the officer types anything in it, the usual required boxes apply so the entry is complete. */
+/* rowFilled: has the officer typed anything in this entry? The fixed level of the NYSC panel does not count. */
+const rowFilled = row => Object.entries(row).some(([k, v]) => v && !(k === "level" && row.level === NYSC));
 function applySoft(row) {
-  const any = [...row.querySelectorAll("input,select,textarea")].some(el => el.value.trim());
+  const any = [...row.querySelectorAll("input,select,textarea")].some(el => el.value.trim() && !(el.name === "level" && el.value === NYSC));
   row.querySelectorAll("[data-soft-req]").forEach(el => { el.required = any; });
   row.querySelectorAll("label i").forEach(i => { i.hidden = !any; });
 }
@@ -208,7 +210,7 @@ function addRow(key, vals = {}, soft = false) {
   const d = document.createElement("div"); d.className = "rep";
   const closable = n > r.min, acad = key === "academic", role = acad ? (ACAD_ROLES[n - 1] || "extra") : "";
   if (acad) d.dataset.role = role;
-  d.innerHTML = `<div class="rep-h"><div class="rep-t"><span class="badge"></span><span class="rep-name"></span>${acad && !closable ? `<span class="req-tag">Required</span>` : ""}</div>${closable ? `<button type="button" class="btn ghost sm danger" data-del>${acad || key === "professional" ? "Close" : "Remove"}</button>` : ""}</div><div class="grid">${r.fields.map(x => fieldHTML(x, `${key}${n}_`)).join("")}</div>`;
+  d.innerHTML = `<div class="rep-h"><div class="rep-t"><span class="badge"></span><span class="rep-name"></span>${acad && !closable ? (role === "nysc" ? `<span class="req-tag">Optional</span>` : `<span class="req-tag">Required</span>`) : ""}</div>${closable ? `<button type="button" class="btn ghost sm danger" data-del>${acad || key === "professional" ? "Close" : "Remove"}</button>` : ""}</div><div class="grid">${r.fields.map(x => fieldHTML(x, `${key}${n}_`)).join("")}</div>`;
   box.appendChild(d);
   if (acad) {
     /* Level choices follow the panel: secondary and NYSC are fixed, higher institution and extra panels offer the higher levels (extras also "Other"). */
@@ -219,6 +221,7 @@ function addRow(key, vals = {}, soft = false) {
   }
   if (acad && "grade" in vals) vals = {...vals, grade: normGrade(vals.grade)};
   Object.entries(vals).forEach(([k, v]) => { const i = d.querySelector(`[name="${k}"]`); if (i) i.value = v; });
+  if (role === "nysc") soft = true;   /* NYSC is optional (exemption): nothing is required until the officer starts filling it */
   if (soft) { d.dataset.soft = "1"; d.querySelectorAll("[required]").forEach(el => { el.dataset.softReq = "1"; }); }
   applyLevel(d); if (soft) applySoft(d); labelRows(box);
 }
@@ -233,7 +236,7 @@ function qualLinked() {
     const level = val(row, "level"); if (!level) return;
     const course = val(row, "course"), inst = val(row, "institution"), year = val(row, "year");
     /* NYSC is national service, not an academic certificate: it has its own group and its own document type. */
-    if (level === NYSC) { const no = val(row, "nyscNo"); out.push({value: `nysc#${i + 1}`, kind: "nysc", label: "NYSC certificate" + (no ? " \u2013 No. " + no : "") + (year ? " (" + year + ")" : "")}); return; }
+    if (level === NYSC) { const no = val(row, "nyscNo"); if (!no && !year) return; out.push({value: `nysc#${i + 1}`, kind: "nysc", label: "NYSC certificate" + (no ? " \u2013 No. " + no : "") + (year ? " (" + year + ")" : "")}); return; }
     out.push({value: `academic#${i + 1}`, kind: "academic", label: "Academic: " + level + (course ? ", " + course : "") + (inst ? " \u2013 " + inst : "") + (year ? " (" + year + ")" : "")});
   });
   rows("professional").forEach((row, i) => {
@@ -494,7 +497,7 @@ function renderSummary() {
       h += `</tbody></table></div>`;
     });
     repsOf(s).forEach(r => {
-      const rows = (d[r.key] || []).filter(row => Object.values(row).some(Boolean));
+      const rows = (d[r.key] || []).filter(rowFilled);
       const cap = esc(r.title.replace(/ \(optional\)$/, ""));
       if (!rows.length) { h += `<div class="rv-tbl"><table class="rv rv-grid"><caption>${cap}</caption><tbody><tr><td class="rv-none">None added</td></tr></tbody></table></div>`; return; }
       if (r.key === "academic") {
@@ -504,7 +507,7 @@ function renderSummary() {
         const ph = '<div class="qd qd-ph" aria-hidden="true"><span class="k">&nbsp;</span>&nbsp;</div>';
         /* Card titles follow the four fixed panels of the form; the higher institution card also shows the level the officer picked. Anything after the fourth is an extra qualification and is named by its own level. */
         const CARD_TITLE = ["Primary School Certificate (FSLC)", "Secondary School Certificate", "Higher institution qualification", "NYSC"];
-        const items = (d[r.key] || []).map((row, idx) => ({row, idx})).filter(({row}) => Object.values(row).some(Boolean));
+        const items = (d[r.key] || []).map((row, idx) => ({row, idx})).filter(({row}) => rowFilled(row));
         h += `<div class="qcards"><div class="qc-cap">${cap}</div><div class="qc-list">${items.map(({row, idx}) => {
           const title = CARD_TITLE[idx] || LEVEL_NAMES[row.level] || row.level || "Additional qualification";
           const tag = idx === 2 && row.level ? `<span class="qc-tag">${esc(row.level)}</span>` : "";
@@ -707,7 +710,7 @@ function submissionSummary(d) {
   const files = ["personal", "career", "qualifications"].flatMap(k => window.documentUploaders?.[k]?.getItems?.() || []);
   const name = ["surname", "firstName", "middleName"].map(n => d[n]).filter(Boolean).join(" ");
   const cnt = (a, one, many) => Array.isArray(a) && a.length ? `${a.length} ${a.length === 1 ? one : many}` : "";
-  const parts = ["Personal details", "Career details", [cnt(d.academic, "academic qualification", "academic qualifications"), cnt((d.professional || []).filter(r => Object.values(r).some(Boolean)), "professional membership", "professional memberships")].filter(Boolean).join(", ") || "Qualifications", "ICT skills"];
+  const parts = ["Personal details", "Career details", [cnt((d.academic || []).filter(rowFilled), "academic qualification", "academic qualifications"), cnt((d.professional || []).filter(r => Object.values(r).some(Boolean)), "professional membership", "professional memberships")].filter(Boolean).join(", ") || "Qualifications", "ICT skills"];
   const rows = [["Officer", name], ["Staff ID", d.staffId], ["Post", d.designation], ["MDA", d.mda], ["Record", parts.join(" · ")],
     ["Files", files.length ? files.map(f => (f.type === "passport" ? "Passport photograph" : f.documentName || f.fileName) + ` (${fmtSize(f.size)})`).join(", ") : "None"]];
   return {html: rows.filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join(""), files: files.length};
@@ -749,7 +752,8 @@ async function runSubmit() {
   if (!await askSubmit()) return;
   const btn = $("#next"); btn.disabled = true; btn.textContent = "Submit record";
   const payload = {...collect(), submittedAt: new Date().toISOString()};
-  payload.professional = payload.professional.filter(row => Object.values(row).some(Boolean));
+  payload.professional = payload.professional.filter(rowFilled);
+  payload.academic = payload.academic.filter(rowFilled);   /* an empty (exempted) NYSC panel is left out */
   showBusy(payload);
   // Convert each section's selected documents to base64 only at submission time.
   try {
