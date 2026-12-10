@@ -370,4 +370,18 @@ nav.site.solo .navlink{white-space:nowrap}
   body.formpage .fgrid{grid-template-columns:minmax(0,1fr) repeat(3,minmax(130px,150px));gap:30px 22px}
   body.formpage .fbrand{padding-right:10px}
 }
-
+/* Loading placeholders: shown in the empty tab bar and form until js/app.js replaces them with the real ones (nothing to remove). */
+.skel-tab{flex:1 1 0;display:flex;align-items:center;gap:10px;padding:15px 16px;min-height:52px;border-right:1px solid var(--line)}
+.skel-tab:last-child{border-right:0}
+.skel-tab .skel-bar{width:70%}
+.skel-panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:26px;min-height:520px}
+.skel-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.skel-bar,.skel-dot{display:block;background:linear-gradient(90deg,var(--tint) 25%,#f1dfe3 50%,var(--tint) 75%);background-size:200% 100%;animation:skel 1.4s ease-in-out infinite;border-radius:6px}
+.skel-dot{width:24px;height:24px;border-radius:50%;flex:none}
+.skel-bar.t{height:22px;width:38%}
+.skel-bar.h{height:14px;width:70%;margin-top:12px}
+.skel-bar.l{height:12px;width:30%;margin-bottom:8px}
+.skel-bar.i{height:40px}
+.skel-tab .skel-bar{height:14px}
+@keyframes skel{to{background-position:-200% 0}}
+@media(max-width:760px){.skel-row{grid-template-columns:1fr}.skel-tab{flex:0 0 auto;padding:14px 16px}.skel-tab .skel-bar{width:80px}}
