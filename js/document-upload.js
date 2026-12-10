@@ -7,8 +7,7 @@
   const MIME = ["application/pdf", ...IMAGE_TYPES];
   const CATEGORY_SETS = {
     personal: [
-      ["passport", "Passport photograph"],
-      ["birth", "Birth certificate / age declaration"], ["other", "Other supporting document"]
+      ["passport", "Passport photograph"]
     ],
     career: [
       ["appointment", "Letter of first appointment"], ["confirmation", "Letter of confirmation"],
@@ -22,7 +21,7 @@
     ]
   };
   const SECTION_COPY = {
-    personal: ["Personal documents", "A passport photograph is required. Other documents that support your personal information are optional."],
+    personal: ["Passport upload", "A passport photograph is required."],
     career: ["Career supporting documents (optional)", "Attach documents that support appointment, confirmation, promotion, posting and other career details."],
     qualifications: ["Qualification documents (optional)", "Attach certificates and other documents supporting your academic, professional and training qualifications. In the category list, pick the qualification you entered above that each document belongs to."]
   };
@@ -67,6 +66,9 @@
       /* Categories that must be attached before the section counts as complete (the passport photograph, on the Personal tab). */
       const REQUIRED = options.required || (mode === "personal" ? ["passport"] : []);
       const IMAGE_ONLY = options.imageOnly || REQUIRED;
+      /* Personal tab: one passport photograph only. No category list, image files only, nothing else can be attached. */
+      const single = mode === "personal";
+      const ACCEPT_HERE = single ? IMAGE_EXTS.join(",") : ACCEPT;
       const isPdf = f => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf");
       /* The category list. Where the form can describe the officer's own entries (options.getLinked, used on Qualifications), those are offered first
          so each document is linked to a qualification they entered; the generic categories follow, minus any the entries already cover. */
@@ -86,24 +88,34 @@
         <div class="document-uploader">
           <div class="document-uploader__heading">
             <strong>${copy[0]}</strong>
-            <span>${copy[1]} You can attach more than one document.</span>
+            <span>${copy[1]}${single ? "" : " You can attach more than one document."}</span>
           </div>
-          <small class="document-uploader__help">Accepted formats: PDF, JPG, JPEG, PNG, WEBP, AVIF, GIF, BMP and TIFF. Maximum 5MB per file. ${REQUIRED.length ? "The passport photograph must be an image, not a PDF. Other uploads are optional." : "Uploads are optional."}</small>
+          <small class="document-uploader__help">${single ? "Accepted formats: JPG, JPEG, PNG, WEBP, AVIF, GIF, BMP and TIFF. Maximum 5MB. The passport photograph must be an image, not a PDF." : "Accepted formats: PDF, JPG, JPEG, PNG, WEBP, AVIF, GIF, BMP and TIFF. Maximum 5MB per file. Uploads are optional."}</small>
           <div class="document-uploader__error" data-doc-error role="alert"></div>
           <div class="document-uploader__list" data-doc-list></div>
           <div class="document-uploader__add" data-doc-add style="display:none;margin-top:12px">
             <button type="button" class="btn ghost sm" data-doc-add-btn>+ Add another document</button>
           </div>
-          <div class="document-uploader__controls" data-doc-controls>
-            <label class="document-uploader__type"><span>Document category</span>
+          <div class="document-uploader__controls${single ? " is-single" : ""}" data-doc-controls>
+            <label class="document-uploader__type"${single ? ' style="display:none"' : ""}><span>Document category</span>
               <select data-doc-type><option value="">Select document category</option>
                 ${lastCats}
               </select>
             </label>
-            <label class="document-uploader__choose"><span>Select image or PDF</span>
-              <input data-doc-file type="file" accept="${ACCEPT}" disabled>
+            <label class="document-uploader__choose"${single ? ' style="display:none"' : ""}><span>${single ? "Select passport photograph (image)" : "Select image or PDF"}</span>
+              <input data-doc-file type="file" accept="${ACCEPT_HERE}" disabled>
             </label>
             <button type="button" class="btn ghost sm" data-doc-cancel style="display:none">Cancel</button>
+            ${single ? `<div class="passport-drop" data-drop tabindex="0" role="button" aria-label="Add your passport photograph. Drag and drop an image here, or press Enter to choose one.">
+              <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="M7.5 9.5 12 5l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+              <strong>Drag and drop your passport photograph here</strong>
+              <span>or <u>click to browse</u> your files</span>
+              <small>One image, JPG, PNG, WEBP and similar, up to 5MB</small>
+            </div>
+            <div class="passport-camera"><span>On a phone or laptop with a camera?</span>
+              <button type="button" class="btn ghost sm" data-cam>Take a photo with your camera</button>
+              <input data-doc-camera type="file" accept="image/*" capture="user" hidden>
+            </div>` : ""}
           </div>
         </div>`;
       const typeSelect = container.querySelector("[data-doc-type]");
@@ -114,6 +126,8 @@
       const addBtn = container.querySelector("[data-doc-add-btn]");
       const controls = container.querySelector("[data-doc-controls]");
       const cancelBtn = container.querySelector("[data-doc-cancel]");
+      if (single) { typeSelect.value = "passport"; fileInput.disabled = false; }
+      const drop = container.querySelector("[data-drop]"), camBtn = container.querySelector("[data-cam]"), camInput = container.querySelector("[data-doc-camera]");
       /* Rebuild the list when the officer's entries changed; keeps the current choice when it still exists. */
       function refreshCategories() {
         const h = categoryHTML(); if (h === lastCats) return; lastCats = h;
@@ -127,11 +141,11 @@
       function syncAdd() {
         const has = state.length > 0;
         if (!has) adding = false;
-        addWrap.style.display = has && !adding ? "" : "none";
-        controls.style.display = !has || adding ? "" : "none";
+        addWrap.style.display = has && !adding && !single ? "" : "none";
+        controls.style.display = !has || (adding && !single) ? "" : "none";
         cancelBtn.style.display = has && adding ? "" : "none";
       }
-      function closeAdd() { adding = false; typeSelect.value = ""; fileInput.value = ""; fileInput.disabled = true; syncAdd(); }
+      function closeAdd() { adding = false; typeSelect.value = single ? "passport" : ""; fileInput.value = ""; fileInput.disabled = !single; syncAdd(); }
       const labelFor = key => (TYPES.find(x => x[0] === key) || [key, "Supporting document"])[1];
 
       const notify = () => { try { options.onChange && options.onChange(); } catch (e) {} };
@@ -155,14 +169,15 @@
       typeSelect.addEventListener("change", () => {
         fileInput.disabled = !typeSelect.value; fileInput.value = ""; error.textContent = "";
       });
-      fileInput.addEventListener("change", () => {
+      fileInput.addEventListener("change", () => attachFile(fileInput.files && fileInput.files[0]));
+      function attachFile(file) {
         error.textContent = "";
-        const opt = typeSelect.selectedOptions[0], file = fileInput.files && fileInput.files[0], kind = (opt && opt.dataset.kind) || typeSelect.value;
+        const opt = typeSelect.selectedOptions[0], kind = (opt && opt.dataset.kind) || typeSelect.value;
         const chosenLabel = (opt && opt.dataset.label) || labelFor(kind);
         if (!file || !kind) return;
         const ext = "." + file.name.split(".").pop().toLowerCase();
         if (!MIME.includes(file.type) && !ACCEPT.split(",").includes(ext)) {
-          error.textContent = "Unsupported file. Please choose an image or PDF."; fileInput.value = ""; return;
+          error.textContent = single ? "Unsupported file. Please choose an image." : "Unsupported file. Please choose an image or PDF."; fileInput.value = ""; return;
         }
         if (IMAGE_ONLY.includes(kind) && isPdf(file)) {
           error.textContent = "The " + labelFor(kind).toLowerCase() + " must be an image (JPG, PNG, WEBP and similar), not a PDF."; fileInput.value = ""; return;
@@ -174,9 +189,26 @@
         state.push(item);
         putFile({id:item.id, section:mode, kind, label:chosenLabel, name:file.name, type:file.type, blob:file, savedAt:Date.now()})
           .catch(() => { error.textContent = "This file is attached, but could not be kept after a page refresh."; });
-        adding = false; typeSelect.value = ""; fileInput.disabled = true;
+        adding = false; typeSelect.value = single ? "passport" : ""; fileInput.disabled = !single;
         render(); fileInput.value = ""; notify();
-      });
+      }
+      if (single) {
+        /* Drag and drop, click, keyboard, and the camera button all end in attachFile. */
+        const stop = e => { e.preventDefault(); e.stopPropagation(); };
+        drop.addEventListener("click", () => fileInput.click());
+        drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { stop(e); fileInput.click(); } });
+        ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { stop(e); drop.classList.add("is-over"); }));
+        ["dragleave", "dragend"].forEach(ev => drop.addEventListener(ev, e => { stop(e); drop.classList.remove("is-over"); }));
+        drop.addEventListener("drop", e => {
+          stop(e); drop.classList.remove("is-over");
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (!files || !files.length) return;
+          if (files.length > 1) { error.textContent = "Please drop one photograph only."; return; }
+          attachFile(files[0]);
+        });
+        camBtn.addEventListener("click", () => camInput.click());
+        camInput.addEventListener("change", () => { const f = camInput.files && camInput.files[0]; camInput.value = ""; attachFile(f); });
+      }
       list.addEventListener("click", e => {
         const btn = e.target.closest("[data-doc-remove]");
         if (!btn) return;
@@ -188,7 +220,7 @@
           const cutoff = Date.now() - KEEP_MS;
           const mine = (await allFiles()).filter(r => r.section === mode).sort((a, b) => a.savedAt - b.savedAt);
           for (const r of mine) {
-            if (r.savedAt < cutoff) { delFile(r.id).catch(() => {}); continue; }
+            if (r.savedAt < cutoff || (single && r.kind !== "passport")) { delFile(r.id).catch(() => {}); continue; }
             const file = new File([r.blob], r.name, {type: r.type});
             state.push({id:r.id, kind:r.kind, label:r.label || labelFor(r.kind), file, url:URL.createObjectURL(file)});
           }
@@ -201,7 +233,7 @@
         hasPassport: () => state.some(x => x.kind === "passport" && !isPdf(x.file)),
         missingRequired: () => REQUIRED.filter(k => !state.some(x => x.kind === k && !(IMAGE_ONLY.includes(k) && isPdf(x.file)))).map(labelFor),
         setRequiredError: (show, scroll) => {
-          error.textContent = show ? "A passport photograph is required. Choose \u201cPassport photograph\u201d as the category, then attach an image." : "";
+          error.textContent = show ? "A passport photograph is required. Attach an image (not a PDF)." : "";
           if (show && scroll) container.scrollIntoView({behavior: "smooth", block: "center"});
         },
         getFiles: () => state.map(x => ({section:mode, type:x.kind, documentName:x.label, file:x.file})),

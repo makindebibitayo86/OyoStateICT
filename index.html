@@ -4,9 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IT Officers Records Collation | Oyo State Public Service</title>
+<link rel="icon" href="assets/favicon-light.ico?v=3" sizes="any" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-light-32.png?v=3" media="(prefers-color-scheme: light)">
+<link rel="icon" href="assets/favicon-dark.ico?v=3" sizes="any" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-dark-32.png?v=3" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
+<meta name="theme-color" content="#6d1f2e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=28">
+<link rel="stylesheet" href="css/styles.css?v=32">
 </head>
 <body>
 <nav class="site" id="siteNav">
@@ -57,10 +63,18 @@
   </div>
 </dialog>
 <dialog class="modal" id="subDlg" aria-labelledby="subDlgTitle">
-  <div class="modal-card bad">
-    <h3 id="subDlgTitle">Submit your record?</h3>
-    <p>You can register only once. Duplicate registrations are not accepted, and correcting a submitted record is slow, so make sure every detail is right before you continue.</p>
-    <div class="modal-actions"><button type="button" class="btn ghost" id="subCancel" autofocus>Go back and check</button><button type="button" class="btn" id="subConfirm">Yes, submit my record</button></div>
+  <div class="modal-card bad" id="subCard">
+    <div id="subAsk">
+      <h3 id="subDlgTitle">Submit your record?</h3>
+      <p>You can register only once. Duplicate registrations are not accepted, and correcting a submitted record is slow, so make sure every detail is right before you continue.</p>
+      <div class="modal-actions"><button type="button" class="btn ghost" id="subCancel" autofocus>Go back and check</button><button type="button" class="btn" id="subConfirm">Yes, submit my record</button></div>
+    </div>
+    <div id="subRun" hidden>
+      <div class="run-head"><div class="spinner" aria-hidden="true"></div><div><h3 id="subRunTitle">Submitting your record</h3><p class="run-sub">Please keep this page open.</p></div></div>
+      <div class="run-what"><h4>What is being submitted</h4><dl id="subWhat"></dl></div>
+      <ol class="busy-steps" id="subSteps" aria-live="polite"></ol>
+      <p class="run-note" id="subNote" role="status" aria-live="polite" hidden></p>
+    </div>
   </div>
 </dialog>
 <dialog class="modal" id="msgDlg" aria-labelledby="msgTitle" aria-describedby="msgText">
@@ -73,10 +87,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script src="js/config.js?v=8"></script>
 <script src="js/site.js?v=6"></script>
-<script src="js/document-upload.js?v=12"></script>
+<script src="js/document-upload.js?v=15"></script>
 <script src="js/crest-data.js?v=6"></script>
 <script src="js/qrcode.js?v=6"></script>
 <script src="js/slip.js?v=6"></script>
-<script src="js/app.js?v=47"></script>
+<script src="js/app.js?v=53"></script>
 </body>
 </html>

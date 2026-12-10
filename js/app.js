@@ -1,6 +1,35 @@
 (() => {
 const C = window.CONFIG;
 const $ = (s, r = document) => r.querySelector(s);
+/* Career supporting documents uploader: switched off on purpose. Set to true to show it again (nothing else needs changing). */
+const CAREER_UPLOAD = false;
+/* Qualification documents uploader: switched off on purpose until the owner asks for it. Set to true to show it again (nothing else needs changing). */
+const QUALIFICATION_UPLOAD = false;
+/* Grade / Class choices follow the qualification level. Not applicable is always last. */
+const NA_GRADE = "Not applicable";
+const GRADES_DEGREE = ["First Class", "Second Class Upper (2:1)", "Second Class Lower (2:2)", "Third Class", "Pass"];
+const GRADES_DIPLOMA = ["Distinction", "Upper Credit", "Lower Credit", "Pass"];
+const GRADES_NCE = ["Distinction", "Credit", "Merit", "Pass"];
+const GRADES_POST = ["Distinction", "Merit / Credit", "Pass"];
+const GRADES_BY_LEVEL = {"OND": GRADES_DIPLOMA, "HND": GRADES_DIPLOMA, "PGD": GRADES_DIPLOMA, "NCE": GRADES_NCE, "B.Sc / B.Tech / B.Eng": GRADES_DEGREE,
+  "M.Sc / M.Tech / M.Eng": GRADES_POST, "MBA / MPA": GRADES_POST, "PhD": []};
+const GRADES_ALL = [...new Set([...GRADES_DEGREE, ...GRADES_DIPLOMA, ...GRADES_NCE, ...GRADES_POST])];
+const gradeOptions = level => [...(GRADES_BY_LEVEL[level] || GRADES_ALL), NA_GRADE];
+/* Older drafts held a typed grade ("2nd class upper", "Distinction"): map it to the nearest choice, or leave it blank. */
+function normGrade(v) {
+  const t = String(v || "").toLowerCase();
+  if (!t.trim()) return "";
+  if (/not applicable|^n\/?a$/.test(t)) return NA_GRADE;
+  if (/first|1st|\b1:1\b/.test(t)) return "First Class";
+  if (/upper|2:1|2\.1|2i\b|\b2-1/.test(t)) return /credit/.test(t) ? "Upper Credit" : "Second Class Upper (2:1)";
+  if (/lower|2:2|2\.2|2ii|\b2-2/.test(t)) return /credit/.test(t) ? "Lower Credit" : "Second Class Lower (2:2)";
+  if (/third|3rd/.test(t)) return "Third Class";
+  if (/distinction/.test(t)) return "Distinction";
+  if (/merit/.test(t)) return /credit/.test(t) ? "Merit / Credit" : "Merit";
+  if (/credit/.test(t)) return "Credit";
+  if (/pass/.test(t)) return "Pass";
+  return "";
+}
 const STATES = ["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
 const OYO_LGAS = ["Afijio","Akinyele","Atiba","Atisbo","Egbeda","Ibadan North","Ibadan North-East","Ibadan North-West","Ibadan South-East","Ibadan South-West","Ibarapa Central","Ibarapa East","Ibarapa North","Ido","Irepo","Iseyin","Itesiwaju","Iwajowa","Kajola","Lagelu","Ogbomosho North","Ogbomosho South","Ogo Oluwa","Olorunsogo","Oluyole","Ona Ara","Orelope","Ori Ire","Oyo East","Oyo West","Saki East","Saki West","Surulere"];
 const LGAS = {"Abia":["Aba North","Aba South","Arochukwu","Bende","Ikwuano","Isiala Ngwa North","Isiala Ngwa South","Isuikwuato","Obi Ngwa","Ohafia","Osisioma","Ugwunagbo","Ukwa East","Ukwa West","Umuahia North","Umuahia South","Umu Nneochi"],"Adamawa":["Demsa","Fufure","Ganye","Gayuk","Gombi","Grie","Hong","Jada","Lamurde","Madagali","Maiha","Mayo Belwa","Michika","Mubi North","Mubi South","Numan","Shelleng","Song","Toungo","Yola North","Yola South"],"Akwa Ibom":["Abak","Eastern Obolo","Eket","Esit Eket","Essien Udim","Etim Ekpo","Etinan","Ibeno","Ibesikpo Asutan","Ibiono-Ibom","Ika","Ikono","Ikot Abasi","Ikot Ekpene","Ini","Itu","Mbo","Mkpat-Enin","Nsit-Atai","Nsit-Ibom","Nsit-Ubium","Obot Akara","Okobo","Onna","Oron","Oruk Anam","Udung-Uko","Ukanafun","Uruan","Urue-Offong/Oruko","Uyo"],"Anambra":["Aguata","Anambra East","Anambra West","Anaocha","Awka North","Awka South","Ayamelum","Dunukofia","Ekwusigo","Idemili North","Idemili South","Ihiala","Njikoka","Nnewi North","Nnewi South","Ogbaru","Onitsha North","Onitsha South","Orumba North","Orumba South","Oyi"],"Bauchi":["Alkaleri","Bauchi","Bogoro","Damban","Darazo","Dass","Gamawa","Ganjuwa","Giade","Itas/Gadau","Jama'are","Katagum","Kirfi","Misau","Ningi","Shira","Tafawa Balewa","Toro","Warji","Zaki"],"Bayelsa":["Brass","Ekeremor","Kolokuma/Opokuma","Nembe","Ogbia","Sagbama","Southern Ijaw","Yenagoa"],"Benue":["Ado","Agatu","Apa","Buruku","Gboko","Guma","Gwer East","Gwer West","Katsina-Ala","Konshisha","Kwande","Logo","Makurdi","Obi","Ogbadibo","Ohimini","Oju","Okpokwu","Otukpo","Tarka","Ukum","Ushongo","Vandeikya"],"Borno":["Abadam","Askira/Uba","Bama","Bayo","Biu","Chibok","Damboa","Dikwa","Gubio","Guzamala","Gwoza","Hawul","Jere","Kaga","Kala/Balge","Konduga","Kukawa","Kwaya Kusar","Mafa","Magumeri","Maiduguri","Marte","Mobbar","Monguno","Ngala","Nganzai","Shani"],"Cross River":["Abi","Akamkpa","Akpabuyo","Bakassi","Bekwarra","Biase","Boki","Calabar Municipal","Calabar South","Etung","Ikom","Obanliku","Obubra","Obudu","Odukpani","Ogoja","Yakuur","Yala"],"Delta":["Aniocha North","Aniocha South","Bomadi","Burutu","Ethiope East","Ethiope West","Ika North East","Ika South","Isoko North","Isoko South","Ndokwa East","Ndokwa West","Okpe","Oshimili North","Oshimili South","Patani","Sapele","Udu","Ughelli North","Ughelli South","Ukwuani","Uvwie","Warri North","Warri South","Warri South West"],"Ebonyi":["Abakaliki","Afikpo North","Afikpo South","Ebonyi","Ezza North","Ezza South","Ikwo","Ishielu","Ivo","Izzi","Ohaozara","Ohaukwu","Onicha"],"Edo":["Akoko-Edo","Egor","Esan Central","Esan North-East","Esan South-East","Esan West","Etsako Central","Etsako East","Etsako West","Igueben","Ikpoba Okha","Oredo","Orhionmwon","Ovia North-East","Ovia South-West","Owan East","Owan West","Uhunmwonde"],"Ekiti":["Ado Ekiti","Efon","Ekiti East","Ekiti South-West","Ekiti West","Emure","Gbonyin","Ido-Osi","Ijero","Ikere","Ikole","Ilejemeje","Irepodun/Ifelodun","Ise/Orun","Moba","Oye"],"Enugu":["Aninri","Awgu","Enugu East","Enugu North","Enugu South","Ezeagu","Igbo Etiti","Igbo Eze North","Igbo Eze South","Isi Uzo","Nkanu East","Nkanu West","Nsukka","Oji River","Udenu","Udi","Uzo Uwani"],"FCT":["Abaji","Bwari","Gwagwalada","Kuje","Kwali","Municipal Area Council"],"Gombe":["Akko","Balanga","Billiri","Dukku","Funakaye","Gombe","Kaltungo","Kwami","Nafada","Shongom","Yamaltu/Deba"],"Imo":["Aboh Mbaise","Ahiazu Mbaise","Ehime Mbano","Ezinihitte Mbaise","Ideato North","Ideato South","Ihitte/Uboma","Ikeduru","Isiala Mbano","Isu","Mbaitoli","Ngor Okpala","Njaba","Nkwerre","Nwangele","Obowo","Oguta","Ohaji/Egbema","Okigwe","Onuimo","Orlu","Orsu","Oru East","Oru West","Owerri Municipal","Owerri North","Owerri West"],"Jigawa":["Auyo","Babura","Biriniwa","Birnin Kudu","Buji","Dutse","Gagarawa","Garki","Gumel","Guri","Gwaram","Gwiwa","Hadejia","Jahun","Kafin Hausa","Kaugama","Kazaure","Kiri Kasama","Kiyawa","Maigatari","Malam Madori","Miga","Ringim","Roni","Sule Tankarkar","Taura","Yankwashi"],"Kaduna":["Birnin Gwari","Chikun","Giwa","Igabi","Ikara","Jaba","Jema'a","Kachia","Kaduna North","Kaduna South","Kagarko","Kajuru","Kaura","Kauru","Kubau","Kudan","Lere","Makarfi","Sabon Gari","Sanga","Soba","Zangon Kataf","Zaria"],"Kano":["Ajingi","Albasu","Bagwai","Bebeji","Bichi","Bunkure","Dala","Dambatta","Dawakin Kudu","Dawakin Tofa","Doguwa","Fagge","Gabasawa","Garko","Garun Mallam","Gaya","Gezawa","Gwale","Gwarzo","Kabo","Kano Municipal","Karaye","Kibiya","Kiru","Kumbotso","Kunchi","Kura","Madobi","Makoda","Minjibir","Nasarawa","Rano","Rimin Gado","Rogo","Shanono","Sumaila","Takai","Tarauni","Tofa","Tsanyawa","Tudun Wada","Ungogo","Warawa","Wudil"],"Katsina":["Bakori","Batagarawa","Batsari","Baure","Bindawa","Charanchi","Dandume","Danja","Dan Musa","Daura","Dutsi","Dutsin Ma","Faskari","Funtua","Ingawa","Jibia","Kafur","Kaita","Kankara","Kankia","Katsina","Kurfi","Kusada","Mai'Adua","Malumfashi","Mani","Mashi","Matazu","Musawa","Rimi","Sabuwa","Safana","Sandamu","Zango"],"Kebbi":["Aleiro","Arewa Dandi","Argungu","Augie","Bagudo","Birnin Kebbi","Bunza","Dandi","Fakai","Gwandu","Jega","Kalgo","Koko/Besse","Maiyama","Ngaski","Sakaba","Shanga","Suru","Wasagu/Danko","Yauri","Zuru"],"Kogi":["Adavi","Ajaokuta","Ankpa","Bassa","Dekina","Ibaji","Idah","Igalamela-Odolu","Ijumu","Kabba/Bunu","Kogi","Lokoja","Mopa-Muro","Ofu","Ogori/Magongo","Okehi","Okene","Olamaboro","Omala","Yagba East","Yagba West"],"Kwara":["Asa","Baruten","Edu","Ekiti","Ifelodun","Ilorin East","Ilorin South","Ilorin West","Irepodun","Isin","Kaiama","Moro","Offa","Oke Ero","Oyun","Pategi"],"Lagos":["Agege","Ajeromi-Ifelodun","Alimosho","Amuwo-Odofin","Apapa","Badagry","Epe","Eti-Osa","Ibeju-Lekki","Ifako-Ijaiye","Ikeja","Ikorodu","Kosofe","Lagos Island","Lagos Mainland","Mushin","Ojo","Oshodi-Isolo","Shomolu","Surulere"],"Nasarawa":["Akwanga","Awe","Doma","Karu","Keana","Keffi","Kokona","Lafia","Nasarawa","Nasarawa Egon","Obi","Toto","Wamba"],"Niger":["Agaie","Agwara","Bida","Borgu","Bosso","Chanchaga","Edati","Gbako","Gurara","Katcha","Kontagora","Lapai","Lavun","Magama","Mariga","Mashegu","Mokwa","Moya","Paikoro","Rafi","Rijau","Shiroro","Suleja","Tafa","Wushishi"],"Ogun":["Abeokuta North","Abeokuta South","Ado-Odo/Ota","Egbado North","Egbado South","Ewekoro","Ifo","Ijebu East","Ijebu North","Ijebu North East","Ijebu Ode","Ikenne","Imeko Afon","Ipokia","Obafemi Owode","Odeda","Odogbolu","Ogun Waterside","Remo North","Shagamu"],"Ondo":["Akoko North-East","Akoko North-West","Akoko South-East","Akoko South-West","Akure North","Akure South","Ese Odo","Idanre","Ifedore","Ilaje","Ile Oluji/Okeigbo","Irele","Odigbo","Okitipupa","Ondo East","Ondo West","Ose","Owo"],"Osun":["Atakunmosa East","Atakunmosa West","Aiyedaade","Aiyedire","Boluwaduro","Boripe","Ede North","Ede South","Egbedore","Ejigbo","Ife Central","Ife East","Ife North","Ife South","Ifedayo","Ifelodun","Ila","Ilesa East","Ilesa West","Irepodun","Irewole","Isokan","Iwo","Obokun","Odo Otin","Ola Oluwa","Olorunda","Oriade","Orolu","Osogbo"],"Oyo":OYO_LGAS,"Plateau":["Barkin Ladi","Bassa","Bokkos","Jos East","Jos North","Jos South","Kanam","Kanke","Langtang North","Langtang South","Mangu","Mikang","Pankshin","Qua'an Pan","Riyom","Shendam","Wase"],"Rivers":["Abua/Odual","Ahoada East","Ahoada West","Akuku-Toru","Andoni","Asari-Toru","Bonny","Degema","Eleme","Emohua","Etche","Gokana","Ikwerre","Khana","Obio/Akpor","Ogba/Egbema/Ndoni","Ogu/Bolo","Okrika","Omuma","Opobo/Nkoro","Oyigbo","Port Harcourt","Tai"],"Sokoto":["Binji","Bodinga","Dange Shuni","Gada","Goronyo","Gudu","Gwadabawa","Illela","Isa","Kebbe","Kware","Rabah","Sabon Birni","Shagari","Silame","Sokoto North","Sokoto South","Tambuwal","Tangaza","Tureta","Wamako","Wurno","Yabo"],"Taraba":["Ardo Kola","Bali","Donga","Gashaka","Gassol","Ibi","Jalingo","Karim Lamido","Kurmi","Lau","Sardauna","Takum","Ussa","Wukari","Yorro","Zing"],"Yobe":["Bade","Bursari","Damaturu","Fika","Fune","Geidam","Gujba","Gulani","Jakusko","Karasuwa","Machina","Nangere","Nguru","Potiskum","Tarmuwa","Yunusari","Yusufari"],"Zamfara":["Anka","Bakura","Birnin Magaji/Kiyaw","Bukkuyum","Bungudu","Gummi","Gusau","Kaura Namoda","Maradun","Maru","Shinkafi","Talata Mafara","Tsafe","Zurmi"]};
@@ -48,16 +77,15 @@ const SECTIONS = [
   f("lastPostingPost","Last posting – post / location","text",{req:R,group:"Last posting"}),
   f("lastPostingDate","Date of last posting","date",{req:R,group:"Last posting"}),
   f("expectedRetirement","Expected date of retirement","date",{req:R,hint:"A suggested date is calculated from date of birth and first appointment. Confirm it against your applicable service rules.",group:"Retirement and official contact"}),
-  f("officialEmail","Official email address","email",{req:R,hint:"Your government email address.",group:"Retirement and official contact"}),
-  f("officeAddress","Office address","text",{req:R,full:R,group:"Retirement and official contact"})
+  f("officialEmail","Official email address","email",{req:R,hint:"Your government email address.",group:"Retirement and official contact"})
  ]},
- {id: "qualifications", title: "Qualifications", hint: "Primary school, secondary school, higher institution (tertiary) and NYSC are required. Add any other qualification with the button below, and use Close on any panel you added but do not want to supply right now. Enter the year awarded and attach the supporting documents below.", fields: [],
+ {id: "qualifications", title: "Qualifications", hint: "Primary school, secondary school, higher institution (tertiary) and NYSC are required. Add any other qualification with the button below, and use Close on any panel you added but do not want to supply right now. Enter the year awarded.", fields: [],
   repeat: {key: "academic", title: "Academic qualifications", btn: "Add academic qualification", min: 4, fields: [
    f("level","Qualification","select",{req:R,opts:["Primary / FSLC","SSCE / WAEC / NECO","OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD","NYSC","Other"]}),
    f("course","Course / Discipline","text",{req:R,sscHide:R,nyscHide:R}), f("institution","Institution","text",{req:R,nyscHide:R}),
    f("nyscNo","NYSC certificate number","text",{req:R,nyscOnly:R,ph:"As printed on your NYSC certificate"}),
    f("year","Year obtained","number",{req:R,min:1960,max:2100}),
-   f("grade","Grade / Class","text",{ph:"e.g. Second Class Upper",sscHide:R,nyscHide:R})]},
+   f("grade","Grade / Class","select",{opts:[...GRADES_ALL, NA_GRADE],sscHide:R,nyscHide:R})]},
   repeat2: {key: "professional", title: "Professional memberships", btn: "Add professional membership", min: 0, openExtra: 1, fields: [
    f("cert","Professional membership","text",{req:R,ph:"e.g. CPN, NCS"}), f("body","Professional body","text",{req:R}),
    f("year","Year obtained","number",{req:R,min:1960,max:2100}), f("expiry","Expiry year (if any)","number")] }},
@@ -127,6 +155,12 @@ function applyLevel(row) {
     wrap.hidden = hide; el.disabled = hide;
     if (hide) { el.value = ""; el.classList.remove("ok", "bad"); const e = wrap.querySelector(".err"); if (e) e.textContent = ""; }
   });
+  const g = row.querySelector('[name="grade"]');
+  if (g && !g.disabled) {
+    const keep = g.value, opts = gradeOptions(lvl.value);
+    g.innerHTML = `<option value="">Select</option>` + opts.map(o => `<option>${o}</option>`).join("");
+    g.value = opts.includes(keep) ? keep : "";
+  }
 }
 /* The two promotion lines are compulsory, but an officer may truly have none: typing "None" in the text box
    lifts the date requirement for that line (its date is cleared and switched off). Conversion / transfer is optional (both boxes may stay blank). */
@@ -187,6 +221,7 @@ function addRow(key, vals = {}, soft = false) {
     lvl.innerHTML = (opts.length > 1 ? `<option value="">Select</option>` : "") + opts.map(o => `<option value="${o}">${o}</option>`).join("");
     if (opts.length === 1) { lvl.value = opts[0]; lvl.disabled = true; vals = {...vals, level: opts[0]}; }
   }
+  if (acad && "grade" in vals) vals = {...vals, grade: normGrade(vals.grade)};
   Object.entries(vals).forEach(([k, v]) => { const i = d.querySelector(`[name="${k}"]`); if (i) i.value = v; });
   if (soft) { d.dataset.soft = "1"; d.querySelectorAll("[required]").forEach(el => { el.dataset.softReq = "1"; }); }
   applyLevel(d); if (soft) applySoft(d); labelRows(box);
@@ -217,10 +252,10 @@ function build() {
   tabs.innerHTML = SECTIONS.map((s, i) => `<button type="button" class="tab" role="tab" data-i="${i}"><span class="n">${i + 1}</span><span>${s.title}</span></button>`).join("");
   form.innerHTML = SECTIONS.map((s, i) => `<section class="panel" data-p="${i}" hidden><h2>${s.title}</h2><p class="hint">${s.hint}</p>
    ${s.review ? `<div id="summary"></div><label class="decl"><input type="checkbox" id="decl" required><span>I declare that the information I have given is true and complete. I understand that I may register only once, that duplicate registrations are not accepted, and that correcting a submitted record is slow and difficult. I also understand that false information may attract disciplinary action under the Oyo State Public Service rules.</span></label>`
-   : `${groupedFieldsHTML(s.fields)}${s.id === "personal" ? `<div id="personalDocumentUpload"></div>` : ""}${repsOf(s).map(repBlock).join("")}${s.id === "career" ? `<div id="careerDocumentUpload"></div>` : ""}${s.id === "qualifications" ? `<div id="qualificationsDocumentUpload"></div>` : ""}`}</section>`).join("");
+   : `${groupedFieldsHTML(s.fields)}${s.id === "personal" ? `<div id="personalDocumentUpload"></div>` : ""}${repsOf(s).map(repBlock).join("")}${s.id === "career" && CAREER_UPLOAD ? `<div id="careerDocumentUpload"></div>` : ""}${s.id === "qualifications" && QUALIFICATION_UPLOAD ? `<div id="qualificationsDocumentUpload"></div>` : ""}`}</section>`).join("");
   SECTIONS.forEach(s => repsOf(s).forEach(r => { for (let i = 0; i < r.min + (r.openExtra || 0); i++) addRow(r.key, {}, i >= r.min); }));
   window.documentUploaders = {};
-  ["personal", "career", "qualifications"].forEach(section => {
+  ["personal", ...(CAREER_UPLOAD ? ["career"] : []), ...(QUALIFICATION_UPLOAD ? ["qualifications"] : [])].forEach(section => {
     const uploadMount = $("#" + section + "DocumentUpload");
     if (uploadMount && window.DocumentUpload) {
       window.documentUploaders[section] = window.DocumentUpload.mount(uploadMount, { mode: section, getLinked: section === "qualifications" ? qualLinked : null, onChange: () => { refreshTabs(); if (cur === SECTIONS.length - 1 && !$("#app").hidden) renderSummary(); } });
@@ -486,17 +521,41 @@ const sbOn = () => !!(C.SUPABASE_URL && C.SUPABASE_KEY);
 const MIME_BY_EXT = {pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", avif: "image/avif", gif: "image/gif", bmp: "image/bmp", tif: "image/tiff", tiff: "image/tiff"};
 const sbUrl = () => C.SUPABASE_URL.replace(/\/+$/, "");
 const sbJson = {apikey: C.SUPABASE_KEY, "Content-Type": "application/json"};
+/* Traffic queue: when many officers submit at once the service can answer "busy" (429, 5xx) or drop the connection.
+   Instead of failing, the request waits its turn and tries again, with growing, randomised pauses so everyone does not return at the same second.
+   Safe to repeat: file uploads treat "already exists" as done, and submit_record returns the same reference for the same submission id. */
+const RETRY_STATUS = [408, 425, 429, 500, 502, 503, 504], MAX_TRIES = 6;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function sbFetch(url, init) {
+  for (let attempt = 1; ; attempt++) {
+    let res = null;
+    try { res = await fetch(url, init); } catch (e) { res = null; }
+    if (res && !RETRY_STATUS.includes(res.status)) { setBusyNote(""); return res; }
+    if (attempt >= MAX_TRIES) {
+      setBusyNote("");
+      if (res) return res;
+      const err = new Error("The system is very busy or your connection dropped. Your draft is safe; please try again in a few minutes."); err.busy = true; throw err;
+    }
+    const ra = res ? Number(res.headers.get("Retry-After")) : 0;
+    const end = Date.now() + Math.min(30000, ra > 0 ? ra * 1000 : 1000 * 2 ** (attempt - 1)) + Math.random() * 800;
+    while (Date.now() < end) {
+      setBusyNote(`Many officers are submitting right now, so you are in the queue. Trying again in ${Math.ceil((end - Date.now()) / 1000)}s (attempt ${attempt + 1} of ${MAX_TRIES}). Please keep this page open.`);
+      await sleep(Math.min(1000, end - Date.now()));
+    }
+    setBusyNote("Trying again...");
+  }
+}
 /* One registration per officer: asks the database whether this Staff ID, phone or email is already registered.
    Called once, at submission, before any file is uploaded. Returns a message, or "" when clear.
    A network failure does not block the officer here; the database still enforces the rule on submit. */
 async function duplicateMessage(d) {
   if (!sbOn()) return "";
   try {
-    const res = await fetch(`${sbUrl()}/rest/v1/rpc/check_duplicate`, {method: "POST", headers: sbJson, body: JSON.stringify({p: {id: subId(), ...d}})});
+    const res = await sbFetch(`${sbUrl()}/rest/v1/rpc/check_duplicate`, {method: "POST", headers: sbJson, body: JSON.stringify({p: {id: subId(), ...d}})});
     if (!res.ok) return "";
     const m = await res.json();
     return typeof m === "string" ? m : "";
-  } catch (e) { return ""; }
+  } catch (e) { setBusyNote(""); return ""; }
 }
 /* The submission id is kept until the submit succeeds, so a retry after a dropped connection is recognised as the same record, never a second one. */
 const SUBID_KEY = C.DRAFT_KEY + ":sid";
@@ -506,8 +565,10 @@ function subId() {
 }
 async function supabaseSubmit(payload) {
   const url = sbUrl(), headers = {apikey: C.SUPABASE_KEY};
+  busyStep(0);
   const dup = await duplicateMessage(payload);
   if (dup) throw new Error(dup);
+  busyStep(1);
   const id = subId(), documents = [];
   let n = 0;
   for (const section of ["personal", "career", "qualifications"]) {
@@ -515,7 +576,7 @@ async function supabaseSubmit(payload) {
       const ext = (item.file.name.split(".").pop() || "").toLowerCase();
       const safe = item.file.name.replace(/[^A-Za-z0-9._-]/g, "_").slice(-80) || "file";
       const path = `${id}/${section}-${item.type}-${++n}-${safe}`;
-      const res = await fetch(`${url}/storage/v1/object/officer-documents/${path}`, {
+      const res = await sbFetch(`${url}/storage/v1/object/officer-documents/${path}`, {
         method: "POST", body: item.file,
         headers: {...headers, "Content-Type": item.file.type || MIME_BY_EXT[ext] || "application/octet-stream", "x-upsert": "false"}
       });
@@ -523,9 +584,10 @@ async function supabaseSubmit(payload) {
       documents.push({section, type: item.type, documentName: item.documentName, fileName: item.file.name, mimeType: item.file.type || MIME_BY_EXT[ext] || "", size: item.file.size, path});
     }
   }
+  busyStep(2);
   const body = {...payload, id, documents};
   ["personalDocuments", "careerDocuments", "qualificationsDocuments"].forEach(k => delete body[k]);
-  const res = await fetch(`${url}/rest/v1/rpc/submit_record`, {method: "POST", headers: {...headers, "Content-Type": "application/json"}, body: JSON.stringify({p: body})});
+  const res = await sbFetch(`${url}/rest/v1/rpc/submit_record`, {method: "POST", headers: {...headers, "Content-Type": "application/json"}, body: JSON.stringify({p: body})});
   const j = await res.json().catch(() => ({}));
   if (!res.ok || !j.ref) throw new Error(/duplicate key|unique/i.test(j.message || "") ? "A record for this officer has already been submitted." : (j.message || "Submission failed"));
   return j.ref;
@@ -596,27 +658,78 @@ async function downloadPdf() {
   made.doc.save(made.name); return true;
 }
 
-/* Last chance before sending: a centred confirmation, because a record can be registered only once. */
+/* Last chance before sending: a centred confirmation, because a record can be registered only once.
+   On "Yes" the same dialog stays open and turns into the progress loader (showBusy); it closes in hideBusy. */
+let running = false;
 function askSubmit() {
   const d = $("#subDlg");
+  $("#subAsk").hidden = false; $("#subRun").hidden = true;
   return new Promise(resolve => {
-    let yes = false;
     const done = () => { d.removeEventListener("close", onClose); d.removeEventListener("click", onBackdrop); $("#subConfirm").onclick = $("#subCancel").onclick = null; };
-    const onClose = () => { done(); resolve(yes); };
+    const onClose = () => { done(); resolve(false); };
     const onBackdrop = e => { if (e.target === d) d.close(); };
-    $("#subConfirm").onclick = () => { yes = true; d.close(); };
+    $("#subConfirm").onclick = () => { done(); resolve(true); };
     $("#subCancel").onclick = () => d.close();
     d.addEventListener("close", onClose); d.addEventListener("click", onBackdrop);
     d.showModal();
   });
 }
+/* While the loader is showing, Esc must not close the dialog. */
+$("#subDlg").addEventListener("cancel", e => { if (running) e.preventDefault(); });
+/* Submission progress: the confirmation dialog becomes a loader that says what is being sent and which step it is on.
+   The page warns before closing or refreshing while it is shown. */
+let stepLabels = [];
+const keepOpen = e => { e.preventDefault(); e.returnValue = ""; };
+const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+function submissionSummary(d) {
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  const files = ["personal", "career", "qualifications"].flatMap(k => window.documentUploaders?.[k]?.getItems?.() || []);
+  const name = ["surname", "firstName", "middleName"].map(n => d[n]).filter(Boolean).join(" ");
+  const cnt = (a, one, many) => Array.isArray(a) && a.length ? `${a.length} ${a.length === 1 ? one : many}` : "";
+  const parts = ["Personal details", "Career details", [cnt(d.academic, "academic qualification", "academic qualifications"), cnt((d.professional || []).filter(r => Object.values(r).some(Boolean)), "professional membership", "professional memberships")].filter(Boolean).join(", ") || "Qualifications", "ICT skills"];
+  const rows = [["Officer", name], ["Staff ID", d.staffId], ["Post", d.designation], ["MDA", d.mda], ["Record", parts.join(" · ")],
+    ["Files", files.length ? files.map(f => (f.type === "passport" ? "Passport photograph" : f.documentName || f.fileName) + ` (${fmtSize(f.size)})`).join(", ") : "None"]];
+  return {html: rows.filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join(""), files: files.length};
+}
+function showBusy(d) {
+  const sum = submissionSummary(d);
+  stepLabels = ["Checking your details", sum.files > 1 ? `Uploading your documents (${sum.files} files)` : "Uploading your passport photograph", "Saving your record", "Preparing your confirmation slip"];
+  $("#subWhat").innerHTML = sum.html;
+  $("#subSteps").innerHTML = stepLabels.map(t => `<li>${t}</li>`).join("");
+  setBusyNote("");
+  const dlg = $("#subDlg");
+  $("#subAsk").hidden = true; $("#subRun").hidden = false;
+  if (!dlg.open) dlg.showModal();
+  running = true; busyStep(0);
+  window.addEventListener("beforeunload", keepOpen);
+}
+function busyStep(n) {
+  const ol = $("#subSteps"); if (!ol) return;
+  [...ol.querySelectorAll("li")].forEach((li, i) => { li.className = i < n ? "step-done" : i === n ? "step-now" : ""; });
+}
+/* Shown under the steps when the service is busy and the request is waiting its turn. */
+function setBusyNote(t) { const el = $("#subNote"); if (!el) return; el.textContent = t; el.hidden = !t; }
+function hideBusy() {
+  window.removeEventListener("beforeunload", keepOpen);
+  running = false; setBusyNote("");
+  const dlg = $("#subDlg"); if (dlg.open) dlg.close();
+  $("#subAsk").hidden = false; $("#subRun").hidden = true;
+}
+let submitting = false;
+/* One submission at a time per browser: a double click or a second tab press cannot start two. */
 async function submit() {
+  if (submitting) return;
+  submitting = true;
+  try { await runSubmit(); } finally { submitting = false; }
+}
+async function runSubmit() {
   for (let i = 0; i < SECTIONS.length - 1; i++) if (!validate(i, false)) { show(i); validate(i); return; }
   if (!$("#decl").checked) { toast("Tick the declaration to submit", 1); return; }
   if (!await askSubmit()) return;
-  const btn = $("#next"); btn.disabled = true; btn.textContent = "Submitting...";
+  const btn = $("#next"); btn.disabled = true; btn.textContent = "Submit record";
   const payload = {...collect(), submittedAt: new Date().toISOString()};
   payload.professional = payload.professional.filter(row => Object.values(row).some(Boolean));
+  showBusy(payload);
   // Convert each section's selected documents to base64 only at submission time.
   try {
     if (!sbOn()) for (const section of ["personal", "career", "qualifications"]) {
@@ -624,7 +737,7 @@ async function submit() {
       payload[section + "Files"] = uploader ? await uploader.getFilesAsBase64() : [];
     }
   } catch (err) {
-    toast(err.message || "Could not prepare the selected documents.", 1);
+    hideBusy(); toast(err.message || "Could not prepare the selected documents.", 1);
     btn.disabled = false; btn.textContent = "Submit record"; return;
   }
   try {
@@ -642,6 +755,7 @@ async function submit() {
       const all = JSON.parse(localStorage.getItem("oyo_ict_demo") || "[]"); all.push({ref, ...payload});
       localStorage.setItem("oyo_ict_demo", JSON.stringify(all));
     }
+    busyStep(3);
     let slip = null; try { slip = await makeSlip(payload, ref, payload.submittedAt); } catch (e) {}
     /* Keep the small slip photo with the record so the Recover page can rebuild an identical slip later. Best effort: a failure never blocks the confirmation. */
     if (sbOn() && slip && slip.photo) { try { await Promise.race([attachSlipPhoto(subId(), slip.photo), new Promise(r => setTimeout(r, 4000))]); } catch (e) {} }
@@ -649,9 +763,10 @@ async function submit() {
     try { localStorage.removeItem(SUBID_KEY); } catch (e) {}
     try { localStorage.removeItem(TAB_KEY); sessionStorage.setItem(DONE_KEY, ref); if (slip) sessionStorage.setItem(SLIP_KEY, JSON.stringify(slip)); } catch (e) {}
     Object.values(window.documentUploaders || {}).forEach(u => u.clear());
-    showDone(ref);
+    hideBusy(); showDone(ref);
   } catch (e) {
-    toast(/already|Could not upload/.test(String(e.message)) ? e.message : "Could not submit. Check your connection and try again. Your draft is safe.", 1);
+    hideBusy();
+    toast(e.busy || /already|Could not upload/.test(String(e.message)) ? e.message : "Could not submit. Check your connection and try again. Your draft is safe.", 1);
     btn.disabled = false; btn.textContent = "Submit record";
   }
 }

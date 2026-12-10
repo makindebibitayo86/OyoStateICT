@@ -222,7 +222,9 @@ table.rv-docs td:first-child{width:84px;white-space:normal}
 .modal-card.bad{border-top-color:var(--red)}.modal-card.bad h3{color:var(--red)}
 .modal-actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
 body:has(dialog[open]){overflow:hidden}
-@media(max-width:480px){.modal-actions .btn{flex:1 1 100%}}
+#subDlg{max-width:min(600px,calc(100vw - 32px))}
+#subDlg .modal-actions{justify-content:space-between;flex-wrap:nowrap}
+@media(max-width:480px){.modal-actions .btn{flex:1 1 100%}#subDlg .modal-actions{flex-wrap:wrap}}
 @media print{.modal{display:none!important}}
 
 /* ---- Mobile navbar: hamburger on the right, links drop down beneath it ---- */
@@ -264,3 +266,35 @@ body:has(dialog[open]){overflow:hidden}
 
 .warnbox{margin:18px 0 6px;padding:14px 18px;background:#fff4f2;border:1px solid #e9b8b1;border-left:5px solid var(--red);border-radius:8px;color:var(--ink);font-size:.95rem;line-height:1.5}
 .warnbox b{color:var(--red)}
+.document-uploader__controls.is-single{grid-template-columns:1fr;gap:12px}
+.passport-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:190px;padding:24px 16px;text-align:center;border:2px dashed #cfa8b0;border-radius:10px;background:#fff;color:var(--wine);cursor:pointer;transition:background .15s,border-color .15s}
+.passport-drop strong{font-size:1.02rem;color:var(--ink)}
+.passport-drop span{font-size:.92rem;color:var(--muted)}
+.passport-drop u{color:var(--wine);font-weight:600}
+.passport-drop small{font-size:.8rem;color:var(--muted);margin-top:4px}
+.passport-drop:hover,.passport-drop:focus-visible{border-color:var(--wine);background:var(--tint);outline:none}
+.passport-drop.is-over{border-color:var(--wine);border-style:solid;background:#f3e3e7}
+.passport-camera{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:.86rem;color:var(--muted)}
+
+/* Submit dialog: the confirmation turns into the progress loader (spinner, what is being sent, steps, queue note) */
+#subRun .run-head{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+#subRun .run-head h3{margin:0 0 2px}
+#subRun .run-sub{margin:0;font-size:.92rem}
+.spinner{flex:none;width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--wine);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.run-what{background:var(--tint);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:16px}
+.run-what h4{margin:0 0 8px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--wine)}
+.run-what dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:.92rem}
+.run-what dt{color:var(--muted)}
+.run-what dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.busy-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}
+.busy-steps li{display:flex;align-items:center;gap:10px;font-size:.92rem;color:#9a868b}
+.busy-steps li::before{content:"";flex:0 0 18px;height:18px;border:2px solid #d9c4c9;border-radius:50%}
+.busy-steps li.step-now{color:var(--ink);font-weight:600}
+.busy-steps li.step-now::before{border-color:var(--wine);border-top-color:transparent;animation:spin .9s linear infinite}
+.busy-steps li.step-done{color:var(--ink)}
+.busy-steps li.step-done::before{content:"\2713";display:grid;place-items:center;border-color:#2e7d32;background:#2e7d32;color:#fff;font-size:.7rem;line-height:1}
+.run-note{margin:16px 0 0;padding:10px 12px;border-radius:6px;background:#fff7e0;border:1px solid #ecd48a;color:#5b4408;font-size:.9rem}
+@media(prefers-reduced-motion:reduce){.spinner,.busy-steps li.step-now::before{animation-duration:3s}}
+@media(max-width:480px){.run-what dl{grid-template-columns:1fr;gap:0}.run-what dd{margin-bottom:6px}}
+#subDlg:focus,#subDlg:focus-visible{outline:none}
