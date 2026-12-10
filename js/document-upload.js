@@ -62,7 +62,7 @@
       const mode = options.mode || "career";
       const TYPES = CATEGORY_SETS[mode] || CATEGORY_SETS.career;
       const copy = SECTION_COPY[mode] || SECTION_COPY.career;
-      const maxBytes = options.maxBytes || (mode === "personal" ? 1 : 5) * 1024 * 1024;
+      const maxBytes = options.maxBytes || (mode === "personal" ? 2 : 5) * 1024 * 1024;
       const maxLabel = maxBytes / 1048576 + "MB";
       /* Categories that must be attached before the section counts as complete (the passport photograph, on the Personal tab). */
       const REQUIRED = options.required || (mode === "personal" ? ["passport"] : []);
@@ -117,7 +117,7 @@
               <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="M7.5 9.5 12 5l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
               <strong>Drag and drop your passport photograph here</strong>
               <span>or <u>click to browse</u> your files</span>
-              <small>One image, JPG, PNG, WEBP and similar, up to 1MB</small>
+              <small>One image, JPG, PNG, WEBP and similar, up to 2MB</small>
             </div>
             <div class="passport-camera"><span>On a phone or laptop with a camera?</span>
               <button type="button" class="btn ghost sm" data-cam>Take a photo with your camera</button>
