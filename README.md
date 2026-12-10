@@ -49,7 +49,7 @@ Tabs: Personal Info, Career Info, Qualifications, ICT Skills, Review & Submit.
 
 **Expected retirement** is pre-filled as the earlier of age 60 or 35 years of service; the officer can change it.
 
-**Documents.** The only upload is the passport photograph on Personal Info (one image, 5MB, required, no PDF). The Career Info and Qualifications uploaders are switched off (`CAREER_UPLOAD` and `QUALIFICATION_UPLOAD` at the top of `js/app.js`; set either to `true` to show it again).
+**Documents.** The only upload is the passport photograph on Personal Info (one image, up to 2MB, required, no PDF; a photo over about 300KB is re-saved as a JPEG, 1000px long side, quality 85%, before upload, by `shrinkPhoto` in `js/app.js`; any failure uploads the original). The Career Info and Qualifications uploaders are switched off (`CAREER_UPLOAD` and `QUALIFICATION_UPLOAD` at the top of `js/app.js`; set either to `true` to show it again).
 
 ## One registration per officer (strict rule)
 Each officer may submit one record only. Enforced in three layers:
@@ -167,3 +167,5 @@ Static host. Vercel is configured. No build step.
 - Form page only (`<body class="formpage">` in `index.html`): navbar and footer are 900px wide to match the form column; the footer is the brand column followed by three link columns (below 981px the brand stacks on top). Phones unchanged. Other pages keep 1100px. Remove the class to undo (rules at the end of `css/styles.css`).
 - Footer is the brand column plus three link columns (`FOOTER` in `js/site.js`), at most 5 links each: Records (Guidelines, Fill the form, Update a record, Check submission, Recover my slip); About (About the register, Purpose, Data protection, News and notices, FAQ); Contact (4 links). The Resources column (Circulars, Downloads) is hidden, kept as a comment in `FOOTER`.
 - Dropped the 11 columns the form no longer collects and updated `submit_record_core`, `check_duplicate` and `recover_slip` to match (`drop_uncollected_columns.sql`). Added the column rule to `AGENTS.md`.
+- Passport photo limit is now 2MB (`js/document-upload.js`, other uploaders stay 5MB). Photos over about 300KB are re-saved as a clear JPEG (long side 1000px, quality 85%) before upload by `shrinkPhoto` in `js/app.js`; small photos are untouched and any failure, timeout or non-smaller result uploads the original file. Done on branch `passport-compress` until approved.
+- Added a branch rule to `AGENTS.md` (item 8): the owner's own changes go on a branch and wait for approval; changes the bosses or client ask for go to `main`.
