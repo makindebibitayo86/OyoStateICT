@@ -585,6 +585,34 @@ const UPLOADED_KEY = C.DRAFT_KEY + ":up";
 const upKey = (path, f) => `${path}|${f.size}|${f.lastModified || 0}`;
 const upList = () => { try { return JSON.parse(localStorage.getItem(UPLOADED_KEY) || "[]"); } catch (e) { return []; } };
 const upMark = k => { try { const a = upList(); if (!a.includes(k)) { a.push(k); localStorage.setItem(UPLOADED_KEY, JSON.stringify(a)); } } catch (e) {} };
+/* Passport photo only: a photo over about 300KB is re-saved as a clear JPEG (long side 1000px, quality 85%) so storage lasts.
+   Smaller photos are left alone. Any failure, a timeout, or a result that is not smaller quietly keeps the original file. */
+const SHRINK_OVER = 300 * 1024, SHRINK_SIDE = 1000, SHRINK_QUALITY = 0.85;
+async function shrinkPhoto(file) {
+  try {
+    if (!file || file.size <= SHRINK_OVER || !/^image\//.test(file.type || "")) return file;
+    const work = (async () => {
+      let img, w, h, url = "";
+      try {
+        try { img = await createImageBitmap(file, {imageOrientation: "from-image"}); w = img.width; h = img.height; }
+        catch (e) { img = new Image(); url = URL.createObjectURL(file); img.src = url; await img.decode(); w = img.naturalWidth; h = img.naturalHeight; }
+        if (!(w > 0 && h > 0)) return file;
+        const scale = Math.min(1, SHRINK_SIDE / Math.max(w, h));
+        const cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(w * scale)); cv.height = Math.max(1, Math.round(h * scale));
+        const cx = cv.getContext("2d");
+        cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+        cx.imageSmoothingQuality = "high";
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+        const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", SHRINK_QUALITY));
+        if (!blob || !blob.size || blob.size >= file.size) return file;
+        return new File([blob], (file.name.replace(/\.[^.]*$/, "") || "passport") + ".jpg", {type: "image/jpeg", lastModified: file.lastModified});
+      } finally { if (img && img.close) img.close(); if (url) URL.revokeObjectURL(url); }
+    })();
+    const timeout = new Promise(r => setTimeout(() => r(file), 15000));
+    return await Promise.race([work, timeout]);
+  } catch (e) { return file; }
+}
 async function supabaseSubmit(payload) {
   const url = sbUrl(), headers = {apikey: C.SUPABASE_KEY};
   busyStep(0);
@@ -594,18 +622,19 @@ async function supabaseSubmit(payload) {
   let n = 0;
   for (const section of ["personal", "career", "qualifications"]) {
     for (const item of window.documentUploaders?.[section]?.getFiles() || []) {
-      const ext = (item.file.name.split(".").pop() || "").toLowerCase();
-      const safe = item.file.name.replace(/[^A-Za-z0-9._-]/g, "_").slice(-80) || "file";
+      const orig = item.file, file = section === "personal" ? await shrinkPhoto(orig) : orig;
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      const safe = file.name.replace(/[^A-Za-z0-9._-]/g, "_").slice(-80) || "file";
       const path = `${id}/${section}-${item.type}-${++n}-${safe}`;
-      const mime = item.file.type || MIME_BY_EXT[ext] || "";
-      if (upList().includes(upKey(path, item.file))) { documents.push({section, type: item.type, documentName: item.documentName, fileName: item.file.name, mimeType: mime, size: item.file.size, path}); continue; }
+      const mime = file.type || MIME_BY_EXT[ext] || "";
+      if (upList().includes(upKey(path, orig))) { documents.push({section, type: item.type, documentName: item.documentName, fileName: orig.name, mimeType: mime, size: file.size, path}); continue; }
       const res = await sbFetch(`${url}/storage/v1/object/officer-documents/${path}`, {
-        method: "POST", body: item.file,
-        headers: {...headers, "Content-Type": item.file.type || MIME_BY_EXT[ext] || "application/octet-stream", "x-upsert": "false"}
+        method: "POST", body: file,
+        headers: {...headers, "Content-Type": file.type || MIME_BY_EXT[ext] || "application/octet-stream", "x-upsert": "false"}
       });
-      if (!res.ok && res.status !== 409 && !(await res.clone().text()).includes("already exists")) throw new Error(`Could not upload ${item.file.name}. Check the file and try again.`);
-      upMark(upKey(path, item.file));
-      documents.push({section, type: item.type, documentName: item.documentName, fileName: item.file.name, mimeType: item.file.type || MIME_BY_EXT[ext] || "", size: item.file.size, path});
+      if (!res.ok && res.status !== 409 && !(await res.clone().text()).includes("already exists")) throw new Error(`Could not upload ${orig.name}. Check the file and try again.`);
+      upMark(upKey(path, orig));
+      documents.push({section, type: item.type, documentName: item.documentName, fileName: orig.name, mimeType: file.type || MIME_BY_EXT[ext] || "", size: file.size, path});
     }
   }
   busyStep(2);
