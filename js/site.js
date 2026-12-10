@@ -6,12 +6,12 @@
 
   const BRAND = `<span class="crest"><img src="assets/crest.png" alt="Oyo State crest"></span>
       <div class="brand"><img class="itlogo" src="assets/logo-it-officers.png" alt="IT Officers"><i class="sep" aria-hidden="true"></i><span class="tag"><span>Oyo State Government</span><span>Civil / Public Service</span></span></div>`;
-  const HEADER = `<nav class="site" id="siteNav">
+  const HEADER = `<nav class="site solo" id="siteNav">
   <div class="in">
     <a class="brandwrap" href="index.html">${BRAND}</a>
     <button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     <div class="menu" id="menu">
-      <div class="links"><a class="navlink" href="guidelines.html">Guidelines</a><a class="navlink" href="index.html">Record</a><a class="navlink" href="recover.html">Recover</a></div>
+      <div class="links"><a class="navlink nav-off" href="guidelines.html">Guidelines</a><a class="navlink" href="index.html">Fill the form</a><a class="navlink nav-off" href="recover.html">Recover</a></div>
     </div>
   </div>
 </nav>`;
@@ -23,10 +23,10 @@
         <div class="brandwrap">${BRAND}</div>
         <p>The register of IT officers in the Oyo State Public Service, kept for official records and workforce planning.</p>
       </div>
-      ${col("About", [["About the register", "about.html#about"], ["Purpose", "about.html#purpose"], ["Data protection", "about.html#data-protection"], ["News and notices", "news.html"]])}
-      ${col("Records", [["Fill the record form", "index.html"], ["Guidelines", "guidelines.html"], ["Update a record", "submission.html#update"], ["Check submission", "submission.html#check"], ["Recover my slip", "recover.html"]])}
-      ${col("Resources", [["FAQ", "faq.html"], ["Circulars", "library.html#circulars"], ["Downloads", "library.html#downloads"]])}
+      ${col("Records", [["Guidelines", "guidelines.html"], ["Fill the form", "index.html"], ["Update a record", "submission.html#update"], ["Check submission", "submission.html#check"], ["Recover my slip", "recover.html"]])}
+      ${col("About", [["About the register", "about.html#about"], ["Purpose", "about.html#purpose"], ["Data protection", "about.html#data-protection"], ["News and notices", "news.html"], ["FAQ", "faq.html"]])}
       ${col("Contact", [["Help desk", "contact.html#help-desk"], ["Send an email", "contact.html#email"], ["Call the office", "contact.html#phone"], ["Find the office", "contact.html#office"]])}
+      ${""/* Resources column hidden for now (max 5 links per column): ${col("Resources", [["Circulars", "library.html#circulars"], ["Downloads", "library.html#downloads"]])} */}
     </div>
     <div class="fbar"><span>&copy; 2026 Oyo State Government. All rights reserved.</span><span>Information collected here is used for official public service records only.</span></div>
   </div>
