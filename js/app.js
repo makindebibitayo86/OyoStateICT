@@ -77,7 +77,7 @@ const SECTIONS = [
   f("officialEmail","Official email address","email",{req:R,hint:"Your government email address.",group:"Retirement and official contact"})
  ]},
  {id: "qualifications", title: "Qualifications", hint: "Primary school, secondary school, higher institution (tertiary) and NYSC are required. Add any other qualification with the button below, and use Close on any panel you added but do not want to supply right now. Enter the year awarded.", fields: [],
-  repeat: {key: "academic", title: "Academic qualifications", btn: "Add academic qualification", min: 4, fields: [
+  repeat: {key: "academic", title: "Academic qualifications", btn: "Add another qualification (optional)", min: 4, fields: [
    f("level","Qualification","select",{req:R,opts:["Primary / FSLC","SSCE / WAEC / NECO","OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD","NYSC","Other"]}),
    f("course","Course / Discipline","text",{req:R,sscHide:R,nyscHide:R}), f("institution","Institution","text",{req:R,nyscHide:R}),
    f("nyscNo","NYSC certificate number","text",{req:R,nyscOnly:R,ph:"As printed on your NYSC certificate"}),
@@ -138,7 +138,7 @@ function groupedFieldsHTML(fields) {
 }
 
 function repBlock(r) {
-  return `<h3 style="margin:24px 0 10px">${r.title}${r.min ? "" : " (optional)"}</h3><div data-rep="${r.key}"></div>
+  return `${r.min ? "" : '<div role="separator" style="height:4px;margin:44px 0 28px;border-radius:2px;background:#c4962a"></div>'}<h3 ${r.min ? 'style="margin:24px 0 10px"' : 'style="margin:0 0 12px"'}>${r.title}${r.min ? "" : " (optional)"}</h3><div data-rep="${r.key}"></div>
   <button type="button" class="btn ghost sm" data-add="${r.key}">+ ${r.btn}</button>`;
 }
 /* Per row: SSCE / WAEC / NECO hides Course and Grade. NYSC has no discipline or institution, so it hides Course, Institution and Grade
@@ -184,7 +184,7 @@ function applyNone() {
    (for example "Secondary School Certificate" or "Bachelor's Degree"), taken from what the officer picked or typed. */
 const LEVEL_NAMES = window.Slip.LEVEL_NAMES;
 const REP_TITLE = {
-  academic: d => LEVEL_NAMES[d.querySelector('[name="level"]')?.value] || ACAD_ROLE_NAME[d.dataset.role] || "Academic qualification",
+  academic: d => d.dataset.role === "higher" ? ACAD_ROLE_NAME.higher : LEVEL_NAMES[d.querySelector('[name="level"]')?.value] || ACAD_ROLE_NAME[d.dataset.role] || "Academic qualification",
   professional: d => d.querySelector('[name="cert"]')?.value.trim() || "Professional membership"
 };
 function labelRows(box) {
@@ -498,15 +498,20 @@ function renderSummary() {
       const cap = esc(r.title.replace(/ \(optional\)$/, ""));
       if (!rows.length) { h += `<div class="rv-tbl"><table class="rv rv-grid"><caption>${cap}</caption><tbody><tr><td class="rv-none">None added</td></tr></tbody></table></div>`; return; }
       if (r.key === "academic") {
-        /* Five columns on a computer (course, grade and certificate number share Details); one card per qualification on a phone. */
+        /* One equal-sized card per qualification, stacked in order. Each card has three field slots; unused slots are invisible placeholders so every card is the same size. */
         const F = n => r.fields.find(x => x.n === n);
         const na = (row, x) => ((row.level === SSCE || row.level === PRIMARY) && x.sscHide) || (row.level === NYSC && x.nyscHide) || (row.level !== NYSC && x.nyscOnly);
-        const dash = '<span class="rv-empty">&ndash;</span>';
-        h += `<div class="rv-tbl"><table class="rv rv-q"><caption>${cap}</caption><colgroup><col class="c1"><col class="c2"><col><col class="c4"><col class="c5"></colgroup><thead><tr><th scope="col">#</th><th scope="col">Qualification</th><th scope="col">Institution</th><th scope="col">Details</th><th scope="col">Year</th></tr></thead><tbody>${rows.map((row, i) => {
-          const det = [["course", "Course"], ["grade", "Grade"], ["nyscNo", "Certificate number"]].map(([n, l]) => { const x = F(n); return na(row, x) || (n === "grade" && row.grade === NA_GRADE) ? "" : `<div class="qd"><span class="k">${l}</span>${val(x, row[n])}</div>`; }).join("");
-          const inst = na(row, F("institution")) ? "" : val(F("institution"), row.institution);
-          return `<tr class="rq"><td class="q-num"><span class="qnum">${i + 1}</span></td><td class="q-level">${val(F("level"), row.level)}</td><td class="q-inst${inst ? "" : " q-none"}" data-label="Institution">${inst || dash}</td><td class="q-det${det ? "" : " q-none"}">${det ? `<div class="qdw">${det}</div>` : dash}</td><td class="q-year"><span class="yr">${val(F("year"), row.year)}</span></td></tr>`;
-        }).join("")}</tbody></table></div>`;
+        const ph = '<div class="qd qd-ph" aria-hidden="true"><span class="k">&nbsp;</span>&nbsp;</div>';
+        /* Card titles follow the four fixed panels of the form; the higher institution card also shows the level the officer picked. Anything after the fourth is an extra qualification and is named by its own level. */
+        const CARD_TITLE = ["Primary School Certificate (FSLC)", "Secondary School Certificate", "Higher institution qualification", "NYSC"];
+        const items = (d[r.key] || []).map((row, idx) => ({row, idx})).filter(({row}) => Object.values(row).some(Boolean));
+        h += `<div class="qcards"><div class="qc-cap">${cap}</div><div class="qc-list">${items.map(({row, idx}) => {
+          const title = CARD_TITLE[idx] || LEVEL_NAMES[row.level] || row.level || "Additional qualification";
+          const tag = idx === 2 && row.level ? `<span class="qc-tag">${esc(row.level)}</span>` : "";
+          const slots = [["institution", "Institution"], ["course", "Course"], ["grade", "Grade"], ["nyscNo", "Certificate number"]].map(([n, l]) => { const x = F(n); return na(row, x) || (n === "grade" && row.grade === NA_GRADE) ? "" : `<div class="qd"><span class="k">${l}</span>${val(x, row[n])}</div>`; }).filter(Boolean);
+          while (slots.length < 3) slots.push(ph);
+          return `<article class="qcard"><header class="qc-h"><span class="qnum">${idx + 1}</span><span class="qc-level">${esc(title)}</span>${tag}<span class="yr">${val(F("year"), row.year)}</span></header><div class="qc-b">${slots.join("")}</div></article>`;
+        }).join("")}</div></div>`;
         return;
       }
       h += `<div class="rv-tbl"><table class="rv rv-grid rv-cards"><caption>${cap}</caption><thead><tr><th scope="col">#</th>${r.fields.map(x => `<th scope="col">${esc(x.l)}</th>`).join("")}</tr></thead><tbody>${rows.map((row, i) => `<tr><td class="c-num"><span class="qnum">${i + 1}</span></td>${r.fields.map(x => `<td data-label="${esc(x.l)}"${x.req || (row[x.n] !== undefined && row[x.n] !== "" && row[x.n] !== null) ? "" : ' class="c-blank"'}>${val(x, row[x.n])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;

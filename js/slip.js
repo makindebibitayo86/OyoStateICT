@@ -1,5 +1,5 @@
 /* Shared by the record form (index.html) and the Recover page (recover.html): everything that draws the acknowledgement slip.
-   Needs jsPDF (CDN), js/qrcode.js and js/crest-data.js on the page. A slip is {ref, at, name, staffId, fileNo, designation, mda, gradeLevel, photo, docs:[{section, category, file}]}. */
+   Needs jsPDF (CDN), js/qrcode.js and js/crest-data.js (crest + logo) on the page. A slip is {ref, at, name, staffId, fileNo, designation, mda, gradeLevel, photo, docs:[{section, category, file}]}. */
 (() => {
 const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const LEVEL_NAMES = {"Primary / FSLC": "Primary School Certificate (FSLC)", "SSCE / WAEC / NECO": "Secondary School Certificate", "OND": "Ordinary National Diploma (OND)", "NCE": "Education Certificate (NCE)",
@@ -27,9 +27,11 @@ function slipQrText(ref) {
 }
 /* Returns {data, w, h} for the crest, or null. Uses the built-in copy when present; otherwise the image is drawn through a canvas so jsPDF always receives a plain PNG,
    whatever the source file's encoding; the fetch route is the fallback (e.g. if the canvas is blocked). */
-async function crestData() {
-  if (window.CREST && window.CREST.data) return window.CREST; /* built-in copy (js/crest-data.js): works from file:// and http */
-  const src = "assets/crest.png";
+async function crestData() { return imageData("assets/crest.png", window.CREST); }
+/* The IT Officers logo of the site header, same approach (built-in copy window.LOGO in js/crest-data.js). */
+async function logoData() { return imageData("assets/logo-it-officers.png", window.LOGO); }
+async function imageData(src, builtin) {
+  if (builtin && builtin.data) return builtin; /* built-in copy (js/crest-data.js): works from file:// and http */
   try {
     const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
     const k = Math.min(1, 512 / Math.max(im.naturalWidth, im.naturalHeight));
@@ -47,7 +49,7 @@ async function crestData() {
 }
 /* The slip must always fit on one A4 page. buildPdf draws it at a given vertical density k; makePdf tries the roomiest first and tightens until it is one page. */
 const PDF_DENSITY = [[1], [0.92], [0.85], [0.72], [0.62], [0.62, true]];   /* [density, leave out file names]: the last resort for a very long list */
-function buildPdf(s, crest, k, brief) {
+function buildPdf(s, crest, k, brief, logo) {
   const doc = new window.jspdf.jsPDF({unit: "mm", format: "a4"}), W = 210, L = 14, R = 196, CW = R - L, m = Math.max(k, 0.78);
   const WINE = [109, 31, 46], WINE_D = [74, 18, 32], GOLD = [196, 150, 42], GOLD_L = [226, 184, 77], GREY = [92, 74, 78], LINE = [232, 208, 213], TINT = [249, 240, 242], INK = [28, 18, 22];
   const T = pdfText;
@@ -67,8 +69,24 @@ function buildPdf(s, crest, k, brief) {
       tx = L + cs + 6;
     } catch (e) { doc.setFillColor(...WINE); doc.rect(L - 1, cy - 1, cs + 2, cs + 2, "F"); }
   }
-  doc.setTextColor(255, 255, 255); doc.setFont("times", "bold"); doc.setFontSize(18); doc.text("Oyo State Public Service", tx, hH * 0.525);
-  label("IT Officers Record", tx, hH * 0.7, GOLD_L, 8.5);
+  /* Same branding as the site header: IT Officers logo, gold divider, then "Oyo State Government / Civil / Public Service". Falls back to the plain title if the logo cannot load. */
+  let drewLogo = false;
+  if (logo) {
+    try {
+      const lh = 27 * k, sc = lh / logo.h, lw = logo.w * sc;
+      doc.addImage(logo.data, "PNG", tx, (hH - lh) / 2, lw, lh, undefined, "FAST"); tx += lw + 5; drewLogo = true;
+      const sh = 20 * k; doc.setDrawColor(...GOLD_L); doc.setLineWidth(0.6); doc.line(tx, (hH - sh) / 2, tx, (hH + sh) / 2); tx += 5;
+      doc.setFont("helvetica", "bold"); doc.setTextColor(...GOLD_L);
+      const lines = ["OYO STATE GOVERNMENT", "CIVIL / PUBLIC SERVICE"], room = 123 - tx;
+      let fs = 8.2, cs = 0.35; const wid = () => { doc.setFontSize(fs); return Math.max(...lines.map(t => doc.getTextWidth(t) + t.length * cs)); };
+      while (wid() > room && fs > 5.5) fs -= 0.2;
+      doc.setFontSize(fs); lines.forEach((t, i) => doc.text(t, tx, hH * 0.5 + (i ? 4.6 : -1.6) * Math.max(k, 0.8) + (i ? 0 : 0), {charSpace: cs}));
+    } catch (e) { drewLogo = false; tx = L + 22 * k + 6; }
+  }
+  if (!drewLogo) {
+    doc.setTextColor(255, 255, 255); doc.setFont("times", "bold"); doc.setFontSize(18); doc.text("Oyo State Public Service", tx, hH * 0.525);
+    label("IT Officers Record", tx, hH * 0.7, GOLD_L, 8.5);
+  }
   { const ph = 9 * Math.max(k, 0.8), py = (hH - ph) / 2;
     doc.setDrawColor(...GOLD_L); doc.setLineWidth(0.3); doc.roundedRect(130, py, 66, ph, ph / 2, ph / 2, "S");
     const bt = "ACKNOWLEDGEMENT OF SUBMISSION"; doc.setFont("helvetica", "bold"); doc.setFontSize(6.4); label(bt, 163 - (doc.getTextWidth(bt) + bt.length * 0.35) / 2, py + ph * 0.62, GOLD_L, 6.4); }
@@ -91,9 +109,8 @@ function buildPdf(s, crest, k, brief) {
   };
   heading("Officer details", hy + hh + 12 * k);
   const split = L + CW * 4 / 6;
-  const cells = [[{k: "Full name", v: s.name, big: true, w: CW}], [{k: "Staff ID", v: s.staffId, w: split - L}, {k: "Grade level", v: s.gradeLevel ? "GL " + s.gradeLevel : "", w: R - split}],
-    [{k: "Present post", v: s.designation, w: split - L}, {k: "Documents", v: s.docs.length + " received", w: R - split}],
-    [{k: "Ministry / Department / Agency", v: s.mda, w: CW}]];
+  const cells = [[{k: "Full name", v: s.name, big: true, w: CW}], [{k: "Staff ID", v: s.staffId, w: split - L}, {k: "Grade level", v: s.gradeLevel ? "GL " + String(s.gradeLevel).trim().padStart(2, "0") : "", w: R - split}],
+    [{k: "Ministry / Department / Agency", v: s.mda, w: split - L}, {k: "Present post", v: s.designation, w: R - split}]];
   let gy = hy + hh + 12 * k + 6; const gTop = gy;
   doc.setDrawColor(...LINE); doc.setLineWidth(0.3);
   const rowH = cells.map(r => Math.max(...r.map(c => { doc.setFont(c.big ? "times" : "helvetica", "bold"); doc.setFontSize(c.big ? 17 : 10.5); return doc.splitTextToSize(T(c.v) || "-", c.w - 9).length * (c.big ? 7 : 4.8) + 9 * m; })));
@@ -196,12 +213,12 @@ function pdfLibReady() {
 }
 async function makePdf(s) {
   if (!s || !(await pdfLibReady())) return null;
-  const crest = await crestData();
+  const crest = await crestData(), logo = await logoData();
   let doc;
-  for (const [k, brief] of PDF_DENSITY) { doc = buildPdf(s, crest, k, brief); if (doc.getNumberOfPages() === 1) break; }
+  for (const [k, brief] of PDF_DENSITY) { doc = buildPdf(s, crest, k, brief, logo); if (doc.getNumberOfPages() === 1) break; }
   /* File name: the officer's full name (surname first) then the reference, e.g. "Makinde Uthman Bibitayo OYSG-IT-14865.pdf". A file name cannot hold "/", so the reference's slashes become hyphens. */
   const fileSafe = v => String(v == null ? "" : v).replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, "-").replace(/\s+/g, " ").trim();
   return {doc, name: (fileSafe([s.name, s.ref].filter(Boolean).join(" ")) || "acknowledgement") + ".pdf"};
 }
-window.Slip = {MONTH_NAMES, LEVEL_NAMES, longDate, longStamp, slipDocName, pdfText, slipQrText, crestData, buildPdf, pdfLibReady, makePdf, PDF_DENSITY};
+window.Slip = {MONTH_NAMES, LEVEL_NAMES, longDate, longStamp, slipDocName, pdfText, slipQrText, crestData, logoData, buildPdf, pdfLibReady, makePdf, PDF_DENSITY};
 })();

@@ -299,37 +299,33 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:480px){.run-what dl{grid-template-columns:1fr;gap:0}.run-what dd{margin-bottom:6px}}
 #subDlg:focus,#subDlg:focus-visible{outline:none}
 
-/* Review tab: qualifications as a five-column table on a computer, one card per qualification on a phone */
+/* Review tab: one equal-sized card per qualification, stacked in order */
 .qnum{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--wine);color:#fff;font-size:.72rem;font-weight:700}
-table.rv-q{table-layout:fixed}
-table.rv-q col.c1{width:46px}table.rv-q col.c2{width:24%}table.rv-q col.c4{width:28%}table.rv-q col.c5{width:72px}
-table.rv-q th,table.rv-q td{overflow-wrap:break-word}
-table.rv-q .q-level{font-weight:700;color:var(--wine-d)}
-table.rv-q .yr{font-weight:700;font-variant-numeric:tabular-nums}
-.qd{margin-top:5px}.qd:first-child{margin-top:0}
-.qd .k,table.rv-q .q-inst::before,table.rv-cards td[data-label]::before{display:block;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.qd .k,table.rv-cards td[data-label]::before{display:block;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.qcards{margin:0 0 14px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.qc-cap{padding:9px 14px;background:var(--wine);color:#fff;font-weight:700;font-size:.85rem;letter-spacing:.03em}
+.qc-list{display:grid;gap:12px;padding:12px}
+.qcard{border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.qc-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 14px;background:var(--tint);border-bottom:1px solid var(--line)}
+.qc-tag{border:1px solid var(--wine);border-radius:20px;background:#fff;color:var(--wine-d);padding:1px 10px;font-size:.78rem;font-weight:700}
+.qc-level{flex:1;min-width:0;font-weight:700;color:var(--wine-d)}
+.yr{background:#f3e3b4;color:var(--wine-d);border-radius:20px;padding:2px 12px;font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums}
+.qc-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px;padding:12px 14px}
+.qd{min-width:0;overflow-wrap:anywhere}
+.qd-ph{visibility:hidden}
+@media(max-width:640px){.qc-b{grid-template-columns:1fr}}
 .rv-cards .c-num{width:46px}
-@media(min-width:641px){table.rv-q .q-inst::before,table.rv-cards td[data-label]::before{content:none}}
+@media(min-width:641px){table.rv-cards td[data-label]::before{content:none}}
 @media(max-width:640px){
- table.rv-q,table.rv-q tbody,table.rv-q tr,table.rv-q td,table.rv-cards,table.rv-cards tbody,table.rv-cards tr,table.rv-cards td,table.rv-docs,table.rv-docs tbody{display:block;width:100%}
+ table.rv-cards,table.rv-cards tbody,table.rv-cards tr,table.rv-cards td,table.rv-docs,table.rv-docs tbody{display:block;width:100%}
  table.rv-cards td,table.rv-docs td{width:auto!important;white-space:normal!important}
- table.rv-q caption,table.rv-cards caption,table.rv-docs caption{display:block;width:100%}
- table.rv-q .q-inst::before,table.rv-cards td[data-label]::before{content:attr(data-label)}
- table.rv-q thead,table.rv-cards thead,table.rv-docs thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
- table.rv-q tbody tr,table.rv-cards tbody tr,table.rv-docs tbody tr{background:#fff;border-bottom:1px solid var(--line)}
- table.rv-q tbody tr:last-child,table.rv-cards tbody tr:last-child,table.rv-docs tbody tr:last-child{border-bottom:0}
- table.rv-q td,table.rv-cards td,table.rv-docs td{border:0;padding:0}
- table.rv-q tr.rq{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"num lvl yr" "inst inst inst" "det det det"}
- table.rv-q .q-num,table.rv-q .q-level,table.rv-q .q-year{background:var(--tint);border-bottom:1px solid var(--line);display:flex;align-items:center}
- table.rv-q .q-num{grid-area:num;padding:10px 0 10px 12px}
- table.rv-q .q-level{grid-area:lvl;padding:10px 10px}
- table.rv-q .q-year{grid-area:yr;padding:10px 12px 10px 0}
- table.rv-q .yr{background:#f3e3b4;color:var(--wine-d);border-radius:20px;padding:2px 10px;font-size:.8rem}
- table.rv-q .q-inst{grid-area:inst;padding:11px 12px 0}
- table.rv-q .q-det{grid-area:det;padding:11px 12px 12px}
- table.rv-q .q-none,table.rv-cards .c-blank{display:none}
- table.rv-q tr:has(.q-det.q-none) .q-inst{padding-bottom:12px}
- .qdw{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.qd{margin:0;min-width:0}.qd:only-child{grid-column:1/-1}
+ table.rv-cards caption,table.rv-docs caption{display:block;width:100%}
+ table.rv-cards td[data-label]::before{content:attr(data-label)}
+ table.rv-cards thead,table.rv-docs thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ table.rv-cards tbody tr,table.rv-docs tbody tr{background:#fff;border-bottom:1px solid var(--line)}
+ table.rv-cards tbody tr:last-child,table.rv-docs tbody tr:last-child{border-bottom:0}
+ table.rv-cards td,table.rv-docs td{border:0;padding:0}
+ table.rv-cards .c-blank{display:none}
  table.rv-cards .c-num{width:auto;background:var(--tint);border-bottom:1px solid var(--line);padding:9px 12px}
  table.rv-cards td[data-label]{padding:10px 12px 0}
  table.rv-cards tbody tr{padding-bottom:11px}
@@ -339,3 +335,4 @@ table.rv-q .yr{font-weight:700;font-variant-numeric:tabular-nums}
  table.rv-docs .d-file{grid-area:file;padding:2px 12px 0;overflow-wrap:anywhere}
  table.rv-docs .d-size{grid-area:size;padding:2px 12px 10px;color:var(--muted);font-size:.85rem}
 }
+/* Optional sections (professional memberships) stand apart from the required academic panels above them with a rule and extra space. */
