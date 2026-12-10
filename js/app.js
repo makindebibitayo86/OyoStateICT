@@ -63,7 +63,6 @@ const SECTIONS = [
   f("department","Department / Unit","text",{group:"Current employment and post"}),
   f("designation","Present post / designation","text",{req:R,ph:"e.g. Systems Analyst II",group:"Current employment and post"}),
   f("gradeLevel","Current grade level","select",{req:R,opts:GL,group:"Current employment and post"}),
-  f("employmentType","Employment type","select",{req:R,opts:["Permanent","Contract","Temporary"],group:"Current employment and post"}),
   f("firstApptDate","Date of first appointment","date",{req:R,group:"Appointment and service dates"}),
   f("confirmDate","Date of confirmation of appointment","date",{req:R,group:"Appointment and service dates"}),
   f("presentApptDate","Date of present post / appointment","date",{req:R,group:"Appointment and service dates"}),
@@ -71,8 +70,6 @@ const SECTIONS = [
   f("lastConversionDate","Date of last conversion / transfer","date",{hint:"Optional. Leave blank if you have never had a conversion or transfer.",group:"Conversion and promotion"}),
   f("lastPromotion","Last promotion (post / grade level)","text",{req:R,ph:"Post and grade level, or type None",hint:"Type None if you have never been promoted.",group:"Conversion and promotion"}),
   f("lastPromotionDate","Date of last promotion","date",{req:R,hint:"Not needed if you typed None above.",group:"Conversion and promotion"}),
-  f("nextPromotion","Next promotion (post / grade level)","text",{req:R,ph:"Post and grade level, or type None",hint:"Type None if it is not yet known.",group:"Conversion and promotion"}),
-  f("nextPromotionDate","Expected date of next promotion","date",{req:R,hint:"Your expected date. Not needed if you typed None above.",group:"Conversion and promotion"}),
   f("lastPostingMda","Last posting – MDA / organisation","text",{req:R,group:"Last posting"}),
   f("lastPostingPost","Last posting – post / location","text",{req:R,group:"Last posting"}),
   f("lastPostingDate","Date of last posting","date",{req:R,group:"Last posting"}),
@@ -162,20 +159,19 @@ function applyLevel(row) {
     g.value = opts.includes(keep) ? keep : "";
   }
 }
-/* The two promotion lines are compulsory, but an officer may truly have none: typing "None" in the text box
+/* The last promotion line is compulsory, but an officer may truly have none: typing "None" in the text box
    lifts the date requirement for that line (its date is cleared and switched off). Conversion / transfer is optional (both boxes may stay blank). */
 const NONE_RE = /^\s*(none|nil|n\/?a|not applicable|not yet due)\s*\.?\s*$/i;
 /* Sensible years for service dates. Past events (appointments, confirmation, conversion, last promotion, last posting) run from 1975 up to this year and may not be in the future.
-   The expected next promotion runs from this year to 4 years ahead. */
-const FIRST_SERVICE_YEAR = 1975, NEXT_PROMO_YEARS_AHEAD = 4;
+*/
+const FIRST_SERVICE_YEAR = 1975;
 const PAST_DATES = ["firstApptDate", "confirmDate", "presentApptDate", "lastConversionDate", "lastPromotionDate", "lastPostingDate"];
 function dateRule(id) {
   const cy = new Date().getFullYear();
   if (PAST_DATES.includes(id)) return {min: FIRST_SERVICE_YEAR, max: cy, noFuture: true};
-  if (id === "nextPromotionDate") return {min: cy, max: cy + NEXT_PROMO_YEARS_AHEAD};
   return null;
 }
-const NONE_PAIRS = {lastPromotion: "lastPromotionDate", nextPromotion: "nextPromotionDate"};
+const NONE_PAIRS = {lastPromotion: "lastPromotionDate"};
 function applyNone() {
   Object.entries(NONE_PAIRS).forEach(([t, d]) => {
     const txt = $("#" + t), wrap = $(`[data-date-for="${d}"]`); if (!txt || !wrap) return;
@@ -499,10 +495,21 @@ function renderSummary() {
     });
     repsOf(s).forEach(r => {
       const rows = (d[r.key] || []).filter(row => Object.values(row).some(Boolean));
-      h += `<div class="rv-tbl"><table class="rv rv-grid"><caption>${esc(r.title.replace(/ \(optional\)$/, ""))}</caption>`;
-      if (!rows.length) h += `<tbody><tr><td class="rv-none">None added</td></tr></tbody>`;
-      else h += `<thead><tr><th scope="col">#</th>${r.fields.map(x => `<th scope="col">${esc(x.l)}</th>`).join("")}</tr></thead><tbody>${rows.map((row, i) => `<tr><td>${i + 1}</td>${r.fields.map(x => `<td>${r.key === "academic" && (((row.level === SSCE || row.level === PRIMARY) && x.sscHide) || (row.level === NYSC && x.nyscHide) || (row.level !== NYSC && x.nyscOnly)) ? '<span class="rv-empty">Not applicable</span>' : val(x, row[x.n])}</td>`).join("")}</tr>`).join("")}</tbody>`;
-      h += `</table></div>`;
+      const cap = esc(r.title.replace(/ \(optional\)$/, ""));
+      if (!rows.length) { h += `<div class="rv-tbl"><table class="rv rv-grid"><caption>${cap}</caption><tbody><tr><td class="rv-none">None added</td></tr></tbody></table></div>`; return; }
+      if (r.key === "academic") {
+        /* Five columns on a computer (course, grade and certificate number share Details); one card per qualification on a phone. */
+        const F = n => r.fields.find(x => x.n === n);
+        const na = (row, x) => ((row.level === SSCE || row.level === PRIMARY) && x.sscHide) || (row.level === NYSC && x.nyscHide) || (row.level !== NYSC && x.nyscOnly);
+        const dash = '<span class="rv-empty">&ndash;</span>';
+        h += `<div class="rv-tbl"><table class="rv rv-q"><caption>${cap}</caption><colgroup><col class="c1"><col class="c2"><col><col class="c4"><col class="c5"></colgroup><thead><tr><th scope="col">#</th><th scope="col">Qualification</th><th scope="col">Institution</th><th scope="col">Details</th><th scope="col">Year</th></tr></thead><tbody>${rows.map((row, i) => {
+          const det = [["course", "Course"], ["grade", "Grade"], ["nyscNo", "Certificate number"]].map(([n, l]) => { const x = F(n); return na(row, x) || (n === "grade" && row.grade === NA_GRADE) ? "" : `<div class="qd"><span class="k">${l}</span>${val(x, row[n])}</div>`; }).join("");
+          const inst = na(row, F("institution")) ? "" : val(F("institution"), row.institution);
+          return `<tr class="rq"><td class="q-num"><span class="qnum">${i + 1}</span></td><td class="q-level">${val(F("level"), row.level)}</td><td class="q-inst${inst ? "" : " q-none"}" data-label="Institution">${inst || dash}</td><td class="q-det${det ? "" : " q-none"}">${det ? `<div class="qdw">${det}</div>` : dash}</td><td class="q-year"><span class="yr">${val(F("year"), row.year)}</span></td></tr>`;
+        }).join("")}</tbody></table></div>`;
+        return;
+      }
+      h += `<div class="rv-tbl"><table class="rv rv-grid rv-cards"><caption>${cap}</caption><thead><tr><th scope="col">#</th>${r.fields.map(x => `<th scope="col">${esc(x.l)}</th>`).join("")}</tr></thead><tbody>${rows.map((row, i) => `<tr><td class="c-num"><span class="qnum">${i + 1}</span></td>${r.fields.map(x => `<td data-label="${esc(x.l)}"${x.req || (row[x.n] !== undefined && row[x.n] !== "" && row[x.n] !== null) ? "" : ' class="c-blank"'}>${val(x, row[x.n])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     });
     h += `</section>`;
   });
@@ -511,7 +518,7 @@ function renderSummary() {
   const docs = ["personal", "career", "qualifications"].flatMap(k => window.documentUploaders?.[k]?.getItems?.() || []);
   h += `<section class="rv-sec"><div class="rv-head"><h3>Uploaded documents</h3></div><div class="rv-tbl"><table class="rv rv-grid rv-docs"><caption>Uploaded documents (${docs.length})</caption>`;
   if (!docs.length) h += `<tbody><tr><td class="rv-none">No documents uploaded</td></tr></tbody>`;
-  else h += `<thead><tr><th scope="col">Preview</th><th scope="col">Category</th><th scope="col">File name</th><th scope="col">Size</th></tr></thead><tbody>${docs.map(x => `<tr><td>${x.isPdf ? `<span class="rv-pdf">PDF</span>` : `<img class="rv-thumb" src="${esc(x.url)}" alt="${esc(x.documentName)} preview">`}</td><td>${esc(x.documentName)}</td><td>${esc(x.fileName)}</td><td>${kb(x.size)}</td></tr>`).join("")}</tbody>`;
+  else h += `<thead><tr><th scope="col">Preview</th><th scope="col">Category</th><th scope="col">File name</th><th scope="col">Size</th></tr></thead><tbody>${docs.map(x => `<tr><td class="d-thumb">${x.isPdf ? `<span class="rv-pdf">PDF</span>` : `<img class="rv-thumb" src="${esc(x.url)}" alt="${esc(x.documentName)} preview">`}</td><td class="d-cat">${esc(x.documentName)}</td><td class="d-file">${esc(x.fileName)}</td><td class="d-size">${kb(x.size)}</td></tr>`).join("")}</tbody>`;
   h += `</table></div></section>`;
   $("#summary").innerHTML = h;
 }
@@ -529,7 +536,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function sbFetch(url, init) {
   for (let attempt = 1; ; attempt++) {
     let res = null;
-    try { res = await fetch(url, init); } catch (e) { res = null; }
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), init && init.method === "POST" && init.body instanceof Blob ? 120000 : 25000);
+    try { res = await fetch(url, {...init, signal: ac.signal}); } catch (e) { res = null; } finally { clearTimeout(timer); }
     if (res && !RETRY_STATUS.includes(res.status)) { setBusyNote(""); return res; }
     if (attempt >= MAX_TRIES) {
       setBusyNote("");
@@ -563,11 +571,16 @@ function subId() {
   try { let v = localStorage.getItem(SUBID_KEY); if (!v) { v = crypto.randomUUID(); localStorage.setItem(SUBID_KEY, v); } return v; }
   catch (e) { return subId.m || (subId.m = crypto.randomUUID()); }
 }
+/* Files already stored for this submission id, so a retry (after a dropped connection) does not send the photo again.
+   The key includes size and modified time, so choosing a different photo with the same name is still uploaded. */
+const UPLOADED_KEY = C.DRAFT_KEY + ":up";
+const upKey = (path, f) => `${path}|${f.size}|${f.lastModified || 0}`;
+const upList = () => { try { return JSON.parse(localStorage.getItem(UPLOADED_KEY) || "[]"); } catch (e) { return []; } };
+const upMark = k => { try { const a = upList(); if (!a.includes(k)) { a.push(k); localStorage.setItem(UPLOADED_KEY, JSON.stringify(a)); } } catch (e) {} };
 async function supabaseSubmit(payload) {
   const url = sbUrl(), headers = {apikey: C.SUPABASE_KEY};
   busyStep(0);
-  const dup = await duplicateMessage(payload);
-  if (dup) throw new Error(dup);
+  if (!upList().length) { const dup = await duplicateMessage(payload); if (dup) throw new Error(dup); }
   busyStep(1);
   const id = subId(), documents = [];
   let n = 0;
@@ -576,11 +589,14 @@ async function supabaseSubmit(payload) {
       const ext = (item.file.name.split(".").pop() || "").toLowerCase();
       const safe = item.file.name.replace(/[^A-Za-z0-9._-]/g, "_").slice(-80) || "file";
       const path = `${id}/${section}-${item.type}-${++n}-${safe}`;
+      const mime = item.file.type || MIME_BY_EXT[ext] || "";
+      if (upList().includes(upKey(path, item.file))) { documents.push({section, type: item.type, documentName: item.documentName, fileName: item.file.name, mimeType: mime, size: item.file.size, path}); continue; }
       const res = await sbFetch(`${url}/storage/v1/object/officer-documents/${path}`, {
         method: "POST", body: item.file,
         headers: {...headers, "Content-Type": item.file.type || MIME_BY_EXT[ext] || "application/octet-stream", "x-upsert": "false"}
       });
       if (!res.ok && res.status !== 409 && !(await res.clone().text()).includes("already exists")) throw new Error(`Could not upload ${item.file.name}. Check the file and try again.`);
+      upMark(upKey(path, item.file));
       documents.push({section, type: item.type, documentName: item.documentName, fileName: item.file.name, mimeType: item.file.type || MIME_BY_EXT[ext] || "", size: item.file.size, path});
     }
   }
@@ -758,9 +774,9 @@ async function runSubmit() {
     busyStep(3);
     let slip = null; try { slip = await makeSlip(payload, ref, payload.submittedAt); } catch (e) {}
     /* Keep the small slip photo with the record so the Recover page can rebuild an identical slip later. Best effort: a failure never blocks the confirmation. */
-    if (sbOn() && slip && slip.photo) { try { await Promise.race([attachSlipPhoto(subId(), slip.photo), new Promise(r => setTimeout(r, 4000))]); } catch (e) {} }
+    if (sbOn() && slip && slip.photo) { const sid = subId(); attachSlipPhoto(sid, slip.photo).catch(() => {}); }
     localStorage.removeItem(C.DRAFT_KEY);
-    try { localStorage.removeItem(SUBID_KEY); } catch (e) {}
+    try { localStorage.removeItem(SUBID_KEY); localStorage.removeItem(UPLOADED_KEY); } catch (e) {}
     try { localStorage.removeItem(TAB_KEY); sessionStorage.setItem(DONE_KEY, ref); if (slip) sessionStorage.setItem(SLIP_KEY, JSON.stringify(slip)); } catch (e) {}
     Object.values(window.documentUploaders || {}).forEach(u => u.clear());
     hideBusy(); showDone(ref);
@@ -802,7 +818,7 @@ const newDlg = $("#newDlg");
 function startNew() {
   try {
     sessionStorage.removeItem(DONE_KEY); sessionStorage.removeItem(SLIP_KEY);
-    localStorage.removeItem(C.DRAFT_KEY); localStorage.removeItem(TAB_KEY); localStorage.removeItem(SUBID_KEY);
+    localStorage.removeItem(C.DRAFT_KEY); localStorage.removeItem(TAB_KEY); localStorage.removeItem(SUBID_KEY); localStorage.removeItem(UPLOADED_KEY);
   } catch (e) {}
   location.replace(location.pathname + location.search);
 }
