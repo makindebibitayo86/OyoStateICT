@@ -90,7 +90,13 @@
             <strong>${copy[0]}</strong>
             <span>${copy[1]}${single ? "" : " You can attach more than one document."}</span>
           </div>
-          <small class="document-uploader__help">${single ? "Accepted formats: JPG, JPEG, PNG, WEBP, AVIF, GIF, BMP and TIFF. Maximum 5MB. The passport photograph must be an image, not a PDF." : "Accepted formats: PDF, JPG, JPEG, PNG, WEBP, AVIF, GIF, BMP and TIFF. Maximum 5MB per file. Uploads are optional."}</small>
+          ${single ? `<span class="passport-guide__title">Photo guide</span>
+          <ul class="passport-guide">
+            <li>Face the camera directly, full face visible</li>
+            <li>Plain white or light background</li>
+            <li>Even lighting, no shadows on your face</li>
+            <li>No sunglasses, caps or filters</li>
+          </ul>` : `<small class="document-uploader__help">Accepted formats: PDF, JPG, JPEG, PNG, WEBP, AVIF, GIF, BMP and TIFF. Maximum 5MB per file. Uploads are optional.</small>`}
           <div class="document-uploader__error" data-doc-error role="alert"></div>
           <div class="document-uploader__list" data-doc-list></div>
           <div class="document-uploader__add" data-doc-add style="display:none;margin-top:12px">

@@ -117,6 +117,12 @@ footer.site .in{max-width:1100px;margin:0 auto;padding:34px 24px 0}
 .document-uploader__choose input{height:auto;padding:9px;background:#fff}
 .document-uploader__choose input:disabled{opacity:.5;cursor:not-allowed}
 .document-uploader__help{display:block;margin-top:9px}
+/* Passport photo guide (replaces the formats line on the Personal tab; format and size are stated inside the dropzone) */
+.passport-guide__title{display:block;margin-top:2px;font-size:.86rem;font-weight:700;color:var(--wine)}
+.passport-guide{margin:10px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:7px 22px;font-size:.88rem;color:var(--ink)}
+.passport-guide li{display:flex;gap:9px;align-items:flex-start;line-height:1.4}
+.passport-guide li::before{content:"";flex:0 0 16px;height:16px;margin-top:2px;border-radius:50%;background:var(--wine) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 8.3l2.3 2.3 4.7-5'/%3E%3C/svg%3E") center/100% no-repeat}
+@media(max-width:560px){.passport-guide{grid-template-columns:1fr}}
 .document-uploader__error{min-height:20px;margin-top:5px;color:var(--red);font-size:.84rem}
 .document-uploader__list{display:grid;gap:10px;margin-top:8px}
 .document-preview{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:7px;background:#fff;min-width:0}
