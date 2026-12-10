@@ -6,3 +6,4 @@
 4. Database changes go in `supabase/migrations/` and are described in the README.
 5. When delivering changes, send only the changed files.
 6. Bump the `?v=` number in the HTML when a CSS or JS file changes.
+7. Table columns match the form, in the same change. Removing a field: drop its column (check for stored data first) and remove it from the database functions. Adding or restoring a field: add the column with a migration and add it to `submit_record_core`. Never create columns from submitted data.
