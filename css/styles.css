@@ -388,3 +388,12 @@ nav.site.solo .navlink{white-space:nowrap}
 /* Same gold divider as the optional sections, before each document block. */
 #personalDocumentUpload::before,#careerDocumentUpload::before,#qualificationsDocumentUpload::before,#careerDocEcho:not(:empty)::before{content:"";display:block;height:4px;margin:44px 0 28px;border-radius:2px;background:#c4962a}
 .pdf-icon{width:48px;height:58px;display:block}
+
+/* Phones: every uploaded-file card stacks: preview on top, details centred, Remove full width underneath. Passport shows a tall photo and no file name. */
+@media(max-width:640px){.document-preview{flex-direction:column;align-items:center;text-align:center;gap:10px}.document-preview__details{flex:0 0 auto;align-items:center;width:100%}.document-preview .btn{margin-left:0;width:100%}.document-preview--photo .document-preview__visual{width:170px;height:220px;flex:0 0 auto}.document-preview--photo .document-preview__visual img{object-fit:cover}.document-preview--photo .document-preview__file{display:none}}
+/* Phones: required qualification cards drop the Required tag and keep the title on one line, left aligned. */
+@media(max-width:640px){.req-tag{display:none}.rep-h:not(:has([data-del])) .rep-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}}
+/* Review cards: the year is a field in the card body (second after the institution), not in the title. On phones the institution and year share the first line and filler slots are dropped so short cards stay short. */
+@media(max-width:640px){.qc-b{grid-template-columns:minmax(0,1fr) 76px;gap:8px 12px;padding:10px 14px}.qd-ph{display:none}.qd:nth-child(n+3){grid-column:1/-1}.qc-h{padding:9px 14px}}
+/* Phones: no level pill on the review cards. */
+@media(max-width:640px){.qc-tag{display:none}}

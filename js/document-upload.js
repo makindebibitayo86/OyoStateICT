@@ -162,10 +162,10 @@
           const preview = item.file.type === "application/pdf" || item.file.name.toLowerCase().endsWith(".pdf")
             ? PDF_ICON
             : `<img src="${item.url}" alt="${esc(item.label)} preview">`;
-          return `<article class="document-preview">
+          return `<article class="document-preview${single ? " document-preview--photo" : ""}">
             <div class="document-preview__visual">${preview}</div>
             <div class="document-preview__details"><strong>${esc(item.label)}</strong>
-              <span>${esc(item.file.name)}</span><small>${(item.file.size/1024).toFixed(0)} KB · Ready to submit</small>
+              <span class="document-preview__file">${esc(item.file.name)}</span><small>${(item.file.size/1024).toFixed(0)} KB · Ready to submit</small>
             </div>
             <button type="button" class="btn ghost sm danger" data-doc-remove="${index}">Remove</button>
           </article>`;

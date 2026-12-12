@@ -74,8 +74,8 @@ const SECTIONS = [
   f("presentApptDate","Date of present post / appointment","date",{req:R,group:"Appointment and service dates"}),
   f("lastConversion","Last conversion / transfer of service","text",{ph:"Describe it, or leave blank",hint:"Optional. Leave blank if you have never had a conversion or transfer.",group:"Conversion and promotion"}),
   f("lastConversionDate","Date of last conversion / transfer","date",{hint:"Optional. Leave blank if you have never had a conversion or transfer.",group:"Conversion and promotion"}),
-  f("lastPromotion","Last promotion (post / grade level)","text",{req:R,ph:"Post and grade level, or type None",hint:"Type None if you have never been promoted.",group:"Conversion and promotion"}),
-  f("lastPromotionDate","Date of last promotion","date",{req:R,hint:"Not needed if you typed None above.",group:"Conversion and promotion"}),
+  f("lastPromotion","Last promotion (post / grade level)","text",{ph:"Post and grade level, or leave blank",hint:"Optional. Leave blank if you have never been promoted.",group:"Conversion and promotion"}),
+  f("lastPromotionDate","Date of last promotion","date",{hint:"Optional. Leave blank if you have never been promoted.",group:"Conversion and promotion"}),
   f("lastPostingMda","Last posting – MDA / organisation","text",{req:R,group:"Last posting"}),
   f("lastPostingPost","Last posting – post / location","text",{req:R,group:"Last posting"}),
   f("lastPostingDate","Date of last posting","date",{req:R,group:"Last posting"}),
@@ -86,7 +86,7 @@ const SECTIONS = [
   repeat: {key: "academic", title: "Academic qualifications", btn: "Add another qualification (optional)", min: 4, fields: [
    f("level","Qualification","select",{req:R,opts:["Primary / FSLC","SSCE / WAEC / NECO","OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD","NYSC","Other"]}),
    f("course","Course / Discipline","text",{req:R,sscHide:R,nyscHide:R}), f("institution","Institution","text",{req:R,nyscHide:R}),
-   f("nyscType","National Service status","select",{req:R,nyscOnly:R,opts:NYSC_TYPES}),
+   f("nyscType","Certificate type","select",{req:R,nyscOnly:R,opts:NYSC_TYPES}),
    f("nyscNo","Certificate / exemption number","text",{req:R,nyscOnly:R,ph:"As printed on your certificate"}),
    f("year","Year obtained","number",{req:R,min:1960,max:2100}), ...(GRADE_ON ? [f("grade","Grade / Class","select",{opts:[...GRADES_ALL, NA_GRADE],sscHide:R,nyscHide:R})] : [])]},
   repeat2: {key: "professional", title: "Professional memberships", btn: "Add professional membership", min: 0, openExtra: 1, fields: [
@@ -185,7 +185,7 @@ function dateRule(id) {
   if (PAST_DATES.includes(id)) return {min: FIRST_SERVICE_YEAR, max: cy, noFuture: true};
   return null;
 }
-const NONE_PAIRS = {lastPromotion: "lastPromotionDate"};
+const NONE_PAIRS = {};
 function applyNone() {
   Object.entries(NONE_PAIRS).forEach(([t, d]) => {
     const txt = $("#" + t), wrap = $(`[data-date-for="${d}"]`); if (!txt || !wrap) return;
@@ -231,7 +231,7 @@ function addRow(key, vals = {}, soft = false) {
     const lvl = d.querySelector('[name="level"]');
     const opts = role === "primary" ? [PRIMARY] : role === "secondary" ? [SSCE] : role === "nysc" ? [NYSC] : role === "higher" ? HIGHER_LEVELS : [...HIGHER_LEVELS, "Other"];
     lvl.innerHTML = (opts.length > 1 ? `<option value="">Select</option>` : "") + opts.map(o => `<option value="${o}">${o}</option>`).join("");
-    if (opts.length === 1) { lvl.value = opts[0]; lvl.disabled = true; vals = {...vals, level: opts[0]}; }
+    if (opts.length === 1) { lvl.value = opts[0]; lvl.disabled = true; vals = {...vals, level: opts[0]}; const lw = lvl.closest("[data-f]"); if (lw) lw.hidden = true; }
   }
   if (acad && "grade" in vals) vals = {...vals, grade: normGrade(vals.grade)};
   if (role === "nysc" && !vals.nyscType && vals.nyscNo) vals = {...vals, nyscType: NYSC_TYPES[0]};   /* drafts saved before the dropdown held only a certificate number */
@@ -542,8 +542,9 @@ function renderSummary() {
           const title = CARD_TITLE[idx] || LEVEL_NAMES[row.level] || row.level || "Additional qualification";
           const tag = idx === 2 && row.level ? `<span class="qc-tag">${esc(row.level)}</span>` : "";
           const slots = [["institution", "Institution"], ["course", "Course"], ["grade", "Grade"], ["nyscType", "Status"], ["nyscNo", "Certificate number"]].map(([n, l]) => { const x = F(n); if (!x) return ""; if (n === "nyscNo" && row.nyscType === NYSC_EXEMPT) l = "Exemption certificate number"; return na(row, x) || (n === "grade" && row.grade === NA_GRADE) ? "" : `<div class="qd"><span class="k">${l}</span>${val(x, row[n])}</div>`; }).filter(Boolean);
+          slots.splice(1, 0, `<div class="qd qd-yr"><span class="k">Year</span>${val(F("year"), row.year)}</div>`);
           while (slots.length < 3) slots.push(ph);
-          return `<article class="qcard"><header class="qc-h"><span class="qnum">${idx + 1}</span><span class="qc-level">${esc(title)}</span>${tag}<span class="yr">${val(F("year"), row.year)}</span></header><div class="qc-b">${slots.join("")}</div></article>`;
+          return `<article class="qcard"><header class="qc-h"><span class="qnum">${idx + 1}</span><span class="qc-level">${esc(title)}</span>${tag}</header><div class="qc-b">${slots.join("")}</div></article>`;
         }).join("")}</div></div>`;
         return;
       }
