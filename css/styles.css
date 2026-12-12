@@ -72,18 +72,28 @@ nav.site .in{max-width:1100px;margin:0 auto;padding:0 24px;min-height:68px;displ
 footer.site{margin-top:auto;background:linear-gradient(0deg,#4a1220 0%,#5e1927 100%);color:#e8d0d5;border-top:3px solid var(--gold);flex-shrink:0}
 
 .tabs{display:flex;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;margin:26px 0 20px;box-shadow:0 2px 10px rgba(53,13,24,.08)}
-.tab{flex:1 1 0;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:15px 16px;text-align:left;background:none;border:0;border-right:1px solid var(--line);font-family:inherit;font-size:.92rem;font-weight:600;color:var(--muted);cursor:pointer;position:relative;white-space:nowrap;transition:background .18s,color .18s}
+.tabs{scrollbar-width:none;overscroll-behavior-x:contain}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 1 0;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:15px 16px;text-align:left;background:none;border:0;border-right:1px solid var(--line);font-family:inherit;font-size:.92rem;font-weight:600;color:var(--muted);cursor:pointer;position:relative;white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background-color .15s ease,color .15s ease}
 .tab:first-child{border-radius:9px 0 0 9px}
 .tab:last-child{border-right:0;border-radius:0 9px 9px 0}
-.tab .n{width:26px;height:26px;border-radius:50%;border:1.5px solid #cdb3b9;display:grid;place-items:center;font-size:.8rem;font-weight:700;flex-shrink:0;transition:background .18s,border-color .18s,color .18s}
-.tab:hover{background:var(--tint);color:var(--wine)}
+.tab .n{width:26px;height:26px;border-radius:50%;border:1.5px solid #a8868f;display:grid;place-items:center;font-size:.8rem;font-weight:700;flex-shrink:0;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+@media(hover:hover) and (pointer:fine){.tab:not(.locked):not([aria-selected=true]):hover{background:var(--tint);color:var(--wine)}}
+.tab:not(.locked):not([aria-selected=true]):active{background:#f1dfe3}
 .tab.ok{color:var(--wine)}
 .tab.ok .n{background:var(--wine);border-color:var(--wine);color:#fff;font-size:0}
 .tab.ok .n::after{content:"\2713";font-size:.85rem}
-.tab[aria-selected=true]{background:linear-gradient(180deg,#7a2638,#5e1927);color:#fff;box-shadow:inset 0 -4px 0 var(--gold-l)}
+.tab[aria-selected=true]{background-color:var(--wine);color:#fff}
+.tab[aria-selected=true]:active{background-color:#5e1927}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--gold-l)}
 .tab[aria-selected=true] .n{background:var(--gold-l);border-color:var(--gold-l);color:var(--wine-d)}
-.tab:focus-visible{outline-offset:-4px}
-@media(max-width:760px){.tabs{overflow-x:auto}.tab{flex:0 0 auto;padding:14px 16px}}
+/* Locked: an earlier section is still incomplete. Dimmed only; a click still jumps to the first incomplete section and explains why. */
+.tab.locked:not([aria-selected=true]){color:#8f7a7f}
+.tab.locked:not([aria-selected=true]) .n{border-color:#d8c6ca;color:#9c868b}
+.tab:focus-visible{outline:3px solid var(--wine);outline-offset:-5px}
+.tab[aria-selected=true]:focus-visible{outline-color:var(--gold-l)}
+@media(max-width:760px){.tabs{overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.tab{flex:0 0 auto;padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){.tab,.tab .n{transition:none!important}}
 
 .links{display:flex;gap:30px;margin:0 0 0 auto}
 .navlink{color:rgba(255,255,255,.8);text-decoration:none;font-size:14px;font-weight:600;letter-spacing:.02em;padding:8px 2px;border-bottom:2px solid transparent;transition:color .18s,border-color .18s}
@@ -167,19 +177,21 @@ input.ok:focus,select.ok:focus,textarea.ok:focus{border-color:var(--wine)}
 .checks label.ok{border-color:#2e8b57;background:#e9f7ee}
 
 /* Review & Submit: identity header with passport photo, then grouped tables */
-.rv-top{display:flex;gap:22px;align-items:center;padding:18px;margin:0 0 22px;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:8px;background:var(--tint)}
+.rv-top{display:flex;gap:24px;align-items:center;padding:22px 24px;margin:0 0 22px;border:1px solid var(--line);border-radius:14px;background:var(--tint);box-shadow:0 1px 2px rgba(74,18,32,.06),0 12px 28px -16px rgba(74,18,32,.28)}
 .rv-photo{margin:0;flex:0 0 140px;text-align:center}
-.rv-photo img,.rv-photo-empty{width:140px;height:175px;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
-.rv-photo img{object-fit:cover}
-.rv-photo-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;border-style:dashed;color:var(--muted);font-size:.78rem;line-height:1.3}
+.rv-photo img,.rv-photo-empty{width:140px;height:175px;border:0;border-radius:10px;background:#fff;display:block}
+.rv-photo img{object-fit:cover;box-shadow:0 0 0 1px rgba(74,18,32,.12),0 8px 16px -8px rgba(74,18,32,.4)}
+.rv-photo-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;border:1px dashed var(--line);color:var(--muted);font-size:.78rem;line-height:1.3}
 .rv-photo-empty b{color:var(--wine);font-size:.9rem}
-.rv-photo figcaption{margin-top:6px;font-size:.78rem;color:var(--muted);font-weight:600}
-.rv-id{min-width:0}
+.rv-photo figcaption{margin-top:9px;font-size:.78rem;color:var(--muted);font-weight:500}
+.rv-id{min-width:0;display:flex;flex-direction:column;gap:10px}
 .rv-id p{margin:0}
-.rv-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--wine)}
-.rv-name{font:700 1.8rem/1.15 "Crimson Pro",Georgia,serif;color:var(--wine-d);overflow-wrap:anywhere;margin:2px 0 8px!important}
+.rv-eyebrow{line-height:1.25;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--wine)}
+.rv-name{font:700 2rem/1.1 "Crimson Pro",Georgia,serif;letter-spacing:-.012em;color:var(--wine-d);overflow-wrap:anywhere;text-wrap:balance;margin:0!important}
 .rv-sub{font-size:.8rem;color:var(--muted);margin-bottom:8px!important}
-.rv-meta{font-size:.92rem;color:var(--ink)}
+.rv-role{font-size:1.05rem;font-weight:500;color:var(--ink);line-height:1.25;text-wrap:balance}
+.rv-mda{font-size:.95rem;color:var(--muted);line-height:1.25;text-wrap:pretty}
+.rv-sid{font-size:.9rem;font-weight:500;color:var(--wine);font-variant-numeric:tabular-nums;letter-spacing:.04em;line-height:1.25}
 .rv-sec{margin:0 0 26px}
 .rv-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 0 8px;margin:0 0 12px;border-bottom:2px solid var(--wine)}
 .rv-head h3{margin:0;font:700 1.3rem "Crimson Pro",Georgia,serif;color:var(--wine)}
@@ -193,10 +205,12 @@ table.rv tbody th[scope=row]{width:38%;font-weight:600;color:var(--muted)}
 table.rv th small{font-weight:400;font-size:.76rem}
 table.rv thead th{background:var(--tint);color:var(--wine-d);font-size:.82rem;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
 table.rv-grid td:first-child{width:1%;white-space:nowrap}
+/* Vertical dividers between columns in the review tables (label | value, and every column of the grid tables). */
+table.rv th+th,table.rv th+td,table.rv td+td{border-left:1px solid var(--line)}
 .rv-text{white-space:pre-line}
 .rv-strong{font-weight:700;color:var(--ink)}
 .rv-empty,.rv-none{color:#9a8589;font-style:italic;font-weight:400}
-@media(max-width:640px){.rv-top{flex-direction:column;text-align:center}.rv-name{font-size:1.5rem}table.rv tbody th[scope=row]{width:44%}table.rv th,table.rv td{padding:8px 10px}}
+@media(max-width:640px){.rv-top{flex-direction:column;text-align:center;gap:16px;padding:20px 16px}.rv-name{font-size:1.65rem}table.rv tbody th[scope=row]{width:44%}table.rv th,table.rv td{padding:8px 10px}}
 @media print{.rv-head .btn{display:none}}
 
 .f[hidden]{display:none}
@@ -271,6 +285,8 @@ body:has(dialog[open]){overflow:hidden}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .warnbox{margin:18px 0 6px;padding:14px 18px;background:#fff4f2;border:1px solid #e9b8b1;border-left:5px solid var(--red);border-radius:8px;color:var(--ink);font-size:.95rem;line-height:1.5}
+/* Review tab only: the notice is a soft rounded card without the red strip. The same notice on the Guidelines and Submission pages is unchanged. */
+#summary>.warnbox{margin:18px 0;padding:15px 20px;background:#fff6f4;border:1px solid rgba(192,57,43,.2);border-radius:14px;color:var(--ink);font-size:.95rem;line-height:1.55;text-wrap:pretty;box-shadow:0 1px 2px rgba(74,18,32,.05)}
 .warnbox b{color:var(--red)}
 .document-uploader__controls.is-single{grid-template-columns:1fr;gap:12px}
 .passport-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:190px;padding:24px 16px;text-align:center;border:2px dashed #cfa8b0;border-radius:10px;background:#fff;color:var(--wine);cursor:pointer;transition:background .15s,border-color .15s}
@@ -331,6 +347,7 @@ body:has(dialog[open]){overflow:hidden}
  table.rv-cards tbody tr,table.rv-docs tbody tr{background:#fff;border-bottom:1px solid var(--line)}
  table.rv-cards tbody tr:last-child,table.rv-docs tbody tr:last-child{border-bottom:0}
  table.rv-cards td,table.rv-docs td{border:0;padding:0}
+ table.rv-cards td+td,table.rv-docs td+td{border-left:0}
  table.rv-cards .c-blank{display:none}
  table.rv-cards .c-num{width:auto;background:var(--tint);border-bottom:1px solid var(--line);padding:9px 12px}
  table.rv-cards td[data-label]{padding:10px 12px 0}

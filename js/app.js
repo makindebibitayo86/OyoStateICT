@@ -411,6 +411,7 @@ function show(i) {
   try { localStorage.setItem(TAB_KEY, String(cur)); } catch (e) {}
   form.querySelectorAll(".panel").forEach(p => p.hidden = +p.dataset.p !== cur);
   tabs.querySelectorAll(".tab").forEach((t, j) => t.setAttribute("aria-selected", j === cur));
+  updateLocks();
   $("#prev").style.visibility = cur ? "visible" : "hidden";
   const last = cur === SECTIONS.length - 1;
   $("#next").textContent = last ? "Submit record" : "Next";
@@ -435,6 +436,14 @@ function paint(el) {
   }
   if (ok) el.classList.remove("bad");
 }
+/* Dim tabs that cannot be reached yet (an earlier section is incomplete). Reads the ticks already on the tabs. */
+function updateLocks() {
+  let blocked = false;
+  [...tabs.children].forEach((t, i) => {
+    t.classList.toggle("locked", blocked);
+    if (i < SECTIONS.length - 1 && !t.classList.contains("ok")) blocked = true;
+  });
+}
 /* Tick a section tab as soon as every field in it is valid, without waiting for Next to be pressed (silent: no error messages). */
 function refreshTabs() {
   SECTIONS.forEach((s, i) => {
@@ -444,6 +453,7 @@ function refreshTabs() {
     const done = [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity()) && (s.id !== "personal" || hasPhoto()) && (s.id !== "career" || hasCareerDoc());
     tabs.children[i].classList.toggle("ok", done);
   });
+  updateLocks();
 }
 const hasPhoto = () => !!window.documentUploaders?.personal?.hasPassport?.();
 /* The merged promotion letters (Career Info) are compulsory while the uploader is on. */
@@ -471,6 +481,7 @@ function validate(i, report = true) {
     toast(first && need ? `Complete the highlighted fields and upload ${need}.` : first ? "Complete the highlighted fields." : `Please upload ${need} before you continue.`, 1);
   }
   tabs.children[i].classList.toggle("ok", !first && !photoBad && !docBad);
+  updateLocks();
   return !first && !photoBad && !docBad;
 }
 /* Our own notice: a centred card over a dimmed page. Problems wait for OK; good news closes itself after a moment. */
@@ -501,8 +512,8 @@ function renderSummary() {
   let h = `<p class="warnbox"><b>Check everything before you submit.</b> You can register only once, duplicate registrations are not accepted, and correcting a submitted record is slow. Use Edit beside any section to fix it now.</p><div class="rv-top">
     <figure class="rv-photo">${photo ? `<img src="${esc(photo)}" alt="Passport photograph">` : `<div class="rv-photo-empty"><b>No photo</b><span>Upload your passport photograph on the Personal Info tab</span></div>`}<figcaption>Passport photograph</figcaption></figure>
     <div class="rv-id"><p class="rv-eyebrow">Officer</p><p class="rv-name">${fullName ? esc(fullName) : '<span class="rv-empty">Name not provided</span>'}</p>
-      <p class="rv-meta">${[d.designation, d.mda].filter(Boolean).map(esc).join(" &middot; ")}</p>
-      ${d.staffId ? `<p class="rv-meta">Staff ID: ${esc(d.staffId)}</p>` : ""}</div></div>`;
+      ${d.designation ? `<p class="rv-role">${esc(d.designation)}</p>` : ""}${d.mda ? `<p class="rv-mda">${esc(d.mda)}</p>` : ""}
+      ${d.staffId ? `<p class="rv-sid">${esc(d.staffId)}</p>` : ""}</div></div>`;
 
   SECTIONS.forEach((s, si) => {
     if (s.review) return;
