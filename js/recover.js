@@ -108,4 +108,9 @@
     $("#slipPdf").removeAttribute("src"); made = null;
     $("#rcvResult").hidden = true; $("#rcvFormBox").hidden = false; form.reset(); setMode(false); window.scrollTo(0, 0);
   };
+  /* Phone: digits only, 11 at most. A pasted +234 number is turned into the 0 form. */
+  $("#rPhone").addEventListener("input", e => {
+    const v = e.target.value.replace(/\D/g, "").replace(/^234(?=\d{10}$)/, "0").slice(0, 11);
+    if (v !== e.target.value) e.target.value = v;
+  });
 })();

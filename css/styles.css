@@ -385,3 +385,6 @@ nav.site.solo .navlink{white-space:nowrap}
 .skel-tab .skel-bar{height:14px}
 @keyframes skel{to{background-position:-200% 0}}
 @media(max-width:760px){.skel-row{grid-template-columns:1fr}.skel-tab{flex:0 0 auto;padding:14px 16px}.skel-tab .skel-bar{width:80px}}
+/* Same gold divider as the optional sections, before each document block. */
+#personalDocumentUpload::before,#careerDocumentUpload::before,#qualificationsDocumentUpload::before,#careerDocEcho:not(:empty)::before{content:"";display:block;height:4px;margin:44px 0 28px;border-radius:2px;background:#c4962a}
+.pdf-icon{width:48px;height:58px;display:block}

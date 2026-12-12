@@ -2,7 +2,7 @@
 const C = window.CONFIG;
 const $ = (s, r = document) => r.querySelector(s);
 /* Career supporting documents uploader: switched off on purpose. Set to true to show it again (nothing else needs changing). */
-const CAREER_UPLOAD = false;
+const CAREER_UPLOAD = true;
 /* Qualification documents uploader: switched off on purpose until the owner asks for it. Set to true to show it again (nothing else needs changing). */
 const QUALIFICATION_UPLOAD = false;
 /* Grade / Class choices follow the qualification level. Not applicable is always last. */
@@ -33,29 +33,35 @@ function normGrade(v) {
 const STATES = ["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
 const OYO_LGAS = ["Afijio","Akinyele","Atiba","Atisbo","Egbeda","Ibadan North","Ibadan North-East","Ibadan North-West","Ibadan South-East","Ibadan South-West","Ibarapa Central","Ibarapa East","Ibarapa North","Ido","Irepo","Iseyin","Itesiwaju","Iwajowa","Kajola","Lagelu","Ogbomosho North","Ogbomosho South","Ogo Oluwa","Olorunsogo","Oluyole","Ona Ara","Orelope","Ori Ire","Oyo East","Oyo West","Saki East","Saki West","Surulere"];
 const LGAS = {"Abia":["Aba North","Aba South","Arochukwu","Bende","Ikwuano","Isiala Ngwa North","Isiala Ngwa South","Isuikwuato","Obi Ngwa","Ohafia","Osisioma","Ugwunagbo","Ukwa East","Ukwa West","Umuahia North","Umuahia South","Umu Nneochi"],"Adamawa":["Demsa","Fufure","Ganye","Gayuk","Gombi","Grie","Hong","Jada","Lamurde","Madagali","Maiha","Mayo Belwa","Michika","Mubi North","Mubi South","Numan","Shelleng","Song","Toungo","Yola North","Yola South"],"Akwa Ibom":["Abak","Eastern Obolo","Eket","Esit Eket","Essien Udim","Etim Ekpo","Etinan","Ibeno","Ibesikpo Asutan","Ibiono-Ibom","Ika","Ikono","Ikot Abasi","Ikot Ekpene","Ini","Itu","Mbo","Mkpat-Enin","Nsit-Atai","Nsit-Ibom","Nsit-Ubium","Obot Akara","Okobo","Onna","Oron","Oruk Anam","Udung-Uko","Ukanafun","Uruan","Urue-Offong/Oruko","Uyo"],"Anambra":["Aguata","Anambra East","Anambra West","Anaocha","Awka North","Awka South","Ayamelum","Dunukofia","Ekwusigo","Idemili North","Idemili South","Ihiala","Njikoka","Nnewi North","Nnewi South","Ogbaru","Onitsha North","Onitsha South","Orumba North","Orumba South","Oyi"],"Bauchi":["Alkaleri","Bauchi","Bogoro","Damban","Darazo","Dass","Gamawa","Ganjuwa","Giade","Itas/Gadau","Jama'are","Katagum","Kirfi","Misau","Ningi","Shira","Tafawa Balewa","Toro","Warji","Zaki"],"Bayelsa":["Brass","Ekeremor","Kolokuma/Opokuma","Nembe","Ogbia","Sagbama","Southern Ijaw","Yenagoa"],"Benue":["Ado","Agatu","Apa","Buruku","Gboko","Guma","Gwer East","Gwer West","Katsina-Ala","Konshisha","Kwande","Logo","Makurdi","Obi","Ogbadibo","Ohimini","Oju","Okpokwu","Otukpo","Tarka","Ukum","Ushongo","Vandeikya"],"Borno":["Abadam","Askira/Uba","Bama","Bayo","Biu","Chibok","Damboa","Dikwa","Gubio","Guzamala","Gwoza","Hawul","Jere","Kaga","Kala/Balge","Konduga","Kukawa","Kwaya Kusar","Mafa","Magumeri","Maiduguri","Marte","Mobbar","Monguno","Ngala","Nganzai","Shani"],"Cross River":["Abi","Akamkpa","Akpabuyo","Bakassi","Bekwarra","Biase","Boki","Calabar Municipal","Calabar South","Etung","Ikom","Obanliku","Obubra","Obudu","Odukpani","Ogoja","Yakuur","Yala"],"Delta":["Aniocha North","Aniocha South","Bomadi","Burutu","Ethiope East","Ethiope West","Ika North East","Ika South","Isoko North","Isoko South","Ndokwa East","Ndokwa West","Okpe","Oshimili North","Oshimili South","Patani","Sapele","Udu","Ughelli North","Ughelli South","Ukwuani","Uvwie","Warri North","Warri South","Warri South West"],"Ebonyi":["Abakaliki","Afikpo North","Afikpo South","Ebonyi","Ezza North","Ezza South","Ikwo","Ishielu","Ivo","Izzi","Ohaozara","Ohaukwu","Onicha"],"Edo":["Akoko-Edo","Egor","Esan Central","Esan North-East","Esan South-East","Esan West","Etsako Central","Etsako East","Etsako West","Igueben","Ikpoba Okha","Oredo","Orhionmwon","Ovia North-East","Ovia South-West","Owan East","Owan West","Uhunmwonde"],"Ekiti":["Ado Ekiti","Efon","Ekiti East","Ekiti South-West","Ekiti West","Emure","Gbonyin","Ido-Osi","Ijero","Ikere","Ikole","Ilejemeje","Irepodun/Ifelodun","Ise/Orun","Moba","Oye"],"Enugu":["Aninri","Awgu","Enugu East","Enugu North","Enugu South","Ezeagu","Igbo Etiti","Igbo Eze North","Igbo Eze South","Isi Uzo","Nkanu East","Nkanu West","Nsukka","Oji River","Udenu","Udi","Uzo Uwani"],"FCT":["Abaji","Bwari","Gwagwalada","Kuje","Kwali","Municipal Area Council"],"Gombe":["Akko","Balanga","Billiri","Dukku","Funakaye","Gombe","Kaltungo","Kwami","Nafada","Shongom","Yamaltu/Deba"],"Imo":["Aboh Mbaise","Ahiazu Mbaise","Ehime Mbano","Ezinihitte Mbaise","Ideato North","Ideato South","Ihitte/Uboma","Ikeduru","Isiala Mbano","Isu","Mbaitoli","Ngor Okpala","Njaba","Nkwerre","Nwangele","Obowo","Oguta","Ohaji/Egbema","Okigwe","Onuimo","Orlu","Orsu","Oru East","Oru West","Owerri Municipal","Owerri North","Owerri West"],"Jigawa":["Auyo","Babura","Biriniwa","Birnin Kudu","Buji","Dutse","Gagarawa","Garki","Gumel","Guri","Gwaram","Gwiwa","Hadejia","Jahun","Kafin Hausa","Kaugama","Kazaure","Kiri Kasama","Kiyawa","Maigatari","Malam Madori","Miga","Ringim","Roni","Sule Tankarkar","Taura","Yankwashi"],"Kaduna":["Birnin Gwari","Chikun","Giwa","Igabi","Ikara","Jaba","Jema'a","Kachia","Kaduna North","Kaduna South","Kagarko","Kajuru","Kaura","Kauru","Kubau","Kudan","Lere","Makarfi","Sabon Gari","Sanga","Soba","Zangon Kataf","Zaria"],"Kano":["Ajingi","Albasu","Bagwai","Bebeji","Bichi","Bunkure","Dala","Dambatta","Dawakin Kudu","Dawakin Tofa","Doguwa","Fagge","Gabasawa","Garko","Garun Mallam","Gaya","Gezawa","Gwale","Gwarzo","Kabo","Kano Municipal","Karaye","Kibiya","Kiru","Kumbotso","Kunchi","Kura","Madobi","Makoda","Minjibir","Nasarawa","Rano","Rimin Gado","Rogo","Shanono","Sumaila","Takai","Tarauni","Tofa","Tsanyawa","Tudun Wada","Ungogo","Warawa","Wudil"],"Katsina":["Bakori","Batagarawa","Batsari","Baure","Bindawa","Charanchi","Dandume","Danja","Dan Musa","Daura","Dutsi","Dutsin Ma","Faskari","Funtua","Ingawa","Jibia","Kafur","Kaita","Kankara","Kankia","Katsina","Kurfi","Kusada","Mai'Adua","Malumfashi","Mani","Mashi","Matazu","Musawa","Rimi","Sabuwa","Safana","Sandamu","Zango"],"Kebbi":["Aleiro","Arewa Dandi","Argungu","Augie","Bagudo","Birnin Kebbi","Bunza","Dandi","Fakai","Gwandu","Jega","Kalgo","Koko/Besse","Maiyama","Ngaski","Sakaba","Shanga","Suru","Wasagu/Danko","Yauri","Zuru"],"Kogi":["Adavi","Ajaokuta","Ankpa","Bassa","Dekina","Ibaji","Idah","Igalamela-Odolu","Ijumu","Kabba/Bunu","Kogi","Lokoja","Mopa-Muro","Ofu","Ogori/Magongo","Okehi","Okene","Olamaboro","Omala","Yagba East","Yagba West"],"Kwara":["Asa","Baruten","Edu","Ekiti","Ifelodun","Ilorin East","Ilorin South","Ilorin West","Irepodun","Isin","Kaiama","Moro","Offa","Oke Ero","Oyun","Pategi"],"Lagos":["Agege","Ajeromi-Ifelodun","Alimosho","Amuwo-Odofin","Apapa","Badagry","Epe","Eti-Osa","Ibeju-Lekki","Ifako-Ijaiye","Ikeja","Ikorodu","Kosofe","Lagos Island","Lagos Mainland","Mushin","Ojo","Oshodi-Isolo","Shomolu","Surulere"],"Nasarawa":["Akwanga","Awe","Doma","Karu","Keana","Keffi","Kokona","Lafia","Nasarawa","Nasarawa Egon","Obi","Toto","Wamba"],"Niger":["Agaie","Agwara","Bida","Borgu","Bosso","Chanchaga","Edati","Gbako","Gurara","Katcha","Kontagora","Lapai","Lavun","Magama","Mariga","Mashegu","Mokwa","Moya","Paikoro","Rafi","Rijau","Shiroro","Suleja","Tafa","Wushishi"],"Ogun":["Abeokuta North","Abeokuta South","Ado-Odo/Ota","Egbado North","Egbado South","Ewekoro","Ifo","Ijebu East","Ijebu North","Ijebu North East","Ijebu Ode","Ikenne","Imeko Afon","Ipokia","Obafemi Owode","Odeda","Odogbolu","Ogun Waterside","Remo North","Shagamu"],"Ondo":["Akoko North-East","Akoko North-West","Akoko South-East","Akoko South-West","Akure North","Akure South","Ese Odo","Idanre","Ifedore","Ilaje","Ile Oluji/Okeigbo","Irele","Odigbo","Okitipupa","Ondo East","Ondo West","Ose","Owo"],"Osun":["Atakunmosa East","Atakunmosa West","Aiyedaade","Aiyedire","Boluwaduro","Boripe","Ede North","Ede South","Egbedore","Ejigbo","Ife Central","Ife East","Ife North","Ife South","Ifedayo","Ifelodun","Ila","Ilesa East","Ilesa West","Irepodun","Irewole","Isokan","Iwo","Obokun","Odo Otin","Ola Oluwa","Olorunda","Oriade","Orolu","Osogbo"],"Oyo":OYO_LGAS,"Plateau":["Barkin Ladi","Bassa","Bokkos","Jos East","Jos North","Jos South","Kanam","Kanke","Langtang North","Langtang South","Mangu","Mikang","Pankshin","Qua'an Pan","Riyom","Shendam","Wase"],"Rivers":["Abua/Odual","Ahoada East","Ahoada West","Akuku-Toru","Andoni","Asari-Toru","Bonny","Degema","Eleme","Emohua","Etche","Gokana","Ikwerre","Khana","Obio/Akpor","Ogba/Egbema/Ndoni","Ogu/Bolo","Okrika","Omuma","Opobo/Nkoro","Oyigbo","Port Harcourt","Tai"],"Sokoto":["Binji","Bodinga","Dange Shuni","Gada","Goronyo","Gudu","Gwadabawa","Illela","Isa","Kebbe","Kware","Rabah","Sabon Birni","Shagari","Silame","Sokoto North","Sokoto South","Tambuwal","Tangaza","Tureta","Wamako","Wurno","Yabo"],"Taraba":["Ardo Kola","Bali","Donga","Gashaka","Gassol","Ibi","Jalingo","Karim Lamido","Kurmi","Lau","Sardauna","Takum","Ussa","Wukari","Yorro","Zing"],"Yobe":["Bade","Bursari","Damaturu","Fika","Fune","Geidam","Gujba","Gulani","Jakusko","Karasuwa","Machina","Nangere","Nguru","Potiskum","Tarmuwa","Yunusari","Yusufari"],"Zamfara":["Anka","Bakura","Birnin Magaji/Kiyaw","Bukkuyum","Bungudu","Gummi","Gusau","Kaura Namoda","Maradun","Maru","Shinkafi","Talata Mafara","Tsafe","Zurmi"]};
-const GL = Array.from({length: 17}, (_, i) => String(i + 1));
+/* GL 01 to GL 17. There is no GL 11. */
+const GL = Array.from({length: 17}, (_, i) => i + 1).filter(n => n !== 11).map(n => "GL " + String(n).padStart(2, "0"));
 const R = true;
 const SSCE = "SSCE / WAEC / NECO";
 const NYSC = "NYSC";
+const NYSC_TYPES = ["NYSC Certificate", "NYSC Exemption"], NYSC_EXEMPT = "NYSC Exemption";
 const PRIMARY = "Primary / FSLC";
 const HIGHER_LEVELS = ["OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD"];
 /* The first four academic panels are always open on load and cannot be closed: 1 primary school (level fixed, required),
-   2 secondary school (level fixed, required), 3 higher institution / tertiary (officer picks the level, required), 4 NYSC (level fixed, optional: officers granted exemption leave it empty).
+   2 secondary school (level fixed, required), 3 higher institution / tertiary (officer picks the level, required), 4 National Service / NYSC (level fixed, required: the officer picks NYSC Certificate or NYSC Exemption, then gives its number and year).
    Later panels are additional, at the officer's discretion, and can be closed. */
 const ACAD_ROLES = ["primary", "secondary", "higher", "nysc"];
-const ACAD_ROLE_NAME = {primary: "Primary School Certificate (FSLC)", secondary: "Secondary School Certificate", higher: "Higher institution qualification", nysc: "NYSC Certificate", extra: "Additional qualification"};
+const ACAD_ROLE_NAME = {primary: "Primary School Certificate (FSLC)", secondary: "Secondary School Certificate", higher: "Higher institution qualification", nysc: "National Service (NYSC)", extra: "Additional qualification"};
 const f = (n, l, t = "text", o = {}) => ({n, l, t, ...o});
 
+/* Residential address is switched off (not needed for now). Set to true to ask for it again. */
+const ADDRESS_ON = false;
+/* Grade / Class on qualifications is switched off. Set to true to ask for it again. */
+const GRADE_ON = false;
 const SECTIONS = [
  {id: "personal", title: "Personal Info", hint: "Complete your identity, origin and contact details. Enter your name exactly as it appears on your official records.", fields: [
-  f("surname","Surname","text",{req:R,third:R,group:"Name and identity"}), f("firstName","First name","text",{req:R,third:R,group:"Name and identity"}), f("middleName","Second name","text",{third:R,group:"Name and identity"}),
+  f("surname","Surname","text",{req:R,third:R,group:"Name and identity"}), f("middleName","Middle name","text",{third:R,group:"Name and identity"}), f("firstName","Other name","text",{req:R,third:R,group:"Name and identity"}),
   f("dob","Date of birth","date",{req:R,age:18,group:"Birth and origin"}),
   f("gender","Gender","select",{req:R,opts:["Male","Female"],group:"Birth and origin"}),
   f("stateOrigin","State of origin","select",{req:R,opts:STATES,group:"Birth and origin",rowPair:R}),
   f("lgaOrigin","Local government of origin","select",{req:R,opts:[],group:"Birth and origin",rowPair:R}),
   f("maritalStatus","Marital status","select",{opts:["Single","Married","Divorced","Widow / Widower"],req:R,group:"Birth and origin"}),
-  f("phone","Phone number (WhatsApp)","tel",{req:R,hint:"Use a number that is active on WhatsApp.",pattern:"(\\+?234|0)[789][01]\\d{8}",group:"Contact details"}),
-  f("address","Residential address","textarea",{req:R,full:R,group:"Contact details"})
+  f("phone","Phone number (WhatsApp)","tel",{req:R,hint:"Use a number that is active on WhatsApp.",pattern:"0[789][01]\\d{8}",group:"Contact details"}),
+  ...(ADDRESS_ON ? [f("address","Residential address","textarea",{req:R,full:R,group:"Contact details"})] : [])
  ]},
  {id: "career", title: "Career Info", hint: "Provide your official identifiers, current post and service history. These details are used to produce the headline register.", fields: [
   f("staffId","Staff ID","text",{req:R,group:"Staff identifiers"}),
@@ -76,15 +82,15 @@ const SECTIONS = [
   f("expectedRetirement","Expected date of retirement","date",{req:R,hint:"A suggested date is calculated from date of birth and first appointment. Confirm it against your applicable service rules.",group:"Retirement and official contact"}),
   f("officialEmail","Official email address","email",{req:R,hint:"Your government email address.",group:"Retirement and official contact"})
  ]},
- {id: "qualifications", title: "Qualifications", hint: "Primary school, secondary school and higher institution (tertiary) are required. NYSC is optional: leave it empty if you were exempted. Add any other qualification with the button below, and use Close on any panel you added but do not want to supply right now. Enter the year awarded.", fields: [],
+ {id: "qualifications", title: "Qualifications", hint: "Primary school, secondary school and higher institution (tertiary) are required. National Service (NYSC) is required too: choose NYSC Certificate or NYSC Exemption, then give its number and year. Add any other qualification with the button below, and use Close on any panel you added but do not want to supply right now. Enter the year awarded.", fields: [],
   repeat: {key: "academic", title: "Academic qualifications", btn: "Add another qualification (optional)", min: 4, fields: [
    f("level","Qualification","select",{req:R,opts:["Primary / FSLC","SSCE / WAEC / NECO","OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD","NYSC","Other"]}),
    f("course","Course / Discipline","text",{req:R,sscHide:R,nyscHide:R}), f("institution","Institution","text",{req:R,nyscHide:R}),
-   f("nyscNo","NYSC certificate number","text",{req:R,nyscOnly:R,ph:"As printed on your NYSC certificate"}),
-   f("year","Year obtained","number",{req:R,min:1960,max:2100}),
-   f("grade","Grade / Class","select",{opts:[...GRADES_ALL, NA_GRADE],sscHide:R,nyscHide:R})]},
+   f("nyscType","National Service status","select",{req:R,nyscOnly:R,opts:NYSC_TYPES}),
+   f("nyscNo","Certificate / exemption number","text",{req:R,nyscOnly:R,ph:"As printed on your certificate"}),
+   f("year","Year obtained","number",{req:R,min:1960,max:2100}), ...(GRADE_ON ? [f("grade","Grade / Class","select",{opts:[...GRADES_ALL, NA_GRADE],sscHide:R,nyscHide:R})] : [])]},
   repeat2: {key: "professional", title: "Professional memberships", btn: "Add professional membership", min: 0, openExtra: 1, fields: [
-   f("cert","Professional membership","text",{req:R,ph:"e.g. CPN, NCS"}), f("body","Professional body","text",{req:R}),
+   f("cert","Professional membership","text",{req:R,ph:"e.g. CPN, NCS, NITPCS"}), f("body","Professional body","text",{req:R}),
    f("year","Year obtained","number",{req:R,min:1960,max:2100}), f("expiry","Expiry year (if any)","number")] }},
  {id: "skills", title: "ICT Skills", hint: "Capture your ICT capabilities, relevant training and work contributions.", fields: [
   f("skills","Areas of ICT competence","checks",{full:R,group:"ICT competencies",opts:["Software development","Web development","Mobile app development","Database management","Networking","Systems administration","Cloud computing","Cyber security","Hardware repair & maintenance","Data analysis","Graphic design / Multimedia","GIS","Technical support / Helpdesk","Project management","Data entry / Digitisation"]}),
@@ -120,7 +126,7 @@ function fieldHTML(x, pre = "") {
     el = `<div class="date-parts" data-date-for="${id}">${sel("Day", "Day", dayList)}${sel("Month", "Month", months)}${sel("Year", "Year", yearList)}<input type="hidden" id="${id}" name="${x.n}"></div>`;
   } else {
     const at = [x.pattern && `pattern="${x.pattern}"`, x.ph && `placeholder="${x.ph}"`, x.min != null && `min="${x.min}"`, x.max != null && `max="${x.max}"`,
-      (x.t === "number") && `inputmode="numeric"`, x.age && `max="${new Date(Date.now() - x.age * 31557600000).toISOString().slice(0, 10)}"`].filter(Boolean).join(" ");
+      (x.t === "number" || x.t === "tel") && `inputmode="numeric"`, x.age && `max="${new Date(Date.now() - x.age * 31557600000).toISOString().slice(0, 10)}"`].filter(Boolean).join(" ");
     el = `<input id="${id}" name="${x.n}" type="${x.t}" ${at} ${req}>`;
   }
   return `<div data-f="${x.n}" class="f${x.full ? " full" : ""}${x.third ? " third" : ""}${x.rowPair ? " row-pair" : ""}">${lab}${el}${x.hint ? `<small class="note" style="text-align:left">${x.hint}</small>` : ""}<span class="err"></span></div>`;
@@ -146,7 +152,7 @@ function repBlock(r) {
 function applyLevel(row) {
   const lvl = row.querySelector('[name="level"]'); if (!lvl) return;
   const ssce = lvl.value === SSCE || lvl.value === PRIMARY, nysc = lvl.value === NYSC;
-  const rules = {course: ssce || nysc, grade: ssce || nysc, institution: nysc, nyscNo: !nysc};
+  const rules = {course: ssce || nysc, grade: ssce || nysc, institution: nysc, nyscType: !nysc, nyscNo: !nysc};
   Object.entries(rules).forEach(([n, hide]) => {
     const wrap = row.querySelector(`.f[data-f="${n}"]`), el = wrap && wrap.querySelector("[name]"); if (!el) return;
     wrap.hidden = hide; el.disabled = hide;
@@ -158,6 +164,14 @@ function applyLevel(row) {
     g.innerHTML = `<option value="">Select</option>` + opts.map(o => `<option>${o}</option>`).join("");
     g.value = opts.includes(keep) ? keep : "";
   }
+  nyscLabels(row);
+}
+/* The number box follows the National Service dropdown: a certificate number or an exemption certificate number. */
+function nyscLabels(row) {
+  const t = row.querySelector('[name="nyscType"]'), no = row.querySelector('[name="nyscNo"]'); if (!t || !no) return;
+  const lab = row.querySelector('label[for$="_nyscNo"]'), ex = t.value === NYSC_EXEMPT, cert = t.value === NYSC_TYPES[0];
+  if (lab && lab.firstChild) lab.firstChild.nodeValue = ex ? "NYSC exemption certificate number" : cert ? "NYSC certificate number" : "Certificate / exemption number";
+  no.placeholder = ex ? "As printed on your exemption certificate" : cert ? "As printed on your NYSC certificate" : "As printed on your certificate";
 }
 /* The last promotion line is compulsory, but an officer may truly have none: typing "None" in the text box
    lifts the date requirement for that line (its date is cleared and switched off). Conversion / transfer is optional (both boxes may stay blank). */
@@ -210,7 +224,7 @@ function addRow(key, vals = {}, soft = false) {
   const d = document.createElement("div"); d.className = "rep";
   const closable = n > r.min, acad = key === "academic", role = acad ? (ACAD_ROLES[n - 1] || "extra") : "";
   if (acad) d.dataset.role = role;
-  d.innerHTML = `<div class="rep-h"><div class="rep-t"><span class="badge"></span><span class="rep-name"></span>${acad && !closable ? (role === "nysc" ? `<span class="req-tag">Optional</span>` : `<span class="req-tag">Required</span>`) : ""}</div>${closable ? `<button type="button" class="btn ghost sm danger" data-del>${acad || key === "professional" ? "Close" : "Remove"}</button>` : ""}</div><div class="grid">${r.fields.map(x => fieldHTML(x, `${key}${n}_`)).join("")}</div>`;
+  d.innerHTML = `<div class="rep-h"><div class="rep-t"><span class="badge"></span><span class="rep-name"></span>${acad && !closable ? `<span class="req-tag">Required</span>` : ""}</div>${closable ? `<button type="button" class="btn ghost sm danger" data-del>${acad || key === "professional" ? "Close" : "Remove"}</button>` : ""}</div><div class="grid">${r.fields.map(x => fieldHTML(x, `${key}${n}_`)).join("")}</div>`;
   box.appendChild(d);
   if (acad) {
     /* Level choices follow the panel: secondary and NYSC are fixed, higher institution and extra panels offer the higher levels (extras also "Other"). */
@@ -220,8 +234,8 @@ function addRow(key, vals = {}, soft = false) {
     if (opts.length === 1) { lvl.value = opts[0]; lvl.disabled = true; vals = {...vals, level: opts[0]}; }
   }
   if (acad && "grade" in vals) vals = {...vals, grade: normGrade(vals.grade)};
+  if (role === "nysc" && !vals.nyscType && vals.nyscNo) vals = {...vals, nyscType: NYSC_TYPES[0]};   /* drafts saved before the dropdown held only a certificate number */
   Object.entries(vals).forEach(([k, v]) => { const i = d.querySelector(`[name="${k}"]`); if (i) i.value = v; });
-  if (role === "nysc") soft = true;   /* NYSC is optional (exemption): nothing is required until the officer starts filling it */
   if (soft) { d.dataset.soft = "1"; d.querySelectorAll("[required]").forEach(el => { el.dataset.softReq = "1"; }); }
   applyLevel(d); if (soft) applySoft(d); labelRows(box);
 }
@@ -236,7 +250,7 @@ function qualLinked() {
     const level = val(row, "level"); if (!level) return;
     const course = val(row, "course"), inst = val(row, "institution"), year = val(row, "year");
     /* NYSC is national service, not an academic certificate: it has its own group and its own document type. */
-    if (level === NYSC) { const no = val(row, "nyscNo"); if (!no && !year) return; out.push({value: `nysc#${i + 1}`, kind: "nysc", label: "NYSC certificate" + (no ? " \u2013 No. " + no : "") + (year ? " (" + year + ")" : "")}); return; }
+    if (level === NYSC) { const no = val(row, "nyscNo"); if (!no && !year) return; out.push({value: `nysc#${i + 1}`, kind: "nysc", label: (val(row, "nyscType") === NYSC_EXEMPT ? "NYSC exemption" : "NYSC certificate") + (no ? " \u2013 No. " + no : "") + (year ? " (" + year + ")" : "")}); return; }
     out.push({value: `academic#${i + 1}`, kind: "academic", label: "Academic: " + level + (course ? ", " + course : "") + (inst ? " \u2013 " + inst : "") + (year ? " (" + year + ")" : "")});
   });
   rows("professional").forEach((row, i) => {
@@ -251,15 +265,26 @@ function build() {
   tabs.innerHTML = SECTIONS.map((s, i) => `<button type="button" class="tab" role="tab" data-i="${i}"><span class="n">${i + 1}</span><span>${s.title}</span></button>`).join("");
   form.innerHTML = SECTIONS.map((s, i) => `<section class="panel" data-p="${i}" hidden><h2>${s.title}</h2><p class="hint">${s.hint}</p>
    ${s.review ? `<div id="summary"></div><label class="decl"><input type="checkbox" id="decl" required><span>I declare that the information I have given is true and complete. I understand that I may register only once, that duplicate registrations are not accepted, and that correcting a submitted record is slow and difficult. I also understand that false information may attract disciplinary action under the Oyo State Public Service rules.</span></label>`
-   : `${groupedFieldsHTML(s.fields)}${s.id === "personal" ? `<div id="personalDocumentUpload"></div>` : ""}${repsOf(s).map(repBlock).join("")}${s.id === "career" && CAREER_UPLOAD ? `<div id="careerDocumentUpload"></div>` : ""}${s.id === "qualifications" && QUALIFICATION_UPLOAD ? `<div id="qualificationsDocumentUpload"></div>` : ""}`}</section>`).join("");
+   : `${groupedFieldsHTML(s.fields)}${s.id === "personal" ? `<div id="personalDocumentUpload"></div>` : ""}${repsOf(s).map(repBlock).join("")}${s.id === "career" && CAREER_UPLOAD ? `<div id="careerDocumentUpload"></div>` : ""}${s.id === "qualifications" && QUALIFICATION_UPLOAD ? `<div id="qualificationsDocumentUpload"></div>` : ""}${s.id === "qualifications" && CAREER_UPLOAD ? `<div id="careerDocEcho"></div>` : ""}`}</section>`).join("");
   SECTIONS.forEach(s => repsOf(s).forEach(r => { for (let i = 0; i < r.min + (r.openExtra || 0); i++) addRow(r.key, {}, i >= r.min); }));
   window.documentUploaders = {};
   ["personal", ...(CAREER_UPLOAD ? ["career"] : []), ...(QUALIFICATION_UPLOAD ? ["qualifications"] : [])].forEach(section => {
     const uploadMount = $("#" + section + "DocumentUpload");
     if (uploadMount && window.DocumentUpload) {
-      window.documentUploaders[section] = window.DocumentUpload.mount(uploadMount, { mode: section, getLinked: section === "qualifications" ? qualLinked : null, onChange: () => { refreshTabs(); if (cur === SECTIONS.length - 1 && !$("#app").hidden) renderSummary(); } });
+      window.documentUploaders[section] = window.DocumentUpload.mount(uploadMount, { mode: section, getLinked: section === "qualifications" ? qualLinked : null, onChange: () => { renderCareerEcho(); refreshTabs(); if (cur === SECTIONS.length - 1 && !$("#app").hidden) renderSummary(); } });
     }
   });
+}
+
+/* Qualifications tab: a read-only reminder of the file already uploaded on Career Info, so the officer can check whether academic certificates are in it. */
+function renderCareerEcho() {
+  const box = $("#careerDocEcho"); if (!box) return;
+  const items = window.documentUploaders?.career?.getItems?.() || [];
+  const esc = v => String(v).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  box.innerHTML = !items.length ? "" : `<div class="document-uploader"><div class="document-uploader__heading"><strong>Already uploaded on Career Info</strong><span>For your information. Check whether your academic certificates are in this file. If they are not and you want them included, replace the file on Career Info. If not, no action is needed.</span></div>
+    <div class="document-uploader__list">${items.map(x => `<article class="document-preview"><div class="document-preview__visual">${window.DocumentUpload.pdfIcon}</div><div class="document-preview__details"><strong>${esc(x.documentName)}</strong><span>${esc(x.fileName)}</span><small><a href="${x.url}" target="_blank" rel="noopener">Open to check</a></small></div><button type="button" class="btn ghost sm" data-career>Go to Career Info</button></article>`).join("")}</div></div>`;
+  const go = box.querySelector("[data-career]");
+  if (go) go.onclick = () => goTo(SECTIONS.findIndex(s => s.id === "career"));
 }
 
 const MONTH_NAMES = window.Slip.MONTH_NAMES;
@@ -416,11 +441,13 @@ function refreshTabs() {
     if (s.review) return;
     const p = form.querySelector(`[data-p="${i}"]`);
     if (!p) return;
-    const done = [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity()) && (s.id !== "personal" || hasPhoto());
+    const done = [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity()) && (s.id !== "personal" || hasPhoto()) && (s.id !== "career" || hasCareerDoc());
     tabs.children[i].classList.toggle("ok", done);
   });
 }
 const hasPhoto = () => !!window.documentUploaders?.personal?.hasPassport?.();
+/* The merged promotion letters (Career Info) are compulsory while the uploader is on. */
+const hasCareerDoc = () => !CAREER_UPLOAD || window.documentUploaders?.career?.missingRequired?.().length === 0;
 const paintAll = () => { form.querySelectorAll("input,select,textarea").forEach(paint); refreshTabs(); };
 
 function validate(i, report = true) {
@@ -436,12 +463,15 @@ function validate(i, report = true) {
   /* The passport photograph (Personal Info) is compulsory. */
   const photoBad = i === 0 && !hasPhoto();
   if (report && i === 0) window.documentUploaders?.personal?.setRequiredError?.(photoBad, photoBad && !first);
-  if (report && (first || photoBad)) {
+  const docBad = SECTIONS[i].id === "career" && !hasCareerDoc();
+  if (report && SECTIONS[i].id === "career") window.documentUploaders?.career?.setRequiredError?.(docBad, docBad && !first);
+  if (report && (first || photoBad || docBad)) {
     if (first) first.focus();
-    toast(first && photoBad ? "Complete the highlighted fields and upload your passport photograph." : first ? "Complete the highlighted fields." : "A passport photograph is required. Please upload one before you continue.", 1);
+    const need = photoBad ? "your passport photograph" : docBad ? "your merged career documents (PDF)" : "";
+    toast(first && need ? `Complete the highlighted fields and upload ${need}.` : first ? "Complete the highlighted fields." : `Please upload ${need} before you continue.`, 1);
   }
-  tabs.children[i].classList.toggle("ok", !first && !photoBad);
-  return !first && !photoBad;
+  tabs.children[i].classList.toggle("ok", !first && !photoBad && !docBad);
+  return !first && !photoBad && !docBad;
 }
 /* Our own notice: a centred card over a dimmed page. Problems wait for OK; good news closes itself after a moment. */
 function toast(m, bad, title) {
@@ -462,7 +492,7 @@ function renderSummary() {
     return v;
   };
   const val = (x, v) => (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)) ? '<span class="rv-empty">Not provided</span>' : x.t === "textarea" ? `<span class="rv-text">${esc(fmt(x, v))}</span>` : esc(Array.isArray(v) ? v.join(", ") : fmt(x, v));
-  const NAME_FIELDS = ["surname", "firstName", "middleName"];
+  const NAME_FIELDS = ["surname", "middleName", "firstName"];
   const fullName = NAME_FIELDS.map(n => d[n]).filter(Boolean).join(" ");
 
   /* Passport photograph: the uploader hands back the local preview of the file chosen as "Passport photograph". */
@@ -506,12 +536,12 @@ function renderSummary() {
         const na = (row, x) => ((row.level === SSCE || row.level === PRIMARY) && x.sscHide) || (row.level === NYSC && x.nyscHide) || (row.level !== NYSC && x.nyscOnly);
         const ph = '<div class="qd qd-ph" aria-hidden="true"><span class="k">&nbsp;</span>&nbsp;</div>';
         /* Card titles follow the four fixed panels of the form; the higher institution card also shows the level the officer picked. Anything after the fourth is an extra qualification and is named by its own level. */
-        const CARD_TITLE = ["Primary School Certificate (FSLC)", "Secondary School Certificate", "Higher institution qualification", "NYSC"];
+        const CARD_TITLE = ["Primary School Certificate (FSLC)", "Secondary School Certificate", "Higher institution qualification", "National Service (NYSC)"];
         const items = (d[r.key] || []).map((row, idx) => ({row, idx})).filter(({row}) => rowFilled(row));
         h += `<div class="qcards"><div class="qc-cap">${cap}</div><div class="qc-list">${items.map(({row, idx}) => {
           const title = CARD_TITLE[idx] || LEVEL_NAMES[row.level] || row.level || "Additional qualification";
           const tag = idx === 2 && row.level ? `<span class="qc-tag">${esc(row.level)}</span>` : "";
-          const slots = [["institution", "Institution"], ["course", "Course"], ["grade", "Grade"], ["nyscNo", "Certificate number"]].map(([n, l]) => { const x = F(n); return na(row, x) || (n === "grade" && row.grade === NA_GRADE) ? "" : `<div class="qd"><span class="k">${l}</span>${val(x, row[n])}</div>`; }).filter(Boolean);
+          const slots = [["institution", "Institution"], ["course", "Course"], ["grade", "Grade"], ["nyscType", "Status"], ["nyscNo", "Certificate number"]].map(([n, l]) => { const x = F(n); if (!x) return ""; if (n === "nyscNo" && row.nyscType === NYSC_EXEMPT) l = "Exemption certificate number"; return na(row, x) || (n === "grade" && row.grade === NA_GRADE) ? "" : `<div class="qd"><span class="k">${l}</span>${val(x, row[n])}</div>`; }).filter(Boolean);
           while (slots.length < 3) slots.push(ph);
           return `<article class="qcard"><header class="qc-h"><span class="qnum">${idx + 1}</span><span class="qc-level">${esc(title)}</span>${tag}<span class="yr">${val(F("year"), row.year)}</span></header><div class="qc-b">${slots.join("")}</div></article>`;
         }).join("")}</div></div>`;
@@ -526,7 +556,7 @@ function renderSummary() {
   const docs = ["personal", "career", "qualifications"].flatMap(k => window.documentUploaders?.[k]?.getItems?.() || []);
   h += `<section class="rv-sec"><div class="rv-head"><h3>Uploaded documents</h3></div><div class="rv-tbl"><table class="rv rv-grid rv-docs"><caption>Uploaded documents (${docs.length})</caption>`;
   if (!docs.length) h += `<tbody><tr><td class="rv-none">No documents uploaded</td></tr></tbody>`;
-  else h += `<thead><tr><th scope="col">Preview</th><th scope="col">Category</th><th scope="col">File name</th><th scope="col">Size</th></tr></thead><tbody>${docs.map(x => `<tr><td class="d-thumb">${x.isPdf ? `<span class="rv-pdf">PDF</span>` : `<img class="rv-thumb" src="${esc(x.url)}" alt="${esc(x.documentName)} preview">`}</td><td class="d-cat">${esc(x.documentName)}</td><td class="d-file">${esc(x.fileName)}</td><td class="d-size">${kb(x.size)}</td></tr>`).join("")}</tbody>`;
+  else h += `<thead><tr><th scope="col">Preview</th><th scope="col">Category</th><th scope="col">File name</th><th scope="col">Size</th></tr></thead><tbody>${docs.map(x => `<tr><td class="d-thumb">${x.isPdf ? `${window.DocumentUpload.pdfIcon}` : `<img class="rv-thumb" src="${esc(x.url)}" alt="${esc(x.documentName)} preview">`}</td><td class="d-cat">${esc(x.documentName)}</td><td class="d-file">${esc(x.fileName)}</td><td class="d-size">${kb(x.size)}</td></tr>`).join("")}</tbody>`;
   h += `</table></div></section>`;
   $("#summary").innerHTML = h;
 }
@@ -585,34 +615,6 @@ const UPLOADED_KEY = C.DRAFT_KEY + ":up";
 const upKey = (path, f) => `${path}|${f.size}|${f.lastModified || 0}`;
 const upList = () => { try { return JSON.parse(localStorage.getItem(UPLOADED_KEY) || "[]"); } catch (e) { return []; } };
 const upMark = k => { try { const a = upList(); if (!a.includes(k)) { a.push(k); localStorage.setItem(UPLOADED_KEY, JSON.stringify(a)); } } catch (e) {} };
-/* Passport photo only: a photo over about 300KB is re-saved as a clear JPEG (long side 1000px, quality 85%) so storage lasts.
-   Smaller photos are left alone. Any failure, a timeout, or a result that is not smaller quietly keeps the original file. */
-const SHRINK_OVER = 300 * 1024, SHRINK_SIDE = 1000, SHRINK_QUALITY = 0.85;
-async function shrinkPhoto(file) {
-  try {
-    if (!file || file.size <= SHRINK_OVER || !/^image\//.test(file.type || "")) return file;
-    const work = (async () => {
-      let img, w, h, url = "";
-      try {
-        try { img = await createImageBitmap(file, {imageOrientation: "from-image"}); w = img.width; h = img.height; }
-        catch (e) { img = new Image(); url = URL.createObjectURL(file); img.src = url; await img.decode(); w = img.naturalWidth; h = img.naturalHeight; }
-        if (!(w > 0 && h > 0)) return file;
-        const scale = Math.min(1, SHRINK_SIDE / Math.max(w, h));
-        const cv = document.createElement("canvas");
-        cv.width = Math.max(1, Math.round(w * scale)); cv.height = Math.max(1, Math.round(h * scale));
-        const cx = cv.getContext("2d");
-        cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
-        cx.imageSmoothingQuality = "high";
-        cx.drawImage(img, 0, 0, cv.width, cv.height);
-        const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", SHRINK_QUALITY));
-        if (!blob || !blob.size || blob.size >= file.size) return file;
-        return new File([blob], (file.name.replace(/\.[^.]*$/, "") || "passport") + ".jpg", {type: "image/jpeg", lastModified: file.lastModified});
-      } finally { if (img && img.close) img.close(); if (url) URL.revokeObjectURL(url); }
-    })();
-    const timeout = new Promise(r => setTimeout(() => r(file), 15000));
-    return await Promise.race([work, timeout]);
-  } catch (e) { return file; }
-}
 async function supabaseSubmit(payload) {
   const url = sbUrl(), headers = {apikey: C.SUPABASE_KEY};
   busyStep(0);
@@ -622,19 +624,18 @@ async function supabaseSubmit(payload) {
   let n = 0;
   for (const section of ["personal", "career", "qualifications"]) {
     for (const item of window.documentUploaders?.[section]?.getFiles() || []) {
-      const orig = item.file, file = section === "personal" ? await shrinkPhoto(orig) : orig;
-      const ext = (file.name.split(".").pop() || "").toLowerCase();
-      const safe = file.name.replace(/[^A-Za-z0-9._-]/g, "_").slice(-80) || "file";
+      const ext = (item.file.name.split(".").pop() || "").toLowerCase();
+      const safe = item.file.name.replace(/[^A-Za-z0-9._-]/g, "_").slice(-80) || "file";
       const path = `${id}/${section}-${item.type}-${++n}-${safe}`;
-      const mime = file.type || MIME_BY_EXT[ext] || "";
-      if (upList().includes(upKey(path, orig))) { documents.push({section, type: item.type, documentName: item.documentName, fileName: orig.name, mimeType: mime, size: file.size, path}); continue; }
+      const mime = item.file.type || MIME_BY_EXT[ext] || "";
+      if (upList().includes(upKey(path, item.file))) { documents.push({section, type: item.type, documentName: item.documentName, fileName: item.file.name, mimeType: mime, size: item.file.size, path}); continue; }
       const res = await sbFetch(`${url}/storage/v1/object/officer-documents/${path}`, {
-        method: "POST", body: file,
-        headers: {...headers, "Content-Type": file.type || MIME_BY_EXT[ext] || "application/octet-stream", "x-upsert": "false"}
+        method: "POST", body: item.file,
+        headers: {...headers, "Content-Type": item.file.type || MIME_BY_EXT[ext] || "application/octet-stream", "x-upsert": "false"}
       });
-      if (!res.ok && res.status !== 409 && !(await res.clone().text()).includes("already exists")) throw new Error(`Could not upload ${orig.name}. Check the file and try again.`);
-      upMark(upKey(path, orig));
-      documents.push({section, type: item.type, documentName: item.documentName, fileName: orig.name, mimeType: file.type || MIME_BY_EXT[ext] || "", size: file.size, path});
+      if (!res.ok && res.status !== 409 && !(await res.clone().text()).includes("already exists")) throw new Error(`Could not upload ${item.file.name}. Check the file and try again.`);
+      upMark(upKey(path, item.file));
+      documents.push({section, type: item.type, documentName: item.documentName, fileName: item.file.name, mimeType: item.file.type || MIME_BY_EXT[ext] || "", size: item.file.size, path});
     }
   }
   busyStep(2);
@@ -673,7 +674,7 @@ function passportThumb() {
 }
 async function makeSlip(d, refNo, at) {
   const docs = ["personal", "career", "qualifications"].flatMap(k => window.documentUploaders?.[k]?.getItems?.() || []).map(x => ({section: x.section, category: slipDocName(x.documentName), file: x.fileName}));
-  return {ref: refNo, at, name: ["surname", "firstName", "middleName"].map(n => d[n]).filter(Boolean).join(" "), staffId: d.staffId,
+  return {ref: refNo, at, name: ["surname", "middleName", "firstName"].map(n => d[n]).filter(Boolean).join(" "), staffId: d.staffId,
     designation: d.designation, mda: d.mda, gradeLevel: d.gradeLevel, photo: await passportThumb(), docs};
 }
 const readSlip = () => { try { return JSON.parse(sessionStorage.getItem(SLIP_KEY) || "null"); } catch (e) { return null; } };
@@ -737,7 +738,7 @@ const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(
 function submissionSummary(d) {
   const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
   const files = ["personal", "career", "qualifications"].flatMap(k => window.documentUploaders?.[k]?.getItems?.() || []);
-  const name = ["surname", "firstName", "middleName"].map(n => d[n]).filter(Boolean).join(" ");
+  const name = ["surname", "middleName", "firstName"].map(n => d[n]).filter(Boolean).join(" ");
   const cnt = (a, one, many) => Array.isArray(a) && a.length ? `${a.length} ${a.length === 1 ? one : many}` : "";
   const parts = ["Personal details", "Career details", [cnt((d.academic || []).filter(rowFilled), "academic qualification", "academic qualifications"), cnt((d.professional || []).filter(r => Object.values(r).some(Boolean)), "professional membership", "professional memberships")].filter(Boolean).join(", ") || "Qualifications", "ICT skills"];
   const rows = [["Officer", name], ["Staff ID", d.staffId], ["Post", d.designation], ["MDA", d.mda], ["Record", parts.join(" · ")],
@@ -782,7 +783,7 @@ async function runSubmit() {
   const btn = $("#next"); btn.disabled = true; btn.textContent = "Submit record";
   const payload = {...collect(), submittedAt: new Date().toISOString()};
   payload.professional = payload.professional.filter(rowFilled);
-  payload.academic = payload.academic.filter(rowFilled);   /* an empty (exempted) NYSC panel is left out */
+  payload.academic = payload.academic.filter(rowFilled);   /* an unused extra panel is left out */
   showBusy(payload);
   // Convert each section's selected documents to base64 only at submission time.
   try {
@@ -832,7 +833,7 @@ function route() {
   $("#done").hidden = !finished;
 }
 /* No skipping ahead: a section can only be reached once every section before it is complete. Going back is always allowed. */
-const sectionOk = j => { const p = form.querySelector(`[data-p="${j}"]`); return !!p && [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity()) && (j !== 0 || hasPhoto()); };
+const sectionOk = j => { const p = form.querySelector(`[data-p="${j}"]`); return !!p && [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity()) && (j !== 0 || hasPhoto()) && (SECTIONS[j].id !== "career" || hasCareerDoc()); };
 const firstIncomplete = upTo => { for (let j = 0; j < Math.min(upTo, SECTIONS.length - 1); j++) if (!sectionOk(j)) return j; return -1; };
 /* Moving between tabs never touches the database: the duplicate check runs once, when the officer submits. */
 function goTo(i) {
@@ -900,6 +901,7 @@ form.addEventListener("change", e => {
   }
   if (Object.values(FOLLOW).includes(e.target.id) && !e.target.value) { e.target.dataset.manual = ""; followAll(); save(); }  /* left empty: follow the current post again */
   if (e.target.id === "stateOrigin") { fillLga(); save(); }
+  if (e.target.name === "nyscType" && e.target.closest(".rep")) { nyscLabels(e.target.closest(".rep")); refreshDocCats(); save(); }
   if (e.target.name === "level" && e.target.closest(".rep")) { applyLevel(e.target.closest(".rep")); labelRows(e.target.closest("[data-rep]")); save(); }
   paintAll();
 });
@@ -912,13 +914,14 @@ form.addEventListener("beforeinput", e => {
   const el = e.target;
   if (el.tagName !== "INPUT" || e.inputType !== "insertText" || !e.data || e.data.length !== 1) return; // multi-character input (autofill, paste) is cleaned afterwards
   if ((el.type === "number") && /\D/.test(e.data)) e.preventDefault();
-  else if (el.name === "phone" && /[^\d+]/.test(e.data)) e.preventDefault();
+  else if (el.name === "phone" && (/\D/.test(e.data) || (el.value.length >= 11 && el.selectionStart === el.selectionEnd))) e.preventDefault();
 });
 function digitsOnly(el) {
   if (el.tagName !== "INPUT") return;
-  const re = el.type === "number" ? /\D/g : el.name === "phone" ? /[^\d+]/g : null;
-  if (!re) return;
-  let v = el.value.replace(re, "");
+  if (el.type !== "number" && el.name !== "phone") return;
+  let v = el.value.replace(/\D/g, "");
+  /* Phone: 11 digits. A pasted or auto-filled +234 number is turned into the 0 form before cutting. */
+  if (el.name === "phone") v = v.replace(/^234(?=\d{10}$)/, "0").slice(0, 11);
   if (v !== el.value) el.value = v;
 }
 form.addEventListener("input", e => digitsOnly(e.target), true);

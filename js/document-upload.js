@@ -9,20 +9,16 @@
     personal: [
       ["passport", "Passport photograph"]
     ],
-    career: [
-      ["appointment", "Letter of first appointment"], ["confirmation", "Letter of confirmation"],
-      ["promotion", "Last promotion letter"], ["conversion", "Conversion / Transfer Letter"],
-      ["posting", "Current or previous posting letter"], ["other", "Other supporting document"]
-    ],
+    career: [["promotion", "Career documents (merged)"]],
     qualifications: [
       ["academic", "Academic certificate / result"],
       ["professional", "Professional membership certificate"],
-      ["nysc", "NYSC certificate"], ["training", "Training certificate"], ["other", "Other qualification document"]
+      ["nysc", "NYSC certificate / exemption"], ["training", "Training certificate"], ["other", "Other qualification document"]
     ]
   };
   const SECTION_COPY = {
     personal: ["Passport upload", "A passport photograph is required."],
-    career: ["Career supporting documents (optional)", "Attach documents that support appointment, confirmation, promotion, posting and other career details."],
+    career: ["Career supporting documents (required)", "Merge your promotion letters and other career documents (appointment, confirmation and so on) into one PDF, then upload that single file. If you have never been promoted, include your other career documents."],
     qualifications: ["Qualification documents (optional)", "Attach certificates and other documents supporting your academic, professional and training qualifications. In the category list, pick the qualification you entered above that each document belongs to."]
   };
   const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -56,20 +52,25 @@
   const allFiles = () => withStore("readonly", s => s.getAll());
   const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
 
+  /* A PDF file icon, drawn in the page so it needs no image file. */
+  const PDF_ICON = '<svg class="pdf-icon" viewBox="0 0 48 58" role="img" aria-label="PDF document"><path d="M5 1h27l15 15v38a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3z" fill="#fff" stroke="#c9c2c4" stroke-width="1.5"/><path d="M32 1v12a3 3 0 0 0 3 3h12z" fill="#e6dfe1"/><rect x="0" y="30" width="40" height="18" rx="3" fill="#c62828"/><text x="20" y="43.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="12.5" font-weight="700" fill="#fff">PDF</text></svg>';
+
   window.DocumentUpload = {
+    pdfIcon: PDF_ICON,
     mount(container, options = {}) {
       const state = [];
       const mode = options.mode || "career";
       const TYPES = CATEGORY_SETS[mode] || CATEGORY_SETS.career;
       const copy = SECTION_COPY[mode] || SECTION_COPY.career;
-      const maxBytes = options.maxBytes || (mode === "personal" ? 2 : 5) * 1024 * 1024;
-      const maxLabel = maxBytes / 1048576 + "MB";
+      const maxBytes = options.maxBytes || (mode === "career" ? 15 : 5) * 1024 * 1024;
       /* Categories that must be attached before the section counts as complete (the passport photograph, on the Personal tab). */
-      const REQUIRED = options.required || (mode === "personal" ? ["passport"] : []);
-      const IMAGE_ONLY = options.imageOnly || REQUIRED;
+      const REQUIRED = options.required || (mode === "personal" ? ["passport"] : mode === "career" ? ["promotion"] : []);
+      const IMAGE_ONLY = options.imageOnly || (mode === "personal" ? REQUIRED : []);
       /* Personal tab: one passport photograph only. No category list, image files only, nothing else can be attached. */
       const single = mode === "personal";
-      const ACCEPT_HERE = single ? IMAGE_EXTS.join(",") : ACCEPT;
+      /* Career tab: one PDF only (the promotion letters, already merged by the officer). */
+      const onePdf = mode === "career", fixed = single ? "passport" : onePdf ? "promotion" : "";
+      const ACCEPT_HERE = single ? IMAGE_EXTS.join(",") : onePdf ? ".pdf" : ACCEPT;
       const isPdf = f => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf");
       /* The category list. Where the form can describe the officer's own entries (options.getLinked, used on Qualifications), those are offered first
          so each document is linked to a qualification they entered; the generic categories follow, minus any the entries already cover. */
@@ -78,7 +79,7 @@
       function categoryHTML() {
         const L = safeLinked();
         if (!L.length) return TYPES.map(plainOpt).join("");
-        const groups = [["academic", "Your academic qualifications"], ["nysc", "Your NYSC certificate"], ["professional", "Your professional memberships"]];
+        const groups = [["academic", "Your academic qualifications"], ["nysc", "Your National Service (NYSC)"], ["professional", "Your professional memberships"]];
         let h = groups.map(([k, g]) => { const rows = L.filter(x => x.kind === k); return rows.length ? `<optgroup label="${g}">${rows.map(x => `<option value="${esc(x.value)}" data-kind="${k}" data-label="${esc(x.label)}">${esc(x.label)}</option>`).join("")}</optgroup>` : ""; }).join("");
         const rest = TYPES.filter(([v]) => !L.some(x => x.kind === v));
         if (rest.length) h += `<optgroup label="Other documents">${rest.map(plainOpt).join("")}</optgroup>`;
@@ -89,7 +90,7 @@
         <div class="document-uploader">
           <div class="document-uploader__heading">
             <strong>${copy[0]}</strong>
-            <span>${copy[1]}${single ? "" : " You can attach more than one document."}</span>
+            <span>${copy[1]}${single || onePdf ? "" : " You can attach more than one document."}</span>
           </div>
           ${single ? `<span class="passport-guide__title">Photo guide</span>
           <ul class="passport-guide">
@@ -97,19 +98,19 @@
             <li>Plain white or light background</li>
             <li>Even lighting, no shadows on your face</li>
             <li>No sunglasses, caps or filters</li>
-          </ul>` : `<small class="document-uploader__help">Accepted formats: PDF, JPG, JPEG, PNG, WEBP, AVIF, GIF, BMP and TIFF. Maximum 5MB per file. Uploads are optional.</small>`}
+          </ul>` : onePdf ? `<small class="document-uploader__help">PDF only, one file, maximum 15MB.</small>` : `<small class="document-uploader__help">Accepted formats: PDF, JPG, JPEG, PNG, WEBP, AVIF, GIF, BMP and TIFF. Maximum 5MB per file. Uploads are optional.</small>`}
           <div class="document-uploader__error" data-doc-error role="alert"></div>
           <div class="document-uploader__list" data-doc-list></div>
           <div class="document-uploader__add" data-doc-add style="display:none;margin-top:12px">
             <button type="button" class="btn ghost sm" data-doc-add-btn>+ Add another document</button>
           </div>
           <div class="document-uploader__controls${single ? " is-single" : ""}" data-doc-controls>
-            <label class="document-uploader__type"${single ? ' style="display:none"' : ""}><span>Document category</span>
+            <label class="document-uploader__type"${fixed ? ' style="display:none"' : ""}><span>Document category</span>
               <select data-doc-type><option value="">Select document category</option>
                 ${lastCats}
               </select>
             </label>
-            <label class="document-uploader__choose"${single ? ' style="display:none"' : ""}><span>${single ? "Select passport photograph (image)" : "Select image or PDF"}</span>
+            <label class="document-uploader__choose"${single ? ' style="display:none"' : ""}><span>${single ? "Select passport photograph (image)" : onePdf ? "Select PDF" : "Select image or PDF"}</span>
               <input data-doc-file type="file" accept="${ACCEPT_HERE}" disabled>
             </label>
             <button type="button" class="btn ghost sm" data-doc-cancel style="display:none">Cancel</button>
@@ -117,7 +118,7 @@
               <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="M7.5 9.5 12 5l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
               <strong>Drag and drop your passport photograph here</strong>
               <span>or <u>click to browse</u> your files</span>
-              <small>One image, JPG, PNG, WEBP and similar, up to 2MB</small>
+              <small>One image, JPG, PNG, WEBP and similar, up to 5MB</small>
             </div>
             <div class="passport-camera"><span>On a phone or laptop with a camera?</span>
               <button type="button" class="btn ghost sm" data-cam>Take a photo with your camera</button>
@@ -133,7 +134,7 @@
       const addBtn = container.querySelector("[data-doc-add-btn]");
       const controls = container.querySelector("[data-doc-controls]");
       const cancelBtn = container.querySelector("[data-doc-cancel]");
-      if (single) { typeSelect.value = "passport"; fileInput.disabled = false; }
+      if (fixed) { typeSelect.value = fixed; fileInput.disabled = false; }
       const drop = container.querySelector("[data-drop]"), camBtn = container.querySelector("[data-cam]"), camInput = container.querySelector("[data-doc-camera]");
       /* Rebuild the list when the officer's entries changed; keeps the current choice when it still exists. */
       function refreshCategories() {
@@ -148,18 +149,18 @@
       function syncAdd() {
         const has = state.length > 0;
         if (!has) adding = false;
-        addWrap.style.display = has && !adding && !single ? "" : "none";
-        controls.style.display = !has || (adding && !single) ? "" : "none";
+        addWrap.style.display = has && !adding && !fixed ? "" : "none";
+        controls.style.display = !has || (adding && !fixed) ? "" : "none";
         cancelBtn.style.display = has && adding ? "" : "none";
       }
-      function closeAdd() { adding = false; typeSelect.value = single ? "passport" : ""; fileInput.value = ""; fileInput.disabled = !single; syncAdd(); }
+      function closeAdd() { adding = false; typeSelect.value = fixed; fileInput.value = ""; fileInput.disabled = !fixed; syncAdd(); }
       const labelFor = key => (TYPES.find(x => x[0] === key) || [key, "Supporting document"])[1];
 
       const notify = () => { try { options.onChange && options.onChange(); } catch (e) {} };
       function render() {
         list.innerHTML = state.map((item,index) => {
           const preview = item.file.type === "application/pdf" || item.file.name.toLowerCase().endsWith(".pdf")
-            ? `<div class="document-preview__pdf"><span>PDF</span><small>${esc(item.file.name)}</small></div>`
+            ? PDF_ICON
             : `<img src="${item.url}" alt="${esc(item.label)} preview">`;
           return `<article class="document-preview">
             <div class="document-preview__visual">${preview}</div>
@@ -189,14 +190,17 @@
         if (IMAGE_ONLY.includes(kind) && isPdf(file)) {
           error.textContent = "The " + labelFor(kind).toLowerCase() + " must be an image (JPG, PNG, WEBP and similar), not a PDF."; fileInput.value = ""; return;
         }
+        if (onePdf && !isPdf(file)) {
+          error.textContent = "Please upload a PDF document, not an image or other file."; fileInput.value = ""; return;
+        }
         if (file.size > maxBytes) {
-          error.textContent = mode === "personal" ? "This photo is larger than " + maxLabel + ". Please resize or compress it, then try again." : "This file is larger than " + maxLabel + ". Please choose a smaller file."; fileInput.value = ""; return;
+          error.textContent = `This file is larger than ${maxBytes / 1024 / 1024}MB. Please choose a smaller file.`; fileInput.value = ""; return;
         }
         const item = {id:newId(), kind, label:chosenLabel, file, url:URL.createObjectURL(file)};
         state.push(item);
         putFile({id:item.id, section:mode, kind, label:chosenLabel, name:file.name, type:file.type, blob:file, savedAt:Date.now()})
           .catch(() => { error.textContent = "This file is attached, but could not be kept after a page refresh."; });
-        adding = false; typeSelect.value = single ? "passport" : ""; fileInput.disabled = !single;
+        adding = false; typeSelect.value = fixed; fileInput.disabled = !fixed;
         render(); fileInput.value = ""; notify();
       }
       if (single) {
@@ -227,7 +231,7 @@
           const cutoff = Date.now() - KEEP_MS;
           const mine = (await allFiles()).filter(r => r.section === mode).sort((a, b) => a.savedAt - b.savedAt);
           for (const r of mine) {
-            if (r.savedAt < cutoff || (single && r.kind !== "passport")) { delFile(r.id).catch(() => {}); continue; }
+            if (r.savedAt < cutoff || (fixed && (r.kind !== fixed || state.length)) || (onePdf && !/\.pdf$/i.test(r.name) && r.type !== "application/pdf")) { delFile(r.id).catch(() => {}); continue; }
             const file = new File([r.blob], r.name, {type: r.type});
             state.push({id:r.id, kind:r.kind, label:r.label || labelFor(r.kind), file, url:URL.createObjectURL(file)});
           }
@@ -240,7 +244,7 @@
         hasPassport: () => state.some(x => x.kind === "passport" && !isPdf(x.file)),
         missingRequired: () => REQUIRED.filter(k => !state.some(x => x.kind === k && !(IMAGE_ONLY.includes(k) && isPdf(x.file)))).map(labelFor),
         setRequiredError: (show, scroll) => {
-          error.textContent = show ? "A passport photograph is required. Attach an image (not a PDF)." : "";
+          error.textContent = show ? (onePdf ? "Upload your merged career documents (PDF)." : "A passport photograph is required. Attach an image (not a PDF).") : "";
           if (show && scroll) container.scrollIntoView({behavior: "smooth", block: "center"});
         },
         getFiles: () => state.map(x => ({section:mode, type:x.kind, documentName:x.label, file:x.file})),
