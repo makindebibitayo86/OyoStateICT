@@ -92,7 +92,7 @@ footer.site{margin-top:auto;background:linear-gradient(0deg,#4a1220 0%,#5e1927 1
 .tab.locked:not([aria-selected=true]) .n{border-color:#d8c6ca;color:#9c868b}
 .tab:focus-visible{outline:3px solid var(--wine);outline-offset:-5px}
 .tab[aria-selected=true]:focus-visible{outline-color:var(--gold-l)}
-@media(max-width:760px){.tabs{overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.tab{flex:0 0 auto;padding:14px 16px}}
+@media(max-width:760px){.tabs{overflow-x:auto}.tab{flex:0 0 auto;padding:14px 16px}}
 @media(prefers-reduced-motion:reduce){.tab,.tab .n{transition:none!important}}
 
 .links{display:flex;gap:30px;margin:0 0 0 auto}
@@ -183,7 +183,6 @@ input.ok:focus,select.ok:focus,textarea.ok:focus{border-color:var(--wine)}
 .rv-photo img{object-fit:cover;box-shadow:0 0 0 1px rgba(74,18,32,.12),0 8px 16px -8px rgba(74,18,32,.4)}
 .rv-photo-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;border:1px dashed var(--line);color:var(--muted);font-size:.78rem;line-height:1.3}
 .rv-photo-empty b{color:var(--wine);font-size:.9rem}
-.rv-photo figcaption{margin-top:9px;font-size:.78rem;color:var(--muted);font-weight:500}
 .rv-id{min-width:0;display:flex;flex-direction:column;gap:10px}
 .rv-id p{margin:0}
 .rv-eyebrow{line-height:1.25;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--wine)}
@@ -294,7 +293,8 @@ body:has(dialog[open]){overflow:hidden}
 .passport-drop span{font-size:.92rem;color:var(--muted)}
 .passport-drop u{color:var(--wine);font-weight:600}
 .passport-drop small{font-size:.8rem;color:var(--muted);margin-top:4px}
-.passport-drop:hover,.passport-drop:focus-visible{border-color:var(--wine);background:var(--tint);outline:none}
+.passport-drop:focus-visible{border-color:var(--wine);background:var(--tint);outline:none}
+@media (hover:hover) and (pointer:fine){.passport-drop:hover{border-color:var(--wine);background:var(--tint)}}
 .passport-drop.is-over{border-color:var(--wine);border-style:solid;background:#f3e3e7}
 .passport-camera{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:.86rem;color:var(--muted)}
 
@@ -414,3 +414,112 @@ nav.site.solo .navlink{white-space:nowrap}
 @media(max-width:640px){.qc-b{grid-template-columns:minmax(0,1fr) 76px;gap:8px 12px;padding:10px 14px}.qd-ph{display:none}.qd:nth-child(n+3){grid-column:1/-1}.qc-h{padding:9px 14px}}
 /* Phones: no level pill on the review cards. */
 @media(max-width:640px){.qc-tag{display:none}}
+
+/* Passport upload stage. The empty panel (drop box + camera) and the photo card sit in the SAME grid cell, so the cell is always as tall as the taller one and the area never changes size: before, while loading and after a photo is attached. Switching crossfades (opacity + a small scale + 2px blur, transform/opacity only): 220ms in, 140ms out, strong ease-out. Transitions only run once .is-live is set, so a restored draft appears at once. */
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1)}
+.pp-stage{display:grid;min-height:290px}
+.pp-stage>*{grid-area:1/1;min-width:0}
+.pp-stage>.document-uploader__controls{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.pp-stage>.document-uploader__list{display:flex;margin:0}
+.pp-stage[data-state="empty"]>.document-uploader__list,.pp-stage[data-state="filled"]>.document-uploader__controls{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.97);filter:blur(2px)}
+.pp-stage.is-live>.document-uploader__controls,.pp-stage.is-live>.document-uploader__list{transition:opacity 220ms var(--ease-out),transform 220ms var(--ease-out),filter 220ms var(--ease-out)}
+.pp-stage.is-live[data-state="empty"]>.document-uploader__list,.pp-stage.is-live[data-state="filled"]>.document-uploader__controls{transition:opacity 140ms var(--ease-out),transform 140ms var(--ease-out),filter 140ms var(--ease-out),visibility 0s linear 140ms}
+.pp-stage .passport-drop{flex:1 1 auto;min-height:190px}
+.pp-stage .passport-camera{flex:0 0 auto;min-height:38px}
+/* Controls: no tap flash, no text selection on long press, no double-tap delay, press feedback. */
+.pp-stage .btn,.pp-stage .passport-drop{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.pp-stage .btn{transition:transform 160ms var(--ease-out),background-color 160ms ease}
+.pp-stage .btn:active{transform:scale(.97)}
+@media (hover:none){.pp-stage .btn.ghost:hover{background:none}}
+
+/* Photo card: photo on the left, status, file and the two buttons together beside it. */
+.pp-stage .document-preview--photo{flex:1;gap:32px;padding:18px 28px 18px 18px;border-radius:10px;align-items:center}
+.pp-stage .document-preview--photo .document-preview__visual{width:180px;height:232px;flex:0 0 180px;border-radius:8px}
+.pp-stage .document-preview--photo .document-preview__visual img{object-fit:cover;opacity:0;transform:scale(1.03);transition:opacity 240ms var(--ease-out),transform 240ms var(--ease-out)}
+.pp-stage .document-preview--photo .document-preview__visual img.is-loaded{opacity:1;transform:none}
+.pp-stage .document-preview--photo .document-preview__details{gap:8px;align-items:flex-start;overflow:visible}
+.pp-stage .document-preview__details strong{font-size:1.05rem;line-height:1.3;letter-spacing:-.01em}
+.pp-stage .document-preview__details .pp-status{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;font-weight:600;color:#2e7d32}
+.pp-stage .document-preview__details .pp-status svg{flex:none}
+.pp-stage .document-preview__details .document-preview__file,.pp-stage .document-preview__details small{font-size:.92rem;color:var(--ink)}
+.pp-stage .document-preview__details small{color:var(--muted)}
+.pp-stage .document-preview__file{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:0}
+.document-preview__actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;flex:0 0 auto}
+.pp-stage .document-preview__actions{width:max-content;max-width:100%;margin-top:0}
+.pp-stage .document-preview__actions .btn{width:100%;margin:0;justify-content:center;text-align:center;min-width:0;min-height:42px;padding-left:8px;padding-right:8px}
+/* Only the title sets the column width. The file name, size line and the button pair are width:0 + min-width:100%, so they fill that width but can never widen it: the left edge of Replace and the right edge of Remove line up with the left and right of "Passport photograph". The buttons are equal 50/50 halves. */
+.pp-stage .document-preview--photo .document-preview__details{flex:0 1 auto;width:max-content;min-width:0;max-width:min(100%,264px)}
+.pp-stage .document-preview__actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pp-stage .document-preview--photo .document-preview__actions,.pp-stage .document-preview--photo .document-preview__file,.pp-stage .document-preview--photo .document-preview__details small{width:0;min-width:100%}
+.pp-stage .document-preview--photo .document-preview__details small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Size line: "61 KB | (tick) Ready to submit". A thin divider between the size and a green tick + status. */
+.pp-stage .document-preview--photo .pp-meta{display:flex;align-items:center;gap:7px;font-size:.82rem}
+.pp-stage .pp-meta .pp-sep{flex:none;width:1px;height:13px;background:var(--line,#e5d3d7)}
+.pp-stage .pp-meta .pp-ok{display:inline-flex;align-items:center;gap:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:inherit;font-weight:600;color:#2e7d32}
+.pp-stage .pp-meta .pp-ok svg{flex:none;width:13px;height:13px}
+/* A long file name wraps to a second line (the ending, e.g. .jpeg, stays visible) instead of widening the column. */
+.pp-stage .document-preview--photo .document-preview__file{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;line-height:1.3}
+/* Every line in the details column (title, status, file, size, buttons) sits the same 10px apart; the small tags have no extra margin. */
+.pp-stage .document-preview__details small{margin:0;line-height:1.3;font-size:.86rem}
+/* Same rhythm top to bottom: 8px between rows; the buttons get 4px more air so they read as a separate group without breaking the pattern. */
+.pp-stage .document-preview--photo .document-preview__actions{margin-top:4px;gap:12px}
+.pp-stage .document-preview__actions .btn{font-weight:600;border-radius:8px}
+
+/* Phones: same stage, stacked card. Camera button is full width and its label is dropped (the button says it). */
+@media(max-width:640px){
+.pp-stage{min-height:0}
+.pp-stage .document-preview--photo{flex-direction:column;justify-content:center;gap:10px;padding:14px;text-align:center}
+.pp-stage .document-preview--photo .document-preview__visual{width:150px;height:193px;flex:0 0 auto}
+.pp-stage .document-preview--photo .document-preview__details{align-items:center;width:100%;flex:0 0 auto}
+.pp-stage .document-preview__file{display:none}
+.pp-stage .document-preview__actions{width:100%;max-width:none;margin-top:0}
+.pp-stage .document-preview--photo .document-preview__details{width:100%;min-width:0;max-width:none}
+.pp-stage .document-preview--photo .pp-meta{justify-content:center}
+.pp-stage .document-preview--photo .document-preview__actions,.pp-stage .document-preview--photo .document-preview__details small{width:100%;min-width:0}
+.pp-stage .document-preview__actions .btn{min-height:44px}
+.pp-stage .passport-camera span{display:none}
+.pp-stage .passport-camera .btn{width:100%;min-height:44px}
+}
+
+/* Career PDF stage: same behaviour as the passport stage (drop box and finished card share one spot, so the area never changes size). A PDF tile replaces the photo, there is no camera row, and the drop box is as tall as the card. */
+.pp-stage--pdf{min-height:200px}
+.pp-stage--pdf .passport-drop{min-height:200px}
+.pp-stage .document-preview--pdf .document-preview__visual{width:132px;height:164px;flex:0 0 132px}
+.pp-stage .document-preview--pdf .pdf-icon{width:72px;height:auto}
+.pp-stage .document-preview--pdf{gap:28px}
+/* Career PDF card: the size line ("6.6 MB | tick Ready to submit") sets the column width, and Replace + Remove run end to end under exactly that line. The title and file name fill that width without widening it. */
+.pp-stage .document-preview--pdf .document-preview__details small{width:auto;min-width:0}
+.pp-stage .document-preview--pdf .document-preview__details strong{width:0;min-width:100%;white-space:nowrap;overflow:visible}
+.pp-stage .document-preview--pdf .document-preview__details .document-preview__file{white-space:nowrap;overflow:visible;text-overflow:clip}
+@media(max-width:640px){
+.pp-stage--pdf{min-height:0}
+.pp-stage .document-preview--pdf .document-preview__visual{width:110px;height:136px;flex:0 0 auto}
+.pp-stage .document-preview--pdf .pdf-icon{width:58px}
+}
+
+/* Reduced motion: the site-wide rule near the top already turns every transition off, so the panels simply swap. Only the press scale needs its own line. */
+@media (prefers-reduced-motion:reduce){.pp-stage .btn:active{transform:none}}
+
+/* Qualifications tab: the reminder of the Career Info file uses the same finished-upload card as the Personal and Career tabs (larger PDF tile, size and tick line, two equal buttons). */
+.career-echo .document-uploader__list{margin-top:0}
+.career-echo .document-preview--pdf{gap:28px;padding:18px 28px 18px 18px;border-radius:10px}
+.career-echo .document-preview--pdf .document-preview__visual{width:132px;height:164px;flex:0 0 132px;border-radius:8px}
+.career-echo .document-preview--pdf .pdf-icon{width:72px;height:auto}
+.career-echo .document-preview__details{overflow:visible;gap:8px;align-items:flex-start}
+.career-echo .document-preview__details strong{font-size:1.05rem;line-height:1.3;letter-spacing:-.01em}
+.career-echo .document-preview__file{font-size:.92rem;color:var(--ink);overflow-wrap:anywhere}
+.career-echo .pp-meta{display:flex;align-items:center;gap:7px;margin:0;font-size:.82rem;color:var(--muted)}
+.career-echo .pp-sep{flex:none;width:1px;height:13px;background:var(--line,#e5d3d7)}
+.career-echo .pp-ok{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:#2e7d32}
+.career-echo .pp-ok svg{flex:none}
+.career-echo .document-preview__actions{display:grid;grid-template-columns:auto auto;gap:12px;margin-top:4px}
+.career-echo .document-preview__actions .btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;font-weight:600;border-radius:8px;text-decoration:none;white-space:nowrap}
+@media(max-width:640px){
+.career-echo .document-preview--pdf{padding:14px;gap:10px}
+.career-echo .document-preview--pdf .document-preview__visual{width:110px;height:136px;flex:0 0 auto}
+.career-echo .document-preview--pdf .pdf-icon{width:58px}
+.career-echo .document-preview__details{align-items:center}
+.career-echo .pp-meta{justify-content:center}
+.career-echo .document-preview__actions{grid-template-columns:1fr;width:100%}
+.career-echo .document-preview__actions .btn{min-height:44px}
+}

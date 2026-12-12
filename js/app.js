@@ -281,8 +281,10 @@ function renderCareerEcho() {
   const box = $("#careerDocEcho"); if (!box) return;
   const items = window.documentUploaders?.career?.getItems?.() || [];
   const esc = v => String(v).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-  box.innerHTML = !items.length ? "" : `<div class="document-uploader"><div class="document-uploader__heading"><strong>Already uploaded on Career Info</strong><span>For your information. Check whether your academic certificates are in this file. If they are not and you want them included, replace the file on Career Info. If not, no action is needed.</span></div>
-    <div class="document-uploader__list">${items.map(x => `<article class="document-preview"><div class="document-preview__visual">${window.DocumentUpload.pdfIcon}</div><div class="document-preview__details"><strong>${esc(x.documentName)}</strong><span>${esc(x.fileName)}</span><small><a href="${x.url}" target="_blank" rel="noopener">Open to check</a></small></div><button type="button" class="btn ghost sm" data-career>Go to Career Info</button></article>`).join("")}</div></div>`;
+  const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  const tick = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor" stroke="none"/><path d="M4.8 8.3l2 2 4.2-4.4" stroke="#fff"/></svg>`;
+  box.innerHTML = !items.length ? "" : `<div class="document-uploader career-echo"><div class="document-uploader__heading"><strong>Already uploaded on Career Info</strong><span>For your information. Check whether your academic certificates are in this file. If they are not, replace the file on Career Info. Otherwise no action is needed.</span></div>
+    <div class="document-uploader__list">${items.map(x => `<article class="document-preview document-preview--photo document-preview--pdf"><div class="document-preview__visual">${window.DocumentUpload.pdfIcon}</div><div class="document-preview__details"><strong>${esc(x.documentName)}</strong><span class="document-preview__file" title="${esc(x.fileName)}">${esc(x.fileName)}</span><small class="pp-meta">${kb(x.size)}<i class="pp-sep" aria-hidden="true"></i><span class="pp-ok">${tick}Uploaded</span></small><div class="document-preview__actions"><a class="btn ghost sm" href="${x.url}" target="_blank" rel="noopener">Open to check</a><button type="button" class="btn ghost sm" data-career>Go to Career Info</button></div></div></article>`).join("")}</div></div>`;
   const go = box.querySelector("[data-career]");
   if (go) go.onclick = () => goTo(SECTIONS.findIndex(s => s.id === "career"));
 }
@@ -510,7 +512,7 @@ function renderSummary() {
   const photo = window.documentUploaders?.personal?.getPreviewUrl?.("passport") || "";
 
   let h = `<p class="warnbox"><b>Check everything before you submit.</b> You can register only once, duplicate registrations are not accepted, and correcting a submitted record is slow. Use Edit beside any section to fix it now.</p><div class="rv-top">
-    <figure class="rv-photo">${photo ? `<img src="${esc(photo)}" alt="Passport photograph">` : `<div class="rv-photo-empty"><b>No photo</b><span>Upload your passport photograph on the Personal Info tab</span></div>`}<figcaption>Passport photograph</figcaption></figure>
+    <figure class="rv-photo">${photo ? `<img src="${esc(photo)}" alt="Passport photograph">` : `<div class="rv-photo-empty"><b>No photo</b><span>Upload your passport photograph on the Personal Info tab</span></div>`}</figure>
     <div class="rv-id"><p class="rv-eyebrow">Officer</p><p class="rv-name">${fullName ? esc(fullName) : '<span class="rv-empty">Name not provided</span>'}</p>
       ${d.designation ? `<p class="rv-role">${esc(d.designation)}</p>` : ""}${d.mda ? `<p class="rv-mda">${esc(d.mda)}</p>` : ""}
       ${d.staffId ? `<p class="rv-sid">${esc(d.staffId)}</p>` : ""}</div></div>`;
