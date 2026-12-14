@@ -82,7 +82,7 @@ const SECTIONS = [
   f("expectedRetirement","Expected date of retirement","date",{req:R,hint:"A suggested date is calculated from date of birth and first appointment. Confirm it against your applicable service rules.",group:"Retirement and official contact"}),
   f("officialEmail","Official email address","email",{req:R,hint:"Your government email address.",group:"Retirement and official contact"})
  ]},
- {id: "qualifications", title: "Qualifications", hint: "Primary school, secondary school and higher institution (tertiary) are required. National Service (NYSC) is required too: choose NYSC Certificate or NYSC Exemption, then give its number and year. Add any other qualification with the button below, and use Close on any panel you added but do not want to supply right now. Enter the year awarded.", fields: [],
+ {id: "qualifications", title: "Qualifications", hint: "Complete the four required panels. Extra qualifications are optional.", fields: [],
   repeat: {key: "academic", title: "Academic qualifications", btn: "Add another qualification (optional)", min: 4, fields: [
    f("level","Qualification","select",{req:R,opts:["Primary / FSLC","SSCE / WAEC / NECO","OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD","NYSC","Other"]}),
    f("course","Course / Discipline","text",{req:R,sscHide:R,nyscHide:R}), f("institution","Institution","text",{req:R,nyscHide:R}),
@@ -144,7 +144,7 @@ function groupedFieldsHTML(fields) {
 }
 
 function repBlock(r) {
-  return `${r.min ? "" : '<div role="separator" style="height:4px;margin:44px 0 28px;border-radius:2px;background:#c4962a"></div>'}<h3 ${r.min ? 'style="margin:24px 0 10px"' : 'style="margin:0 0 12px"'}>${r.title}${r.min ? "" : " (optional)"}</h3><div data-rep="${r.key}"></div>
+  return `${r.min ? "" : '<div role="separator" style="height:4px;margin:44px 0 28px;border-radius:2px;background:#c4962a"></div>'}<h3 ${r.min ? 'class="rep-title" style="margin:24px 0 10px"' : 'style="margin:0 0 12px"'}>${r.title}${r.min ? "" : " (optional)"}${r.key === "academic" ? '<span class="prog" id="acadProg" aria-live="polite"></span>' : ""}</h3><div data-rep="${r.key}"></div>
   <button type="button" class="btn ghost sm" data-add="${r.key}">+ ${r.btn}</button>`;
 }
 /* Per row: SSCE / WAEC / NECO hides Course and Grade. NYSC has no discipline or institution, so it hides Course, Institution and Grade
@@ -224,7 +224,7 @@ function addRow(key, vals = {}, soft = false) {
   const d = document.createElement("div"); d.className = "rep";
   const closable = n > r.min, acad = key === "academic", role = acad ? (ACAD_ROLES[n - 1] || "extra") : "";
   if (acad) d.dataset.role = role;
-  d.innerHTML = `<div class="rep-h"><div class="rep-t"><span class="badge"></span><span class="rep-name"></span>${acad && !closable ? `<span class="req-tag">Required</span>` : ""}</div>${closable ? `<button type="button" class="btn ghost sm danger" data-del>${acad || key === "professional" ? "Close" : "Remove"}</button>` : ""}</div><div class="grid">${r.fields.map(x => fieldHTML(x, `${key}${n}_`)).join("")}</div>`;
+  d.innerHTML = `<div class="rep-h"><div class="rep-t"><span class="badge"></span><span class="rep-name"></span>${acad && !closable ? `<span class="req-tag">Required</span>` : ""}</div>${closable ? `<button type="button" class="btn ghost sm danger" data-del>${acad || key === "professional" ? "Close" : "Remove"}</button>` : ""}</div>${role === "nysc" ? `<p class="rep-help">Choose NYSC Certificate or NYSC Exemption, then type the number printed on it.</p>` : ""}<div class="grid">${r.fields.map(x => fieldHTML(x, `${key}${n}_`)).join("")}</div>`;
   box.appendChild(d);
   if (acad) {
     /* Level choices follow the panel: secondary and NYSC are fixed, higher institution and extra panels offer the higher levels (extras also "Other"). */
@@ -238,6 +238,17 @@ function addRow(key, vals = {}, soft = false) {
   Object.entries(vals).forEach(([k, v]) => { const i = d.querySelector(`[name="${k}"]`); if (i) i.value = v; });
   if (soft) { d.dataset.soft = "1"; d.querySelectorAll("[required]").forEach(el => { el.dataset.softReq = "1"; }); }
   applyLevel(d); if (soft) applySoft(d); labelRows(box);
+  if (acad) acadProgress();
+}
+/* Progress pill beside "Academic qualifications": how many of the four required panels have every required box filled and valid.
+   Red until all four are complete, then green. Hidden (disabled) boxes are skipped, as the form's own validation skips them. */
+function acadProgress() {
+  const pill = $("#acadProg"); if (!pill) return;
+  const total = ACAD_ROLES.length, rows = [...document.querySelectorAll('[data-rep="academic"] .rep')].slice(0, total);
+  const n = rows.filter(row => [...row.querySelectorAll("input,select,textarea")].every(el => el.disabled || !el.required || (el.value.trim() !== "" && el.checkValidity()))).length;
+  const text = `${n}/${total}`, label = `${n} of ${total} required panels complete`;
+  if (pill.textContent !== text) pill.textContent = text;
+  pill.setAttribute("aria-label", label); pill.title = label; pill.classList.toggle("is-full", n === total);
 }
 
 /* The officer's own academic qualifications and professional memberships, described for the Qualifications uploader's category list,
@@ -460,7 +471,7 @@ function refreshTabs() {
 const hasPhoto = () => !!window.documentUploaders?.personal?.hasPassport?.();
 /* The merged promotion letters (Career Info) are compulsory while the uploader is on. */
 const hasCareerDoc = () => !CAREER_UPLOAD || window.documentUploaders?.career?.missingRequired?.().length === 0;
-const paintAll = () => { form.querySelectorAll("input,select,textarea").forEach(paint); refreshTabs(); };
+const paintAll = () => { form.querySelectorAll("input,select,textarea").forEach(paint); refreshTabs(); acadProgress(); };
 
 function validate(i, report = true) {
   const p = form.querySelector(`[data-p="${i}"]`);
@@ -491,7 +502,8 @@ function toast(m, bad, title) {
   const d = $("#msgDlg"); if (!d) return;
   $("#msgTitle").textContent = title || (bad ? "Please check" : "Done");
   $("#msgText").textContent = m;
-  $("#msgCard").classList.toggle("bad", !!bad);
+  $("#msgCard").classList.toggle("bad", !!bad); $("#msgCard").classList.toggle("good", !bad);
+  const tm = $("#msgTime"); tm.style.animation = "none"; void tm.offsetWidth; tm.style.animation = "";   /* restart the closing line */
   clearTimeout(toast.t);
   if (!d.open) d.showModal();
   if (!bad) toast.t = setTimeout(() => { if (d.open) d.close(); }, 2800);

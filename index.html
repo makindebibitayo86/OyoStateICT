@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#6d1f2e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=96">
+<link rel="stylesheet" href="css/styles.css?v=100">
 </head>
 <body class="formpage">
 <nav class="site solo" id="siteNav">
@@ -59,15 +59,15 @@
 <dialog class="modal" id="newDlg" aria-labelledby="newDlgTitle">
   <div class="modal-card">
     <h3 id="newDlgTitle">Start a new record?</h3>
-    <p>Only start a new record to register a different officer. Duplicate registrations are not accepted. Your reference number and acknowledgement will not be shown here again, so download the PDF or note the number first.</p>
+    <p class="modal-msg">Only start a new record to register a different officer. Duplicate registrations are not accepted. Your reference number and acknowledgement will not be shown here again, so download the PDF or note the number first.</p>
     <div class="modal-actions"><button type="button" class="btn ghost" id="newCancel" autofocus>Stay here</button><button type="button" class="btn" id="newConfirm">Start a new record</button></div>
   </div>
 </dialog>
 <dialog class="modal" id="subDlg" aria-labelledby="subDlgTitle">
-  <div class="modal-card bad" id="subCard">
+  <div class="modal-card" id="subCard">
     <div id="subAsk">
       <h3 id="subDlgTitle">Submit your record?</h3>
-      <p>You can register only once. Duplicate registrations are not accepted, and correcting a submitted record is slow, so make sure every detail is right before you continue.</p>
+      <p class="modal-msg">You can register only once. Duplicate registrations are not accepted, and correcting a submitted record is slow, so make sure every detail is right before you continue.</p>
       <div class="modal-actions"><button type="button" class="btn ghost" id="subCancel" autofocus>Go back and check</button><button type="button" class="btn" id="subConfirm">Yes, submit my record</button></div>
     </div>
     <div id="subRun" hidden>
@@ -81,8 +81,9 @@
 <dialog class="modal" id="msgDlg" aria-labelledby="msgTitle" aria-describedby="msgText">
   <div class="modal-card" id="msgCard">
     <h3 id="msgTitle">Notice</h3>
-    <p id="msgText"></p>
+    <p class="modal-msg" id="msgText"></p>
     <div class="modal-actions"><button type="button" class="btn" id="msgOk" autofocus>OK</button></div>
+    <span class="modal-time" id="msgTime" aria-hidden="true"></span>
   </div>
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -92,6 +93,6 @@
 <script src="js/crest-data.js?v=7"></script>
 <script src="js/qrcode.js?v=6"></script>
 <script src="js/slip.js?v=11"></script>
-<script src="js/app.js?v=85"></script>
+<script src="js/app.js?v=88"></script>
 </body>
 </html>
