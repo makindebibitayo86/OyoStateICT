@@ -540,7 +540,12 @@ form.addEventListener("focusout", e => {
   if (hit && el.value !== hit) mdaSet(hit);   /* typed in full, in other capitals: use the official spelling */
   else if (v && !hit && !ALLOW_OTHER_MDA) { el.classList.add("bad"); const er = el.closest(".f")?.querySelector(".err"); if (er) er.textContent = "Pick your MDA from the list"; }
 });
-$("#mdaList")?.addEventListener("mousedown", e => { e.preventDefault(); const li = e.target.closest("[data-i]"); if (li) { mdaSet(mdaOpts[+li.dataset.i]); mdaOpen(false); } });
+/* Delegated on the form: the list is drawn after this code runs, so a listener put on the list itself would never be attached. mousedown (not click) keeps the box focused, so it does not lose focus before the choice is made. */
+form.addEventListener("mousedown", e => {
+  if (!e.target.closest?.("#mdaList")) return;
+  e.preventDefault();
+  const li = e.target.closest("[data-i]"); if (li) { mdaSet(mdaOpts[+li.dataset.i]); mdaOpen(false); }
+});
 
 const paintAll = () => { mdaSync(); form.querySelectorAll("input,select,textarea").forEach(paint); refreshTabs(); acadProgress(); };
 
