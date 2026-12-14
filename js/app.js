@@ -3,8 +3,8 @@ const C = window.CONFIG;
 const $ = (s, r = document) => r.querySelector(s);
 /* Career supporting documents uploader: switched off on purpose. Set to true to show it again (nothing else needs changing). */
 const CAREER_UPLOAD = true;
-/* Qualification documents uploader: switched off on purpose until the owner asks for it. Set to true to show it again (nothing else needs changing). */
-const QUALIFICATION_UPLOAD = false;
+/* Qualification documents uploader: one required merged PDF (academic and professional certificates), like Career Info. Set to false to hide it. */
+const QUALIFICATION_UPLOAD = true;
 /* Grade / Class choices follow the qualification level. Not applicable is always last. */
 const NA_GRADE = "Not applicable";
 const GRADES_DEGREE = ["First Class", "Second Class Upper (2:1)", "Second Class Lower (2:2)", "Third Class", "Pass"];
@@ -12,7 +12,7 @@ const GRADES_DIPLOMA = ["Distinction", "Upper Credit", "Lower Credit", "Pass"];
 const GRADES_NCE = ["Distinction", "Credit", "Merit", "Pass"];
 const GRADES_POST = ["Distinction", "Merit / Credit", "Pass"];
 const GRADES_BY_LEVEL = {"OND": GRADES_DIPLOMA, "HND": GRADES_DIPLOMA, "PGD": GRADES_DIPLOMA, "NCE": GRADES_NCE, "B.Sc / B.Tech / B.Eng": GRADES_DEGREE,
-  "M.Sc / M.Tech / M.Eng": GRADES_POST, "MBA / MPA": GRADES_POST, "PhD": []};
+  "M.Sc / M.Tech / M.Eng / MCS": GRADES_POST, "PhD": []};
 const GRADES_ALL = [...new Set([...GRADES_DEGREE, ...GRADES_DIPLOMA, ...GRADES_NCE, ...GRADES_POST])];
 const gradeOptions = level => [...(GRADES_BY_LEVEL[level] || GRADES_ALL), NA_GRADE];
 /* Older drafts held a typed grade ("2nd class upper", "Distinction"): map it to the nearest choice, or leave it blank. */
@@ -40,7 +40,7 @@ const SSCE = "SSCE / WAEC / NECO";
 const NYSC = "NYSC";
 const NYSC_TYPES = ["NYSC Certificate", "NYSC Exemption"], NYSC_EXEMPT = "NYSC Exemption";
 const PRIMARY = "Primary / FSLC";
-const HIGHER_LEVELS = ["OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD"];
+const HIGHER_LEVELS = ["OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng / MCS","PhD"];
 /* The first four academic panels are always open on load and cannot be closed: 1 primary school (level fixed, required),
    2 secondary school (level fixed, required), 3 higher institution / tertiary (officer picks the level, required), 4 National Service / NYSC (level fixed, required: the officer picks NYSC Certificate or NYSC Exemption, then gives its number and year).
    Later panels are additional, at the officer's discretion, and can be closed. */
@@ -84,7 +84,7 @@ const SECTIONS = [
  ]},
  {id: "qualifications", title: "Qualifications", hint: "Complete the four required panels. Extra qualifications are optional.", fields: [],
   repeat: {key: "academic", title: "Academic qualifications", btn: "Add another qualification (optional)", min: 4, fields: [
-   f("level","Qualification","select",{req:R,opts:["Primary / FSLC","SSCE / WAEC / NECO","OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng","MBA / MPA","PhD","NYSC","Other"]}),
+   f("level","Qualification","select",{req:R,opts:["Primary / FSLC","SSCE / WAEC / NECO","OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M.Tech / M.Eng / MCS","PhD","NYSC","Other"]}),
    f("course","Course / Discipline","text",{req:R,sscHide:R,nyscHide:R}), f("institution","Institution","text",{req:R,nyscHide:R}),
    f("nyscType","Certificate type","select",{req:R,nyscOnly:R,opts:NYSC_TYPES}),
    f("nyscNo","Certificate / exemption number","text",{req:R,nyscOnly:R,ph:"As printed on your certificate"}),
@@ -93,7 +93,7 @@ const SECTIONS = [
    f("cert","Professional membership","text",{req:R,ph:"e.g. CPN, NCS, NITPCS"}), f("body","Professional body","text",{req:R}),
    f("year","Year obtained","number",{req:R,min:1960,max:2100}), f("expiry","Expiry year (if any)","number")] }},
  {id: "skills", title: "ICT Skills", hint: "Capture your ICT capabilities, relevant training and work contributions.", fields: [
-  f("skills","Areas of ICT competence","checks",{full:R,group:"ICT competencies",opts:["Software development","Web development","Mobile app development","Database management","Networking","Systems administration","Cloud computing","Cyber security","Hardware repair & maintenance","Data analysis","Graphic design / Multimedia","GIS","Technical support / Helpdesk","Project management","Data entry / Digitisation"]}),
+  f("skills","Areas of ICT competence","checks",{full:R,group:"ICT competencies",opts:["Software development","Web development","Artificial Intelligence","Database management","Networking","Systems administration","Cloud computing","Cyber security","Hardware repair & maintenance","Data analysis","Graphic design / Multimedia","GIS","Technical support / Helpdesk","Project management","Data entry / Digitisation"]}),
   f("ictYears","Years of ICT experience","number",{req:R,min:0,max:50,group:"ICT competencies"}),
   f("trainings","Relevant ICT trainings attended (title, organiser, year)","textarea",{full:R,group:"Training and work contributions"}),
   f("projects","Notable ICT projects you have handled in government","textarea",{full:R,group:"Training and work contributions"}),
@@ -146,8 +146,10 @@ function groupedFieldsHTML(fields) {
 }
 
 function repBlock(r) {
-  return `${r.min ? "" : '<div role="separator" style="height:4px;margin:44px 0 28px;border-radius:2px;background:#c4962a"></div>'}<h3 ${r.min ? 'class="rep-title" style="margin:24px 0 10px"' : 'style="margin:0 0 12px"'}>${r.title}${r.min ? "" : " (optional)"}${r.key === "academic" ? '<span class="prog" id="acadProg" aria-live="polite"></span>' : ""}</h3><div data-rep="${r.key}"></div>
-  <button type="button" class="btn ghost sm" data-add="${r.key}">+ ${r.btn}</button>`;
+  /* Academic qualifications: the heading, the panels and the Add button share a flow wrapper so CSS can show extra qualifications and the button right under Higher Institution, with National Service last. */
+  const flow = r.key === "academic";
+  return `${flow ? '<div class="rep-flow">' : ""}${r.min ? "" : '<div role="separator" style="height:4px;margin:44px 0 28px;border-radius:2px;background:#c4962a"></div>'}<h3 ${r.min ? 'class="rep-title" style="margin:24px 0 10px"' : 'style="margin:0 0 12px"'}>${r.title}${r.min ? "" : " (optional)"}${r.key === "academic" ? '<span class="prog" id="acadProg" aria-live="polite"></span>' : ""}</h3><div data-rep="${r.key}"></div>
+  ${flow ? '<div class="rep-add">' : ""}<button type="button" class="btn ghost sm" data-add="${r.key}">+ ${r.btn}</button>${flow ? "</div></div>" : ""}`;
 }
 /* Per row: SSCE / WAEC / NECO hides Course and Grade. NYSC has no discipline or institution, so it hides Course, Institution and Grade
    and shows the NYSC certificate number instead. Hidden fields are disabled (so they are not validated) and cleared. */
@@ -204,8 +206,11 @@ const REP_TITLE = {
   professional: d => d.querySelector('[name="cert"]')?.value.trim() || "Professional membership"
 };
 function labelRows(box) {
-  const key = box.dataset.rep;
-  [...box.children].forEach((d, i) => {
+  const key = box.dataset.rep, rows = [...box.children];
+  /* Extra academic qualifications sit between Higher Institution and National Service on screen (see .rep-flow in the CSS), so the badges count in that order. */
+  const shown = key === "academic" && rows.length > 4 ? [...rows.slice(0, 3), ...rows.slice(4), rows[3]] : rows;
+  rows.forEach(d => {
+    const i = shown.indexOf(d);
     const h = d.querySelector(".rep-t"); if (!h) return;
     h.querySelector(".badge").textContent = i + 1;
     h.querySelector(".rep-name").textContent = REP_TITLE[key](d);
@@ -226,7 +231,7 @@ function addRow(key, vals = {}, soft = false) {
   const d = document.createElement("div"); d.className = "rep";
   const closable = n > r.min, acad = key === "academic", role = acad ? (ACAD_ROLES[n - 1] || "extra") : "";
   if (acad) d.dataset.role = role;
-  d.innerHTML = `<div class="rep-h"><div class="rep-t"><span class="badge"></span><span class="rep-name"></span>${acad && !closable ? `<span class="req-tag">Required</span>` : ""}</div>${closable ? `<button type="button" class="btn ghost sm danger" data-del>${acad || key === "professional" ? "Close" : "Remove"}</button>` : ""}</div>${role === "nysc" ? `<p class="rep-help">Choose NYSC Certificate or NYSC Exemption, then type the number printed on it.</p>` : ""}<div class="grid">${r.fields.map(x => fieldHTML(x, `${key}${n}_`)).join("")}</div>`;
+  d.innerHTML = `<div class="rep-h"><div class="rep-t"><span class="badge"></span><span class="rep-name"></span>${acad && !closable ? `<span class="req-tag">Required</span>` : ""}</div>${closable ? `<button type="button" class="btn ghost sm danger" data-del>${acad || key === "professional" ? "Close" : "Remove"}</button>` : ""}</div>${role === "nysc" ? `<p class="rep-help">Choose NYSC Certificate or NYSC Exemption, then type the number printed on it.</p>` : role === "primary" ? `<p class="rep-help">Enter the primary school you attended and the year you obtained your First School Leaving Certificate.</p>` : role === "secondary" ? `<p class="rep-help">Enter the secondary school you attended and the year you obtained your SSCE, WAEC or NECO certificate.</p>` : role === "higher" ? `<p class="rep-help">Enter your qualifications in order of hierarchy. Start with your highest, such as PhD or M.Sc, then use the button below to add each lower one, ending with your lowest.</p>` : ""}<div class="grid">${r.fields.map(x => fieldHTML(x, `${key}${n}_`)).join("")}</div>`;
   box.appendChild(d);
   if (acad) {
     /* Level choices follow the panel: secondary and NYSC are fixed, higher institution and extra panels offer the higher levels (extras also "Other"). */
@@ -235,6 +240,7 @@ function addRow(key, vals = {}, soft = false) {
     lvl.innerHTML = (opts.length > 1 ? `<option value="">Select</option>` : "") + opts.map(o => `<option value="${o}">${o}</option>`).join("");
     if (opts.length === 1) { lvl.value = opts[0]; lvl.disabled = true; vals = {...vals, level: opts[0]}; const lw = lvl.closest("[data-f]"); if (lw) lw.hidden = true; }
   }
+  if (acad && vals.level === "M.Sc / M.Tech / M.Eng") vals = {...vals, level: "M.Sc / M.Tech / M.Eng / MCS"};   /* drafts saved before MCS was added to this level */
   if (acad && "grade" in vals) vals = {...vals, grade: normGrade(vals.grade)};
   if (role === "nysc" && !vals.nyscType && vals.nyscNo) vals = {...vals, nyscType: NYSC_TYPES[0]};   /* drafts saved before the dropdown held only a certificate number */
   Object.entries(vals).forEach(([k, v]) => { const i = d.querySelector(`[name="${k}"]`); if (i) i.value = v; });
@@ -253,53 +259,19 @@ function acadProgress() {
   pill.setAttribute("aria-label", label); pill.title = label; pill.classList.toggle("is-full", n === total);
 }
 
-/* The officer's own academic qualifications and professional memberships, described for the Qualifications uploader's category list,
-   so each document can be linked to an entry. The text is saved with the document when it is attached. */
-function qualLinked() {
-  const rows = k => [...document.querySelectorAll(`[data-rep="${k}"] .rep`)];
-  const val = (row, n) => { const el = row.querySelector(`[name="${n}"]`); return el && (n === "level" || !el.disabled) ? el.value.trim() : ""; };
-  const out = [];
-  rows("academic").forEach((row, i) => {
-    const level = val(row, "level"); if (!level) return;
-    const course = val(row, "course"), inst = val(row, "institution"), year = val(row, "year");
-    /* NYSC is national service, not an academic certificate: it has its own group and its own document type. */
-    if (level === NYSC) { const no = val(row, "nyscNo"); if (!no && !year) return; out.push({value: `nysc#${i + 1}`, kind: "nysc", label: (val(row, "nyscType") === NYSC_EXEMPT ? "NYSC exemption" : "NYSC certificate") + (no ? " \u2013 No. " + no : "") + (year ? " (" + year + ")" : "")}); return; }
-    out.push({value: `academic#${i + 1}`, kind: "academic", label: "Academic: " + level + (course ? ", " + course : "") + (inst ? " \u2013 " + inst : "") + (year ? " (" + year + ")" : "")});
-  });
-  rows("professional").forEach((row, i) => {
-    const cert = val(row, "cert"); if (!cert) return;
-    const body = val(row, "body"), year = val(row, "year");
-    out.push({value: `professional#${i + 1}`, kind: "professional", label: "Professional: " + cert + (body ? " \u2013 " + body : "") + (year ? " (" + year + ")" : "")});
-  });
-  return out;
-}
-const refreshDocCats = () => window.documentUploaders?.qualifications?.refreshCategories?.();
 function build() {
   tabs.innerHTML = SECTIONS.map((s, i) => `<button type="button" class="tab" role="tab" data-i="${i}"><span class="n">${i + 1}</span><span>${s.title}</span></button>`).join("");
   form.innerHTML = SECTIONS.map((s, i) => `<section class="panel" data-p="${i}" hidden><h2>${s.title}</h2><p class="hint">${s.hint}</p>
    ${s.review ? `<div id="summary"></div><label class="decl"><input type="checkbox" id="decl" required><span>I declare that the information I have given is true and complete. I understand that I may register only once, that duplicate registrations are not accepted, and that correcting a submitted record is slow and difficult. I also understand that false information may attract disciplinary action under the Oyo State Public Service rules.</span></label>`
-   : `${groupedFieldsHTML(s.fields)}${s.id === "personal" ? `<div id="personalDocumentUpload"></div>` : ""}${repsOf(s).map(repBlock).join("")}${s.id === "career" && CAREER_UPLOAD ? `<div id="careerDocumentUpload"></div>` : ""}${s.id === "qualifications" && QUALIFICATION_UPLOAD ? `<div id="qualificationsDocumentUpload"></div>` : ""}${s.id === "qualifications" && CAREER_UPLOAD ? `<div id="careerDocEcho"></div>` : ""}`}</section>`).join("");
+   : `${groupedFieldsHTML(s.fields)}${s.id === "personal" ? `<div id="personalDocumentUpload"></div>` : ""}${repsOf(s).map(repBlock).join("")}${s.id === "career" && CAREER_UPLOAD ? `<div id="careerDocumentUpload"></div>` : ""}${s.id === "qualifications" && QUALIFICATION_UPLOAD ? `<div id="qualificationsDocumentUpload"></div>` : ""}`}</section>`).join("");
   SECTIONS.forEach(s => repsOf(s).forEach(r => { for (let i = 0; i < r.min + (r.openExtra || 0); i++) addRow(r.key, {}, i >= r.min); }));
   window.documentUploaders = {};
   ["personal", ...(CAREER_UPLOAD ? ["career"] : []), ...(QUALIFICATION_UPLOAD ? ["qualifications"] : [])].forEach(section => {
     const uploadMount = $("#" + section + "DocumentUpload");
     if (uploadMount && window.DocumentUpload) {
-      window.documentUploaders[section] = window.DocumentUpload.mount(uploadMount, { mode: section, getLinked: section === "qualifications" ? qualLinked : null, onChange: () => { renderCareerEcho(); refreshTabs(); if (cur === SECTIONS.length - 1 && !$("#app").hidden) renderSummary(); } });
+      window.documentUploaders[section] = window.DocumentUpload.mount(uploadMount, { mode: section, onChange: () => { refreshTabs(); if (cur === SECTIONS.length - 1 && !$("#app").hidden) renderSummary(); } });
     }
   });
-}
-
-/* Qualifications tab: a read-only reminder of the file already uploaded on Career Info, so the officer can check whether academic certificates are in it. */
-function renderCareerEcho() {
-  const box = $("#careerDocEcho"); if (!box) return;
-  const items = window.documentUploaders?.career?.getItems?.() || [];
-  const esc = v => String(v).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-  const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
-  const tick = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor" stroke="none"/><path d="M4.8 8.3l2 2 4.2-4.4" stroke="#fff"/></svg>`;
-  box.innerHTML = !items.length ? "" : `<div class="document-uploader career-echo"><div class="document-uploader__heading"><strong>Already uploaded on Career Info</strong><span>For your information. Check whether your academic certificates are in this file. If they are not, replace the file on Career Info. Otherwise no action is needed.</span></div>
-    <div class="document-uploader__list">${items.map(x => `<article class="document-preview document-preview--photo document-preview--pdf"><div class="document-preview__visual">${window.DocumentUpload.pdfIcon}</div><div class="document-preview__details"><strong>${esc(x.documentName)}</strong><span class="document-preview__file" title="${esc(x.fileName)}">${esc(x.fileName)}</span><small class="pp-meta">${kb(x.size)}<i class="pp-sep" aria-hidden="true"></i><span class="pp-ok">${tick}Uploaded</span></small><div class="document-preview__actions"><a class="btn ghost sm" href="${x.url}" target="_blank" rel="noopener">Open to check</a><button type="button" class="btn ghost sm" data-career>Go to Career Info</button></div></div></article>`).join("")}</div></div>`;
-  const go = box.querySelector("[data-career]");
-  if (go) go.onclick = () => goTo(SECTIONS.findIndex(s => s.id === "career"));
 }
 
 const MONTH_NAMES = window.Slip.MONTH_NAMES;
@@ -415,7 +387,6 @@ function restore(d) {
   followAll();
   applyNone();
   paintAll();
-  refreshDocCats();
 }
 /* Where the officer is (tab, or the confirmation page) survives a refresh. */
 const TAB_KEY = C.DRAFT_KEY + ":tab", DONE_KEY = C.DRAFT_KEY + ":done";
@@ -465,7 +436,7 @@ function refreshTabs() {
     if (s.review) return;
     const p = form.querySelector(`[data-p="${i}"]`);
     if (!p) return;
-    const done = [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity()) && (s.id !== "personal" || hasPhoto()) && (s.id !== "career" || hasCareerDoc());
+    const done = [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity()) && (s.id !== "personal" || hasPhoto()) && !docMissing(s.id);
     tabs.children[i].classList.toggle("ok", done);
   });
   updateLocks();
@@ -473,6 +444,10 @@ function refreshTabs() {
 const hasPhoto = () => !!window.documentUploaders?.personal?.hasPassport?.();
 /* The merged promotion letters (Career Info) are compulsory while the uploader is on. */
 const hasCareerDoc = () => !CAREER_UPLOAD || window.documentUploaders?.career?.missingRequired?.().length === 0;
+/* The merged academic and professional certificates (Qualifications) are compulsory while the uploader is on. */
+const hasQualDoc = () => !QUALIFICATION_UPLOAD || window.documentUploaders?.qualifications?.missingRequired?.().length === 0;
+/* Is this section's required merged PDF missing? */
+const docMissing = id => (id === "career" && !hasCareerDoc()) || (id === "qualifications" && !hasQualDoc());
 /* ---- Current MDA: type part of a name, then choose it from the matches (official list in js/mdas.js) ----
    The box accepts only a name from the list (checked through setCustomValidity, so the normal validation and ticks apply).
    Set ALLOW_OTHER_MDA to true to let an officer keep an MDA that is not on the list. If the list file fails to load, the box falls back to free text. */
@@ -562,11 +537,11 @@ function validate(i, report = true) {
   /* The passport photograph (Personal Info) is compulsory. */
   const photoBad = i === 0 && !hasPhoto();
   if (report && i === 0) window.documentUploaders?.personal?.setRequiredError?.(photoBad, photoBad && !first);
-  const docBad = SECTIONS[i].id === "career" && !hasCareerDoc();
-  if (report && SECTIONS[i].id === "career") window.documentUploaders?.career?.setRequiredError?.(docBad, docBad && !first);
+  const docBad = docMissing(SECTIONS[i].id);
+  if (report && (SECTIONS[i].id === "career" || SECTIONS[i].id === "qualifications")) window.documentUploaders?.[SECTIONS[i].id]?.setRequiredError?.(docBad, docBad && !first);
   if (report && (first || photoBad || docBad)) {
     if (first) first.focus();
-    const need = photoBad ? "your passport photograph" : docBad ? "your merged career documents (PDF)" : "";
+    const need = photoBad ? "your passport photograph" : docBad ? (SECTIONS[i].id === "qualifications" ? "your merged academic and professional documents (PDF)" : "your merged career documents (PDF)") : "";
     toast(first && need ? `Complete the highlighted fields and upload ${need}.` : first ? "Complete the highlighted fields." : `Please upload ${need} before you continue.`, 1);
   }
   tabs.children[i].classList.toggle("ok", !first && !photoBad && !docBad);
@@ -638,14 +613,16 @@ function renderSummary() {
         const ph = '<div class="qd qd-ph" aria-hidden="true"><span class="k">&nbsp;</span>&nbsp;</div>';
         /* Card titles follow the four fixed panels of the form; the higher institution card also shows the level the officer picked. Anything after the fourth is an extra qualification and is named by its own level. */
         const CARD_TITLE = ["Primary School Certificate (FSLC)", "Secondary School Certificate", "Higher Institution Qualification", "National Service (NYSC)"];
-        const items = (d[r.key] || []).map((row, idx) => ({row, idx})).filter(({row}) => rowFilled(row));
-        h += `<div class="qcards"><div class="qc-cap">${cap}</div><div class="qc-list">${items.map(({row, idx}) => {
+        /* Same order and numbers as the form: extra qualifications come right after Higher Institution, National Service last. */
+        const nAcad = (d[r.key] || []).length, vis = idx => idx === 3 ? nAcad : idx > 3 ? idx : idx + 1;
+        const items = (d[r.key] || []).map((row, idx) => ({row, idx, num: vis(idx)})).filter(({row}) => rowFilled(row)).sort((a, b) => a.num - b.num);
+        h += `<div class="qcards"><div class="qc-cap">${cap}</div><div class="qc-list">${items.map(({row, idx, num}) => {
           const title = CARD_TITLE[idx] || LEVEL_NAMES[row.level] || row.level || "Additional qualification";
           const tag = idx === 2 && row.level ? `<span class="qc-tag">${esc(row.level)}</span>` : "";
           const slots = [["institution", "Institution"], ["course", "Course"], ["grade", "Grade"], ["nyscType", "Status"], ["nyscNo", "Certificate number"]].map(([n, l]) => { const x = F(n); if (!x) return ""; if (n === "nyscNo" && row.nyscType === NYSC_EXEMPT) l = "Exemption certificate number"; return na(row, x) || (n === "grade" && row.grade === NA_GRADE) ? "" : `<div class="qd"><span class="k">${l}</span>${val(x, row[n])}</div>`; }).filter(Boolean);
           slots.splice(1, 0, `<div class="qd qd-yr"><span class="k">Year</span>${val(F("year"), row.year)}</div>`);
           while (slots.length < 3) slots.push(ph);
-          return `<article class="qcard"><header class="qc-h"><span class="qnum">${idx + 1}</span><span class="qc-level">${esc(title)}</span>${tag}</header><div class="qc-b">${slots.join("")}</div></article>`;
+          return `<article class="qcard"><header class="qc-h"><span class="qnum">${num}</span><span class="qc-level">${esc(title)}</span>${tag}</header><div class="qc-b">${slots.join("")}</div></article>`;
         }).join("")}</div></div>`;
         return;
       }
@@ -935,7 +912,7 @@ function route() {
   $("#done").hidden = !finished;
 }
 /* No skipping ahead: a section can only be reached once every section before it is complete. Going back is always allowed. */
-const sectionOk = j => { const p = form.querySelector(`[data-p="${j}"]`); return !!p && [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity()) && (j !== 0 || hasPhoto()) && (SECTIONS[j].id !== "career" || hasCareerDoc()); };
+const sectionOk = j => { const p = form.querySelector(`[data-p="${j}"]`); return !!p && [...p.querySelectorAll("input,select,textarea")].every(el => el.id === "decl" || el.checkValidity()) && (j !== 0 || hasPhoto()) && !docMissing(SECTIONS[j].id); };
 const firstIncomplete = upTo => { for (let j = 0; j < Math.min(upTo, SECTIONS.length - 1); j++) if (!sectionOk(j)) return j; return -1; };
 /* Moving between tabs never touches the database: the duplicate check runs once, when the officer submits. */
 function goTo(i) {
@@ -979,15 +956,14 @@ newDlg.addEventListener("mousedown", e => { dlgDown = e.target; });
 newDlg.addEventListener("click", e => { if (e.target === newDlg && dlgDown === newDlg) newDlg.close(); dlgDown = null; });
 form.addEventListener("click", e => {
   const g = e.target.closest("[data-goto]"); if (g) { show(+g.dataset.goto); return; }
-  const a = e.target.closest("[data-add]"); if (a) { addRow(a.dataset.add); refreshTabs(); refreshDocCats(); save(); }
-  if (e.target.matches("[data-del]")) { const rep = e.target.closest(".rep"), box = rep.parentElement; rep.remove(); labelRows(box); refreshTabs(); refreshDocCats(); save(); }
+  const a = e.target.closest("[data-add]"); if (a) { addRow(a.dataset.add); refreshTabs(); save(); }
+  if (e.target.matches("[data-del]")) { const rep = e.target.closest(".rep"), box = rep.parentElement; rep.remove(); labelRows(box); refreshTabs(); save(); }
 });
 form.addEventListener("input", e => {
   { const sr = e.target.closest?.(".rep[data-soft]"); if (sr) applySoft(sr); }
   if (NONE_PAIRS[e.target.id]) applyNone();
   if (e.target.id === "expectedRetirement") { e.target.dataset.manual = e.target.value ? "1" : ""; autoRetire(); }
   if (FOLLOW[e.target.id]) followCurrent(e.target.id);
-  if (e.target.closest?.('[data-rep="academic"],[data-rep="professional"]')) refreshDocCats();
   { const rb = e.target.closest?.("[data-rep]"); if (rb) labelRows(rb); }
   if (Object.values(FOLLOW).includes(e.target.id)) e.target.dataset.manual = e.target.value ? "1" : "";
   e.target.classList.remove("bad"); paintAll(); clearTimeout(save.t); save.t = setTimeout(save, 600); });
@@ -1003,7 +979,7 @@ form.addEventListener("change", e => {
   }
   if (Object.values(FOLLOW).includes(e.target.id) && !e.target.value) { e.target.dataset.manual = ""; followAll(); save(); }  /* left empty: follow the current post again */
   if (e.target.id === "stateOrigin") { fillLga(); save(); }
-  if (e.target.name === "nyscType" && e.target.closest(".rep")) { nyscLabels(e.target.closest(".rep")); refreshDocCats(); save(); }
+  if (e.target.name === "nyscType" && e.target.closest(".rep")) { nyscLabels(e.target.closest(".rep")); save(); }
   if (e.target.name === "level" && e.target.closest(".rep")) { applyLevel(e.target.closest(".rep")); labelRows(e.target.closest("[data-rep]")); save(); }
   paintAll();
 });
@@ -1040,7 +1016,7 @@ matchMedia("(min-width:761px)").addEventListener("change", e => { if (e.matches)
 
 build(); fillLga();
 Promise.all(Object.values(window.documentUploaders || {}).map(u => u.ready)).then(() => {
-  refreshTabs(); refreshDocCats();
+  refreshTabs();
   /* Saved files are back now (they live in IndexedDB), so it is safe to check the restored tab: never sit beyond the first incomplete section. */
   const stop = finished ? -1 : firstIncomplete(cur);
   if (stop >= 0) { show(stop); return; }

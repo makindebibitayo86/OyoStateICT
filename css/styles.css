@@ -43,6 +43,21 @@ input.bad,select.bad,textarea.bad{border-color:var(--red);background:#fdecea}
 /* Progress pill beside "Academic qualifications": red until the four required panels are complete, then green. Pushed to the right end of the heading line, never wraps. */
 .prog{flex:none;margin-left:auto;white-space:nowrap;padding:1px 10px;border-radius:20px;background:#fdecea;border:1px solid rgba(192,57,43,.28);color:#a32d20;font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}
 .prog.is-full{background:#f3f8f3;border-color:rgba(46,125,50,.3);color:#1f5a23}
+/* Academic qualifications: extra panels and the Add button show right under Higher Institution (panel 3); National Service (panel 4 in the DOM) is always last. Visual order only, the data order is unchanged. */
+.rep-flow{display:flex;flex-direction:column}
+.rep-flow>[data-rep]{display:contents}
+.rep-flow .rep:nth-child(-n+3){order:1}
+.rep-flow .rep:nth-child(n+5){order:2}
+.rep-flow>.rep-add{order:3}
+.rep-flow .rep:nth-child(4){order:4}
+/* Thin pink divider in the gap above every academic panel except the first (Primary), so each panel from Primary to National Service is separated by one. */
+.rep-flow .rep{position:relative;margin-bottom:0}
+/* Every divider is identical: 37px gap = 18px, a 1px pink line, 18px. A panel's own 1px border shifts its line by 1px (top:-20px). The Add button has no divider above it, only 18px of space. */
+.rep-flow .rep:not(:first-child){margin-top:37px}
+.rep-flow>.rep-add{margin-top:18px}
+.rep-flow .rep:not(:first-child)::before{content:"";position:absolute;left:0;right:0;height:1px;background:#f0a9bd;pointer-events:none}
+.rep-flow .rep:not(:first-child)::before{top:-20px}
+.rep-flow .rep:nth-child(4){margin-bottom:14px}
 .rep-help{margin:-2px 0 10px;color:var(--muted);font-size:.88rem}
 .req-tag{flex:none;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--wine);background:#f3e3e6;border-radius:999px;padding:2px 9px}
 .btn{background:var(--wine);color:#fff;border:0;border-radius:6px;padding:11px 22px;font-family:inherit;font-size:.95rem;font-weight:600;cursor:pointer}

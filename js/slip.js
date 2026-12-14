@@ -4,7 +4,7 @@
 const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const LEVEL_NAMES = {"Primary / FSLC": "Primary School Certificate (FSLC)", "SSCE / WAEC / NECO": "Secondary School Certificate", "OND": "Ordinary National Diploma (OND)", "NCE": "Education Certificate (NCE)",
   "HND": "Higher National Diploma (HND)", "B.Sc / B.Tech / B.Eng": "Bachelor's Degree", "PGD": "Postgraduate Diploma (PGD)",
-  "M.Sc / M.Tech / M.Eng": "Master's Degree", "MBA / MPA": "Master's (MBA / MPA)", "PhD": "Doctorate (PhD)",
+  "M.Sc / M.Tech / M.Eng": "Master's Degree", "M.Sc / M.Tech / M.Eng / MCS": "Master's Degree", "MBA / MPA": "Master's (MBA / MPA)", "PhD": "Doctorate (PhD)",
   "NYSC": "National Service (NYSC)", "Other": "Other Qualification"};
 const longDate = d => { const n = d.getDate(), suf = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({1: "st", 2: "nd", 3: "rd"}[n % 10] || "th"); return `${n}${suf} ${MONTH_NAMES[d.getMonth()]}, ${d.getFullYear()}`; };
 const longStamp = iso => { const d = new Date(iso); if (isNaN(d)) return ""; let h = d.getHours(); const ap = h >= 12 ? "pm" : "am"; h = h % 12 || 12; return `${longDate(d)}, ${h}:${String(d.getMinutes()).padStart(2, "0")} ${ap}`; };

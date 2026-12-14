@@ -10,16 +10,12 @@
       ["passport", "Passport photograph"]
     ],
     career: [["promotion", "Career documents"]],
-    qualifications: [
-      ["academic", "Academic certificate / result"],
-      ["professional", "Professional membership certificate"],
-      ["nysc", "NYSC certificate / exemption"], ["training", "Training certificate"], ["other", "Other qualification document"]
-    ]
+    qualifications: [["qualifications", "Qualification documents"]]
   };
   const SECTION_COPY = {
     personal: ["Passport upload", "A passport photograph is required."],
     career: ["Career supporting documents (required)", "Merge your promotion letters and other career documents (appointment, confirmation and so on) into one PDF, then upload that single file. If you have never been promoted, include your other career documents."],
-    qualifications: ["Qualification documents (optional)", "Attach certificates and other documents supporting your academic, professional and training qualifications. In the category list, pick the qualification you entered above that each document belongs to."]
+    qualifications: ["Academic and professional documents (required)", "Merge your academic certificates and professional certificates (primary, secondary, higher institution, NYSC and memberships) into one PDF, then upload that single file. If you have no professional memberships, include your academic certificates only."]
   };
   const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const readBase64 = file => new Promise((resolve, reject) => {
@@ -62,15 +58,17 @@
       const mode = options.mode || "career";
       const TYPES = CATEGORY_SETS[mode] || CATEGORY_SETS.career;
       const copy = SECTION_COPY[mode] || SECTION_COPY.career;
-      const maxBytes = options.maxBytes || (mode === "career" ? 15 : 5) * 1024 * 1024;
+      const maxBytes = options.maxBytes || (mode === "career" || mode === "qualifications" ? 15 : 5) * 1024 * 1024;
       /* Categories that must be attached before the section counts as complete (the passport photograph, on the Personal tab). */
-      const REQUIRED = options.required || (mode === "personal" ? ["passport"] : mode === "career" ? ["promotion"] : []);
+      const REQUIRED = options.required || (mode === "personal" ? ["passport"] : mode === "career" ? ["promotion"] : mode === "qualifications" ? ["qualifications"] : []);
       const IMAGE_ONLY = options.imageOnly || (mode === "personal" ? REQUIRED : []);
       /* Personal tab: one passport photograph only. No category list, image files only, nothing else can be attached. */
       const single = mode === "personal";
       /* The staged upload (drop box and finished card in the same spot, so the area never changes size) is used for the passport photograph and the career PDF. */
       /* Career tab: one PDF only (the promotion letters, already merged by the officer). */
-      const onePdf = mode === "career", staged = single || onePdf, fixed = single ? "passport" : onePdf ? "promotion" : "";
+      /* Career Info and Qualifications both take one merged PDF. */
+      const onePdf = mode === "career" || mode === "qualifications", staged = single || onePdf, fixed = single ? "passport" : onePdf ? (mode === "career" ? "promotion" : "qualifications") : "";
+      const DOC_NOUN = mode === "career" ? "career documents" : "academic and professional documents";
       const ACCEPT_HERE = single ? IMAGE_EXTS.join(",") : onePdf ? ".pdf" : ACCEPT;
       const isPdf = f => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf");
       /* The category list. Where the form can describe the officer's own entries (options.getLinked, used on Qualifications), those are offered first
@@ -126,7 +124,7 @@
             <div class="passport-camera"><span>On a phone or laptop with a camera?</span>
               <button type="button" class="btn ghost sm" data-cam>Take a photo with your camera</button>
               <input data-doc-camera type="file" accept="image/*" capture="user" hidden>
-            </div>` : onePdf ? `<div class="passport-drop" data-drop tabindex="0" role="button" aria-label="Add your merged career documents. Drag and drop a PDF here, or press Enter to choose one.">
+            </div>` : onePdf ? `<div class="passport-drop" data-drop tabindex="0" role="button" aria-label="Add your merged ${DOC_NOUN}. Drag and drop a PDF here, or press Enter to choose one.">
               <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="M9.5 13.5 12 11l2.5 2.5"/></svg>
               <strong>Drag and drop your merged PDF here</strong>
               <span>or <u>click to browse</u> your files</span>
@@ -183,7 +181,7 @@
       const CHECK = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor" stroke="none"/><path d="M4.8 8.3l2 2 4.2-4.4" stroke="#fff"/></svg>`;
       /* An invisible copy of the photo card keeps the photo panel exactly as tall as a real card at any text size, so the area is the same size with or without a photo. */
       const GHOST = staged ? `<article class="document-preview document-preview--photo${onePdf ? " document-preview--pdf" : ""}" aria-hidden="true"><div class="document-preview__visual"></div>
-        <div class="document-preview__details"><strong>${single ? "Passport photograph" : "Career documents"}</strong><span class="document-preview__file">${single ? "Passport.jpeg" : "Career documents.pdf"}</span><small class="pp-meta">000 KB<i class="pp-sep" aria-hidden="true"></i><span class="pp-ok">${CHECK}Ready to submit</span></small>
+        <div class="document-preview__details"><strong>${single ? "Passport photograph" : mode === "career" ? "Career documents" : "Qualification documents"}</strong><span class="document-preview__file">${single ? "Passport.jpeg" : mode === "career" ? "Career documents.pdf" : "Qualification documents.pdf"}</span><small class="pp-meta">000 KB<i class="pp-sep" aria-hidden="true"></i><span class="pp-ok">${CHECK}Ready to submit</span></small>
           <div class="document-preview__actions"><button type="button" class="btn ghost sm" tabindex="-1" disabled>Replace</button><button type="button" class="btn ghost sm danger" tabindex="-1" disabled>Remove</button></div>
         </div></article>` : "";
       let clearTimer = 0;
@@ -310,7 +308,7 @@
         hasPassport: () => state.some(x => x.kind === "passport" && !isPdf(x.file)),
         missingRequired: () => REQUIRED.filter(k => !state.some(x => x.kind === k && !(IMAGE_ONLY.includes(k) && isPdf(x.file)))).map(labelFor),
         setRequiredError: (show, scroll) => {
-          error.textContent = show ? (onePdf ? "Upload your merged career documents (PDF)." : "A passport photograph is required. Attach an image (not a PDF).") : "";
+          error.textContent = show ? (onePdf ? `Upload your merged ${DOC_NOUN} (PDF).` : "A passport photograph is required. Attach an image (not a PDF).") : "";
           if (show && scroll) container.scrollIntoView({behavior: "smooth", block: "center"});
         },
         getFiles: () => state.map(x => ({section:mode, type:x.kind, documentName:x.label, file:x.file})),
