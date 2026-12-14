@@ -29,6 +29,16 @@ input.bad,select.bad,textarea.bad{border-color:var(--red);background:#fdecea}
 .rep-t{display:flex;align-items:center;gap:10px;font-weight:600;min-width:0}
 .rep-name{overflow-wrap:anywhere}
 .badge{flex:none;width:26px;height:26px;border-radius:50%;background:var(--wine);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700}
+/* Current MDA type-ahead: the list of matches under the box. Soft rounded card, tint on the highlighted row, matched letters bold and underlined in gold. */
+.cb{position:relative}
+.cb-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(74,18,32,.06),0 16px 36px -12px rgba(74,18,32,.35);max-height:300px;overflow:auto;overscroll-behavior:contain}
+.cb-list[hidden]{display:none}
+.cb-list li{padding:10px 12px;border-radius:8px;cursor:pointer;line-height:1.35}
+.cb-list li.act{background:var(--tint)}
+.cb-list li.meta,.cb-list li.none{cursor:default;color:var(--muted);font-size:.82rem;padding:6px 12px}
+.cb-list li.none{font-size:.92rem;padding:10px 12px}
+.cb-list mark{background:none;color:var(--wine-d);font-weight:700;text-decoration:underline;text-decoration-color:#e2b84d;text-decoration-thickness:2px;text-underline-offset:3px}
+@media(max-width:640px){.cb-list{max-height:240px}}
 .rep-title{display:flex;align-items:center;gap:10px}
 /* Progress pill beside "Academic qualifications": red until the four required panels are complete, then green. Pushed to the right end of the heading line, never wraps. */
 .prog{flex:none;margin-left:auto;white-space:nowrap;padding:1px 10px;border-radius:20px;background:#fdecea;border:1px solid rgba(192,57,43,.28);color:#a32d20;font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}

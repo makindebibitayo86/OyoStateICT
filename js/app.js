@@ -65,7 +65,7 @@ const SECTIONS = [
  ]},
  {id: "career", title: "Career Info", hint: "Provide your official identifiers, current post and service history. These details are used to produce the headline register.", fields: [
   f("staffId","Staff ID","text",{req:R,group:"Staff identifiers"}),
-  f("mda","Current MDA","text",{req:R,ph:"e.g. Ministry of Finance",group:"Current employment and post"}),
+  f("mda","Current MDA","text",{req:R,ph:"Start typing, e.g. Ministry of Finance",combo:1,group:"Current employment and post"}),
   f("department","Department / Unit","text",{group:"Current employment and post"}),
   f("designation","Present post / designation","text",{req:R,ph:"e.g. Systems Analyst II",group:"Current employment and post"}),
   f("gradeLevel","Current grade level","select",{req:R,opts:GL,group:"Current employment and post"}),
@@ -128,6 +128,8 @@ function fieldHTML(x, pre = "") {
     const at = [x.pattern && `pattern="${x.pattern}"`, x.ph && `placeholder="${x.ph}"`, x.min != null && `min="${x.min}"`, x.max != null && `max="${x.max}"`,
       (x.t === "number" || x.t === "tel") && `inputmode="numeric"`, x.age && `max="${new Date(Date.now() - x.age * 31557600000).toISOString().slice(0, 10)}"`].filter(Boolean).join(" ");
     el = `<input id="${id}" name="${x.n}" type="${x.t}" ${at} ${req}>`;
+    /* Type-ahead box (Current MDA): the input sits in a relative wrapper with its list of matches. */
+    if (x.combo) el = `<div class="cb">${el.replace("<input ", `<input role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}List" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" `)}<ul class="cb-list" id="${id}List" role="listbox" aria-label="Matching MDAs" hidden></ul></div>`;
   }
   return `<div data-f="${x.n}" class="f${x.full ? " full" : ""}${x.third ? " third" : ""}${x.rowPair ? " row-pair" : ""}">${lab}${el}${x.hint ? `<small class="note" style="text-align:left">${x.hint}</small>` : ""}<span class="err"></span></div>`;
 }
@@ -471,7 +473,76 @@ function refreshTabs() {
 const hasPhoto = () => !!window.documentUploaders?.personal?.hasPassport?.();
 /* The merged promotion letters (Career Info) are compulsory while the uploader is on. */
 const hasCareerDoc = () => !CAREER_UPLOAD || window.documentUploaders?.career?.missingRequired?.().length === 0;
-const paintAll = () => { form.querySelectorAll("input,select,textarea").forEach(paint); refreshTabs(); acadProgress(); };
+/* ---- Current MDA: type part of a name, then choose it from the matches (official list in js/mdas.js) ----
+   The box accepts only a name from the list (checked through setCustomValidity, so the normal validation and ticks apply).
+   Set ALLOW_OTHER_MDA to true to let an officer keep an MDA that is not on the list. If the list file fails to load, the box falls back to free text. */
+const ALLOW_OTHER_MDA = false;
+const MDAS = window.MDA_LIST || [];
+const mdaNorm = s => s.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+const MDA_IDX = MDAS.map(n => ({n, k: " " + mdaNorm(n)}));
+let mdaActive = 0, mdaOpts = [], mdaPicking = false;
+function mdaSearch(q) {
+  const nq = mdaNorm(q), toks = nq.split(" ").filter(Boolean);
+  if (!toks.length) return MDAS.slice();
+  const out = [];
+  for (const x of MDA_IDX) {
+    let sc = 0, ok = true;
+    for (const t of toks) { if (x.k.includes(" " + t)) sc += 2; else if (x.k.includes(t)) sc += 1; else { ok = false; break; } }
+    if (!ok) continue;
+    if (x.k.trim().startsWith(nq)) sc += 3;
+    out.push([x.n, sc]);
+  }
+  return out.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(r => r[0]);
+}
+function mdaMark(name, q) {
+  const e = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  const toks = [...new Set(q.trim().split(/\s+/).filter(Boolean))].map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!toks.length) return e(name);
+  return name.split(new RegExp("(" + toks.join("|") + ")", "gi")).map((p, i) => i % 2 ? "<mark>" + e(p) + "</mark>" : e(p)).join("");
+}
+/* Keeps the box's validity in step with its text: a name that is not on the list is "not allowed". Called from paintAll() so restored drafts are checked too. */
+function mdaSync() {
+  const el = $("#mda"); if (!el || !MDAS.length) return;
+  const v = el.value.trim();
+  el.setCustomValidity(!v || ALLOW_OTHER_MDA || MDAS.some(n => mdaNorm(n) === mdaNorm(v)) ? "" : "Pick your MDA from the list");
+}
+function mdaOpen(on) { const l = $("#mdaList"), el = $("#mda"); if (l) l.hidden = !on; if (el) el.setAttribute("aria-expanded", String(on)); }
+function mdaRender() {
+  const el = $("#mda"), list = $("#mdaList"); if (!el || !list || !MDAS.length) return;
+  const q = el.value, res = mdaSearch(q);
+  mdaOpts = res;
+  if (mdaActive >= mdaOpts.length) mdaActive = 0;
+  let h = `<li class="meta" role="presentation">${q.trim() ? res.length + " of " + MDAS.length + " MDAs match" : MDAS.length + " MDAs. Type to narrow the list."}</li>`;
+  if (!res.length) h += `<li class="none" role="presentation">No MDA matches this. Check the spelling or try another word.</li>`;
+  res.forEach((n, i) => { h += `<li role="option" id="mdaO${i}" data-i="${i}" class="${i === mdaActive ? "act" : ""}" aria-selected="${i === mdaActive}">${mdaMark(n, q)}</li>`; });
+  list.innerHTML = h; mdaOpen(true);
+  el.setAttribute("aria-activedescendant", res.length ? "mdaO" + mdaActive : "");
+}
+function mdaMove(d) { if (!mdaOpts.length) return; mdaActive = (mdaActive + d + mdaOpts.length) % mdaOpts.length; mdaRender(); $("#mdaO" + mdaActive)?.scrollIntoView({block: "nearest"}); }
+function mdaSet(name) {
+  const el = $("#mda"); mdaPicking = true; el.value = name; el.dispatchEvent(new Event("input", {bubbles: true})); mdaPicking = false;
+  const e = el.closest(".f")?.querySelector(".err"); if (e) e.textContent = "";
+}
+form.addEventListener("focusin", e => { if (e.target.id === "mda" && MDAS.length) { mdaActive = 0; mdaRender(); } });
+form.addEventListener("input", e => { if (e.target.id === "mda" && !mdaPicking && MDAS.length) { mdaActive = 0; mdaRender(); } });
+form.addEventListener("keydown", e => {
+  if (e.target.id !== "mda" || !MDAS.length) return;
+  const l = $("#mdaList");
+  if (e.key === "ArrowDown") { e.preventDefault(); l.hidden ? mdaRender() : mdaMove(1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); mdaMove(-1); }
+  else if (e.key === "Enter") { if (!l.hidden && mdaOpts.length) { e.preventDefault(); mdaSet(mdaOpts[mdaActive]); mdaOpen(false); } }
+  else if (e.key === "Escape") mdaOpen(false);
+});
+form.addEventListener("focusout", e => {
+  if (e.target.id !== "mda" || !MDAS.length) return;
+  mdaOpen(false);
+  const el = e.target, v = el.value.trim(), hit = MDAS.find(n => mdaNorm(n) === mdaNorm(v));
+  if (hit && el.value !== hit) mdaSet(hit);   /* typed in full, in other capitals: use the official spelling */
+  else if (v && !hit && !ALLOW_OTHER_MDA) { el.classList.add("bad"); const er = el.closest(".f")?.querySelector(".err"); if (er) er.textContent = "Pick your MDA from the list"; }
+});
+$("#mdaList")?.addEventListener("mousedown", e => { e.preventDefault(); const li = e.target.closest("[data-i]"); if (li) { mdaSet(mdaOpts[+li.dataset.i]); mdaOpen(false); } });
+
+const paintAll = () => { mdaSync(); form.querySelectorAll("input,select,textarea").forEach(paint); refreshTabs(); acadProgress(); };
 
 function validate(i, report = true) {
   const p = form.querySelector(`[data-p="${i}"]`);
@@ -480,7 +551,7 @@ function validate(i, report = true) {
     if (el.id === "decl") return;
     const bad = !el.checkValidity(); el.classList.toggle("bad", bad); paint(el);
     const e = el.closest(".f")?.querySelector(".err");
-    if (e) e.textContent = bad ? (el.validity.valueMissing ? "Required" : el.validity.patternMismatch ? "Check the format" : el.validity.typeMismatch ? "Enter a valid value" : "Value not allowed") : "";
+    if (e) e.textContent = bad ? (el.validity.valueMissing ? "Required" : el.id === "mda" && el.validity.customError ? "Pick your MDA from the list" : el.validity.patternMismatch ? "Check the format" : el.validity.typeMismatch ? "Enter a valid value" : "Value not allowed") : "";
     if (bad && !first) first = el;
   });
   /* The passport photograph (Personal Info) is compulsory. */
