@@ -46,6 +46,22 @@
   const putFile = rec => withStore("readwrite", s => s.put(rec));
   const delFile = id => withStore("readwrite", s => s.delete(id));
   const allFiles = () => withStore("readonly", s => s.getAll());
+  /* Large passport photographs: scaled down (longest side 1600px) and saved as JPEG (quality 0.85) in the browser.
+     Only files over SHRINK_OVER are touched; if the picture cannot be read, or the result is not smaller, the original is kept. */
+  const SHRINK_OVER = 1024 * 1024, SHRINK_SIDE = 1600, SHRINK_QUALITY = 0.85;
+  async function shrinkPhoto(file) {
+    try {
+      let bmp;
+      try { bmp = await createImageBitmap(file, {imageOrientation: "from-image"}); } catch (e) { bmp = await createImageBitmap(file); }
+      const k = Math.min(1, SHRINK_SIDE / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+      if (bmp.close) bmp.close();
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", SHRINK_QUALITY));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", {type: "image/jpeg", lastModified: Date.now()});
+    } catch (e) { return file; }
+  }
   const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
 
   /* A PDF file icon, drawn in the page so it needs no image file. */
@@ -225,6 +241,7 @@
         fileInput.disabled = !typeSelect.value; fileInput.value = ""; error.textContent = "";
       });
       fileInput.addEventListener("change", () => attachFile(fileInput.files && fileInput.files[0]));
+      let preparing = false;
       function attachFile(file, replacing) {
         error.textContent = "";
         const opt = typeSelect.selectedOptions[0], kind = (opt && opt.dataset.kind) || typeSelect.value;
@@ -243,6 +260,15 @@
         if (file.size > maxBytes) {
           error.textContent = `This file is larger than ${maxBytes / 1024 / 1024}MB. Please choose a smaller file.`; fileInput.value = ""; return;
         }
+        /* A large passport photograph (over 1MB) is shrunk in the browser first, so it uploads fast. Small ones are never touched. */
+        if (single && kind === "passport" && !isPdf(file) && file.size > SHRINK_OVER) {
+          if (preparing) return;
+          preparing = true; error.textContent = "Preparing your photograph...";
+          shrinkPhoto(file).then(f => { preparing = false; error.textContent = ""; commit(f); });
+          return;
+        }
+        commit(file);
+        function commit(file) {
         if (replacing) { /* the new file passed every check: only now let go of the old one */
           state.splice(0).forEach(old => { URL.revokeObjectURL(old.url); delFile(old.id).catch(() => {}); });
         }
@@ -254,6 +280,7 @@
         adding = false; typeSelect.value = fixed; fileInput.disabled = !fixed;
         render(); fileInput.value = ""; notify();
         if (hadFocus) { const r = list.querySelector("[data-doc-replace]"); if (r) r.focus({preventScroll:true}); } /* keyboard users keep their place */
+        }
       }
       if (staged) {
         /* Drag and drop, click, keyboard, and the camera button all end in attachFile. */
@@ -311,7 +338,7 @@
           error.textContent = show ? (onePdf ? `Upload your merged ${DOC_NOUN} (PDF).` : "A passport photograph is required. Attach an image (not a PDF).") : "";
           if (show && scroll) container.scrollIntoView({behavior: "smooth", block: "center"});
         },
-        getFiles: () => state.map(x => ({section:mode, type:x.kind, documentName:x.label, file:x.file})),
+        getFiles: () => state.map(x => ({id:x.id, section:mode, type:x.kind, documentName:x.label, file:x.file})),
         getPreviewUrl: kind => {
           const x = state.find(i => i.kind === kind && !(i.file.type === "application/pdf" || i.file.name.toLowerCase().endsWith(".pdf")));
           return x ? x.url : "";

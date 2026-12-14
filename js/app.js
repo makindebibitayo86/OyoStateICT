@@ -269,7 +269,7 @@ function build() {
   ["personal", ...(CAREER_UPLOAD ? ["career"] : []), ...(QUALIFICATION_UPLOAD ? ["qualifications"] : [])].forEach(section => {
     const uploadMount = $("#" + section + "DocumentUpload");
     if (uploadMount && window.DocumentUpload) {
-      window.documentUploaders[section] = window.DocumentUpload.mount(uploadMount, { mode: section, onChange: () => { refreshTabs(); if (cur === SECTIONS.length - 1 && !$("#app").hidden) renderSummary(); } });
+      window.documentUploaders[section] = window.DocumentUpload.mount(uploadMount, { mode: section, onChange: () => { refreshTabs(); bgSync(); if (cur === SECTIONS.length - 1 && !$("#app").hidden) renderSummary(); } });
     }
   });
 }
@@ -653,8 +653,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function sbFetch(url, init) {
   for (let attempt = 1; ; attempt++) {
     let res = null;
-    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), init && init.method === "POST" && init.body instanceof Blob ? 120000 : 25000);
-    try { res = await fetch(url, {...init, signal: ac.signal}); } catch (e) { res = null; } finally { clearTimeout(timer); }
+    const outer = init && init.signal;
+    if (outer && outer.aborted) throw new DOMException("Upload cancelled", "AbortError");
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), init && init.method === "POST" && init.body instanceof Blob ? 300000 : 25000);
+    const onOuter = () => ac.abort(); if (outer) outer.addEventListener("abort", onOuter);
+    try { res = await fetch(url, {...init, signal: ac.signal}); } catch (e) { res = null; } finally { clearTimeout(timer); if (outer) outer.removeEventListener("abort", onOuter); }
+    if (outer && outer.aborted) throw new DOMException("Upload cancelled", "AbortError");
     if (res && !RETRY_STATUS.includes(res.status)) { setBusyNote(""); return res; }
     if (attempt >= MAX_TRIES) {
       setBusyNote("");
@@ -691,32 +695,59 @@ function subId() {
 /* Files already stored for this submission id, so a retry (after a dropped connection) does not send the photo again.
    The key includes size and modified time, so choosing a different photo with the same name is still uploaded. */
 const UPLOADED_KEY = C.DRAFT_KEY + ":up";
-const upKey = (path, f) => `${path}|${f.size}|${f.lastModified || 0}`;
-const upList = () => { try { return JSON.parse(localStorage.getItem(UPLOADED_KEY) || "[]"); } catch (e) { return []; } };
-const upMark = k => { try { const a = upList(); if (!a.includes(k)) { a.push(k); localStorage.setItem(UPLOADED_KEY, JSON.stringify(a)); } } catch (e) {} };
+/* The server deletes unsubmitted files after 1 hour (see "Unsubmitted files" in the README), so an upload only counts as done for 30 minutes. */
+const FRESH_MS = 30 * 60 * 1000;
+const upKey = item => `${item.id}|${item.file.size}|${item.file.lastModified || 0}`;
+const upList = () => { try { const a = JSON.parse(localStorage.getItem(UPLOADED_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && x.t > Date.now() - FRESH_MS) : []; } catch (e) { return []; } };
+const upFind = k => upList().find(x => x.k === k);
+const upMark = (k, path) => { try { const a = upList().filter(x => x.k !== k); a.push({k, path, t: Date.now()}); localStorage.setItem(UPLOADED_KEY, JSON.stringify(a)); } catch (e) {} };
+/* Background upload: a file starts uploading about 1.5s after it is chosen (so a quick replace or remove costs nothing),
+   while the officer keeps filling the form. At submit, finished uploads are reused and only missing ones are sent, all at once.
+   The storage path uses the file's own id, so a replaced file can never be mistaken for the old one. */
+const BG_DELAY = 1500, bg = new Map();
+const DOC_SECTIONS = ["personal", "career", "qualifications"];
+const allUploadItems = () => DOC_SECTIONS.flatMap(k => window.documentUploaders?.[k]?.getFiles() || []);
+async function uploadFile(item, signal) {
+  const url = sbUrl(), ext = (item.file.name.split(".").pop() || "").toLowerCase();
+  const safe = item.file.name.replace(/[^A-Za-z0-9._-]/g, "_").slice(-60) || "file";
+  const hit = upFind(upKey(item));
+  const path = hit ? hit.path : `${subId()}/${item.section}-${item.type}-${item.id}-${Date.now().toString(36)}-${safe}`;   /* a fresh path each time, so an upload can never land on a file the cleanup is about to remove */
+  const mime = item.file.type || MIME_BY_EXT[ext] || "";
+  const doc = {section: item.section, type: item.type, documentName: item.documentName, fileName: item.file.name, mimeType: mime, size: item.file.size, path};
+  if (hit) return doc;
+  const res = await sbFetch(`${url}/storage/v1/object/officer-documents/${path}`, {
+    method: "POST", body: item.file, signal,
+    headers: {apikey: C.SUPABASE_KEY, "Content-Type": mime || "application/octet-stream", "x-upsert": "false"}
+  });
+  if (!res.ok && res.status !== 409 && !(await res.clone().text()).includes("already exists")) throw new Error(`Could not upload ${item.file.name}. Check the file and try again.`);
+  upMark(upKey(item), path);
+  return doc;
+}
+function bgStart(item) {
+  if (bg.has(item.id)) return;
+  const ac = new AbortController(), e = {ac, promise: null};
+  e.promise = sleep(BG_DELAY).then(() => ac.signal.aborted ? null : uploadFile(item, ac.signal))
+    .catch(() => { if (bg.get(item.id) === e) bg.delete(item.id); return null; });   /* failed quietly: submit sends it again */
+  bg.set(item.id, e);
+}
+function bgSync() {
+  if (!sbOn()) return;
+  const items = allUploadItems(), ids = new Set(items.map(i => i.id));
+  for (const [id, e] of bg) if (!ids.has(id)) { e.ac.abort(); bg.delete(id); }   /* removed or replaced */
+  items.forEach(bgStart);
+}
+const DUPOK_KEY = C.DRAFT_KEY + ":dup";
 async function supabaseSubmit(payload) {
   const url = sbUrl(), headers = {apikey: C.SUPABASE_KEY};
   busyStep(0);
-  if (!upList().length) { const dup = await duplicateMessage(payload); if (dup) throw new Error(dup); }
+  let dupOk = false; try { dupOk = localStorage.getItem(DUPOK_KEY) === "1"; } catch (e) {}
+  if (!dupOk) { const dup = await duplicateMessage(payload); if (dup) throw new Error(dup); try { localStorage.setItem(DUPOK_KEY, "1"); } catch (e) {} }
   busyStep(1);
-  const id = subId(), documents = [];
-  let n = 0;
-  for (const section of ["personal", "career", "qualifications"]) {
-    for (const item of window.documentUploaders?.[section]?.getFiles() || []) {
-      const ext = (item.file.name.split(".").pop() || "").toLowerCase();
-      const safe = item.file.name.replace(/[^A-Za-z0-9._-]/g, "_").slice(-80) || "file";
-      const path = `${id}/${section}-${item.type}-${++n}-${safe}`;
-      const mime = item.file.type || MIME_BY_EXT[ext] || "";
-      if (upList().includes(upKey(path, item.file))) { documents.push({section, type: item.type, documentName: item.documentName, fileName: item.file.name, mimeType: mime, size: item.file.size, path}); continue; }
-      const res = await sbFetch(`${url}/storage/v1/object/officer-documents/${path}`, {
-        method: "POST", body: item.file,
-        headers: {...headers, "Content-Type": item.file.type || MIME_BY_EXT[ext] || "application/octet-stream", "x-upsert": "false"}
-      });
-      if (!res.ok && res.status !== 409 && !(await res.clone().text()).includes("already exists")) throw new Error(`Could not upload ${item.file.name}. Check the file and try again.`);
-      upMark(upKey(path, item.file));
-      documents.push({section, type: item.type, documentName: item.documentName, fileName: item.file.name, mimeType: item.file.type || MIME_BY_EXT[ext] || "", size: item.file.size, path});
-    }
-  }
+  const id = subId();
+  const documents = await Promise.all(allUploadItems().map(async item => {
+    const e = bg.get(item.id); if (e) await e.promise;   /* let a running background upload finish */
+    return uploadFile(item);   /* reuses it if it is still fresh, otherwise sends it again */
+  }));
   busyStep(2);
   const body = {...payload, id, documents};
   ["personalDocuments", "careerDocuments", "qualificationsDocuments"].forEach(k => delete body[k]);
@@ -894,7 +925,7 @@ async function runSubmit() {
     /* Keep the small slip photo with the record so the Recover page can rebuild an identical slip later. Best effort: a failure never blocks the confirmation. */
     if (sbOn() && slip && slip.photo) { const sid = subId(); attachSlipPhoto(sid, slip.photo).catch(() => {}); }
     localStorage.removeItem(C.DRAFT_KEY);
-    try { localStorage.removeItem(SUBID_KEY); localStorage.removeItem(UPLOADED_KEY); } catch (e) {}
+    try { localStorage.removeItem(SUBID_KEY); localStorage.removeItem(UPLOADED_KEY); localStorage.removeItem(DUPOK_KEY); } catch (e) {}
     try { localStorage.removeItem(TAB_KEY); sessionStorage.setItem(DONE_KEY, ref); if (slip) sessionStorage.setItem(SLIP_KEY, JSON.stringify(slip)); } catch (e) {}
     Object.values(window.documentUploaders || {}).forEach(u => u.clear());
     hideBusy(); showDone(ref);
@@ -936,7 +967,7 @@ const newDlg = $("#newDlg");
 function startNew() {
   try {
     sessionStorage.removeItem(DONE_KEY); sessionStorage.removeItem(SLIP_KEY);
-    localStorage.removeItem(C.DRAFT_KEY); localStorage.removeItem(TAB_KEY); localStorage.removeItem(SUBID_KEY); localStorage.removeItem(UPLOADED_KEY);
+    localStorage.removeItem(C.DRAFT_KEY); localStorage.removeItem(TAB_KEY); localStorage.removeItem(SUBID_KEY); localStorage.removeItem(UPLOADED_KEY); localStorage.removeItem(DUPOK_KEY);
   } catch (e) {}
   location.replace(location.pathname + location.search);
 }
