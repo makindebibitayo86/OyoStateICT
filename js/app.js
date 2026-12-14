@@ -45,7 +45,7 @@ const HIGHER_LEVELS = ["OND","NCE","HND","B.Sc / B.Tech / B.Eng","PGD","M.Sc / M
    2 secondary school (level fixed, required), 3 higher institution / tertiary (officer picks the level, required), 4 National Service / NYSC (level fixed, required: the officer picks NYSC Certificate or NYSC Exemption, then gives its number and year).
    Later panels are additional, at the officer's discretion, and can be closed. */
 const ACAD_ROLES = ["primary", "secondary", "higher", "nysc"];
-const ACAD_ROLE_NAME = {primary: "Primary School Certificate (FSLC)", secondary: "Secondary School Certificate", higher: "Higher institution qualification", nysc: "National Service (NYSC)", extra: "Additional qualification"};
+const ACAD_ROLE_NAME = {primary: "Primary School Certificate (FSLC)", secondary: "Secondary School Certificate", higher: "Higher Institution Qualification", nysc: "National Service (NYSC)", extra: "Additional qualification"};
 const f = (n, l, t = "text", o = {}) => ({n, l, t, ...o});
 
 /* Residential address is switched off (not needed for now). Set to true to ask for it again. */
@@ -54,33 +54,33 @@ const ADDRESS_ON = false;
 const GRADE_ON = false;
 const SECTIONS = [
  {id: "personal", title: "Personal Info", hint: "Complete your identity, origin and contact details. Enter your name exactly as it appears on your official records.", fields: [
-  f("surname","Surname","text",{req:R,third:R,group:"Name and identity"}), f("middleName","Middle name","text",{third:R,group:"Name and identity"}), f("firstName","Other name","text",{req:R,third:R,group:"Name and identity"}),
-  f("dob","Date of birth","date",{req:R,age:18,group:"Birth and origin"}),
-  f("gender","Gender","select",{req:R,opts:["Male","Female"],group:"Birth and origin"}),
-  f("stateOrigin","State of origin","select",{req:R,opts:STATES,group:"Birth and origin",rowPair:R}),
-  f("lgaOrigin","Local government of origin","select",{req:R,opts:[],group:"Birth and origin",rowPair:R}),
-  f("maritalStatus","Marital status","select",{opts:["Single","Married","Divorced","Widow / Widower"],req:R,group:"Birth and origin"}),
+  f("surname","Surname","text",{req:R,third:R,group:"Name and Identity"}), f("middleName","Middle name","text",{third:R,group:"Name and Identity"}), f("firstName","Other name","text",{req:R,third:R,group:"Name and Identity"}),
+  f("dob","Date of birth","date",{req:R,age:18,group:"Birth and Origin"}),
+  f("gender","Gender","select",{req:R,opts:["Male","Female"],group:"Birth and Origin"}),
+  f("stateOrigin","State of Origin","select",{req:R,opts:STATES,group:"Birth and Origin",rowPair:R}),
+  f("lgaOrigin","Local Government of Origin","select",{req:R,opts:[],group:"Birth and Origin",rowPair:R}),
+  f("maritalStatus","Marital status","select",{opts:["Single","Married","Divorced","Widow / Widower"],req:R,group:"Birth and Origin"}),
   f("phone","Phone number (WhatsApp)","tel",{req:R,hint:"Use a number that is active on WhatsApp.",pattern:"0[789][01]\\d{8}",group:"Contact details"}),
   ...(ADDRESS_ON ? [f("address","Residential address","textarea",{req:R,full:R,group:"Contact details"})] : [])
  ]},
  {id: "career", title: "Career Info", hint: "Provide your official identifiers, current post and service history. These details are used to produce the headline register.", fields: [
   f("staffId","Staff ID","text",{req:R,group:"Staff identifiers"}),
-  f("mda","Current MDA","text",{req:R,ph:"Start typing, e.g. Ministry of Finance",combo:1,group:"Current employment and post"}),
-  f("department","Department / Unit","text",{group:"Current employment and post"}),
-  f("designation","Present post / designation","text",{req:R,ph:"e.g. Systems Analyst II",group:"Current employment and post"}),
-  f("gradeLevel","Current grade level","select",{req:R,opts:GL,group:"Current employment and post"}),
-  f("firstApptDate","Date of first appointment","date",{req:R,group:"Appointment and service dates"}),
-  f("confirmDate","Date of confirmation of appointment","date",{req:R,group:"Appointment and service dates"}),
-  f("presentApptDate","Date of present post / appointment","date",{req:R,group:"Appointment and service dates"}),
-  f("lastConversion","Last conversion / transfer of service","text",{ph:"Describe it, or leave blank",hint:"Optional. Leave blank if you have never had a conversion or transfer.",group:"Conversion and promotion"}),
-  f("lastConversionDate","Date of last conversion / transfer","date",{hint:"Optional. Leave blank if you have never had a conversion or transfer.",group:"Conversion and promotion"}),
-  f("lastPromotion","Last promotion (post / grade level)","text",{ph:"Post and grade level, or leave blank",hint:"Optional. Leave blank if you have never been promoted.",group:"Conversion and promotion"}),
-  f("lastPromotionDate","Date of last promotion","date",{hint:"Optional. Leave blank if you have never been promoted.",group:"Conversion and promotion"}),
-  f("lastPostingMda","Last posting – MDA / organisation","text",{req:R,group:"Last posting"}),
-  f("lastPostingPost","Last posting – post / location","text",{req:R,group:"Last posting"}),
-  f("lastPostingDate","Date of last posting","date",{req:R,group:"Last posting"}),
-  f("expectedRetirement","Expected date of retirement","date",{req:R,hint:"A suggested date is calculated from date of birth and first appointment. Confirm it against your applicable service rules.",group:"Retirement and official contact"}),
-  f("officialEmail","Official email address","email",{req:R,hint:"Your government email address.",group:"Retirement and official contact"})
+  f("mda","Current MDA","text",{req:R,ph:"Start typing, e.g. Ministry of Finance",combo:1,group:"Current Employment and Post"}),
+  f("department","Department / Unit","text",{group:"Current Employment and Post"}),
+  f("designation","Present Post / Designation","text",{req:R,ph:"e.g. Systems Analyst II",group:"Current Employment and Post"}),
+  f("gradeLevel","Current Grade Level","select",{req:R,opts:GL,group:"Current Employment and Post"}),
+  f("firstApptDate","Date of First Appointment","date",{req:R,group:"Appointment and service dates"}),
+  f("confirmDate","Date of Confirmation of Appointment","date",{req:R,group:"Appointment and service dates"}),
+  f("presentApptDate","Date of Present Post / Appointment","date",{req:R,group:"Appointment and service dates"}),
+  f("lastConversion","Last Conversion / Transfer of service","text",{ph:"Describe it, or leave blank",hint:"Optional. Leave blank if you have never had a conversion or transfer.",group:"Conversion and Promotion"}),
+  f("lastConversionDate","Date of Last Conversion / Transfer","date",{hint:"Optional. Leave blank if you have never had a conversion or transfer.",group:"Conversion and Promotion"}),
+  f("lastPromotion","Last Promotion (Post / Grade Level)","text",{ph:"Post and grade level, or leave blank",hint:"Optional. Leave blank if you have never been promoted.",group:"Conversion and Promotion"}),
+  f("lastPromotionDate","Date of Last Promotion","date",{hint:"Optional. Leave blank if you have never been promoted.",group:"Conversion and Promotion"}),
+  f("lastPostingMda","Last posting – MDA / Organisation","text",{req:R,group:"Last Posting"}),
+  f("lastPostingPost","Last Posting – Post / Location","text",{req:R,group:"Last Posting"}),
+  f("lastPostingDate","Date of Last Posting","date",{req:R,group:"Last Posting"}),
+  f("expectedRetirement","Expected Date of Retirement","date",{req:R,hint:"A suggested date is calculated from date of birth and first appointment. Confirm it against your applicable service rules.",group:"Retirement and Official Contact"}),
+  f("officialEmail","Official Email Address","email",{req:R,hint:"Your government email address.",group:"Retirement and Official Contact"})
  ]},
  {id: "qualifications", title: "Qualifications", hint: "Complete the four required panels. Extra qualifications are optional.", fields: [],
   repeat: {key: "academic", title: "Academic qualifications", btn: "Add another qualification (optional)", min: 4, fields: [
@@ -370,7 +370,7 @@ function followCurrent(srcId) {
   const e = dst.closest(".f")?.querySelector(".err"); if (e && dst.value) e.textContent = "";
 }
 function followAll() { Object.keys(FOLLOW).forEach(followCurrent); followDate(); }
-/* Date of last posting follows Date of present post / appointment the same way, until the officer picks its date themselves. */
+/* Date of Last Posting follows Date of Present Post / Appointment the same way, until the officer picks its date themselves. */
 function followDate() {
   const dst = $("#lastPostingDate"), src = $("#presentApptDate");
   if (!dst || !src || dst.dataset.manual === "1") return;
@@ -637,7 +637,7 @@ function renderSummary() {
         const na = (row, x) => ((row.level === SSCE || row.level === PRIMARY) && x.sscHide) || (row.level === NYSC && x.nyscHide) || (row.level !== NYSC && x.nyscOnly);
         const ph = '<div class="qd qd-ph" aria-hidden="true"><span class="k">&nbsp;</span>&nbsp;</div>';
         /* Card titles follow the four fixed panels of the form; the higher institution card also shows the level the officer picked. Anything after the fourth is an extra qualification and is named by its own level. */
-        const CARD_TITLE = ["Primary School Certificate (FSLC)", "Secondary School Certificate", "Higher institution qualification", "National Service (NYSC)"];
+        const CARD_TITLE = ["Primary School Certificate (FSLC)", "Secondary School Certificate", "Higher Institution Qualification", "National Service (NYSC)"];
         const items = (d[r.key] || []).map((row, idx) => ({row, idx})).filter(({row}) => rowFilled(row));
         h += `<div class="qcards"><div class="qc-cap">${cap}</div><div class="qc-list">${items.map(({row, idx}) => {
           const title = CARD_TITLE[idx] || LEVEL_NAMES[row.level] || row.level || "Additional qualification";
