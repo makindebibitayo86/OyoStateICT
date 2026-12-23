@@ -126,12 +126,11 @@
   const saved=localStorage.getItem("oyo_admin_email");if(saved){$("email").value=saved;$("remember").checked=true;}
   $("eye").onclick=()=>{const show=$("pass").type==="password";$("pass").type=show?"text":"password";$("eye").setAttribute("aria-label",show?"Hide password":"Show password");};
   $("forgot").onclick=()=>{$("msg").textContent="Ask your system administrator to reset your password.";};
-  function busy(on){$("signin").classList.toggle("busy",on);$("signin").disabled=on;$("signin").setAttribute("aria-label",on?"Signing in":"Sign in");}
-  function resetCard(){busy(false);$("login").classList.remove("done");$("login").style.height="";$("hello").hidden=true;}
+  function busy(on){$("signin").classList.toggle("busy",on);$("signin").disabled=on;$("signin").querySelector("span").textContent=on?"Signing in…":"Sign in →";}
+  function resetCard(){busy(false);$("login").classList.remove("done");$("hello").hidden=true;}
   async function greet(user){const card=$("login"),mail=user.email||"",name=user.user_metadata?.full_name||mail.split("@")[0];
     $("who").textContent=name;$("whoMail").textContent=mail;
-    card.style.height=card.offsetHeight+"px";card.offsetHeight;
-    card.classList.add("done");$("hello").hidden=false;card.style.height="300px";
+    card.classList.add("done");$("hello").hidden=false;
     await new Promise(r=>setTimeout(r,1800));}
   $("cols").innerHTML=COLS.map(([k,label])=>`<label><input type="checkbox" value="${k}"${shown.has(k)?" checked":""}> ${esc(label)}</label>`).join("");$("cols").addEventListener("change",e=>{if(e.target.matches("input")){e.target.checked?shown.add(e.target.value):shown.delete(e.target.value);render();}});
   $("tbl").addEventListener("click",e=>{const th=e.target.closest("th[data-k]");if(th){const k=th.dataset.k;sort={key:k,dir:sort.key===k?-sort.dir:1};render();return;}const tr=e.target.closest("tr[data-ref]");if(tr&&!e.target.closest("a"))location.hash="o/"+tr.dataset.ref;});
