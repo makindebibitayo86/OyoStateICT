@@ -246,3 +246,4 @@ Because of this, the form treats an upload as "already done" for 30 minutes only
 - Admin dashboard restyled to the approved mock-up (`admin.js?v=14`, `admin.css?v=14`, needs `assets/admin-building.webp`).
 - Admin sign-in side panel: removed the slogan and the three feature badges (it is a private admin page, not an advert); it now says it is for authorised administrators only (`admin.css?v=19`).
 - Admin sign-in: side panel fades into the photo, fuller logo area, larger type and spacing in the card; card and button keep their size while signing in (`admin.css?v=20`, `admin.js?v=19`).
+- Admin sign-in card made smaller; "Forgot password?" moved below the button; messages now show in the footer line (`admin.css?v=21`).

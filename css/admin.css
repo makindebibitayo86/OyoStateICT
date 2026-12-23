@@ -167,24 +167,27 @@ th,td{padding:6px 8px}th{font-size:12px;white-space:nowrap}
 .lside h2{margin:0;font:700 27px/1.3 "Crimson Pro",Georgia,serif}
 .lside .portal{margin:10px 0 0;font-size:14px;opacity:.8}
 .lside .notice{margin:40px 0 0;padding:14px 18px;border:1px solid #d9a55266;border-radius:14px;background:#0000001f;font-size:13px;line-height:1.7}
-.login-card{width:440px;margin:24px 0;padding:42px 44px 30px;text-align:center;background:#fffaf9f2;border:1px solid #fff;border-radius:28px;box-shadow:0 24px 60px #2a000f4d;backdrop-filter:blur(12px);position:relative}
-.login-card h1{margin:0;font-size:38px;line-height:1.15;color:var(--wine)}
-.login-card .sub{margin:10px 0 32px;font-size:15px;line-height:1.5;color:var(--muted)}
-.field{display:flex;align-items:center;gap:14px;height:54px;margin:0 0 16px;padding:0 18px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 10px #35142310}
-.field input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:15px}
-.field .i{flex:none;width:20px;height:20px}
+.login-card{width:360px;margin:20px 0;padding:28px 32px 18px;text-align:center;background:#fffaf9f2;border:1px solid #fff;border-radius:22px;box-shadow:0 20px 48px #2a000f4d;backdrop-filter:blur(12px);position:relative}
+.login-card h1{margin:0;font-size:29px;line-height:1.15;color:var(--wine)}
+.login-card .sub{margin:6px 0 20px;font-size:13px;line-height:1.5;color:var(--muted)}
+.field{display:flex;align-items:center;gap:12px;height:44px;margin:0 0 12px;padding:0 14px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px #35142310}
+.field input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:14px}
+.field .i{flex:none;width:18px;height:18px}
 .field:focus-within{border-color:var(--wine)}
 .field button,#forgot{border:0;background:none;padding:0;color:inherit;display:flex}
-.opts{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 24px;font-size:14px}
-.opts label{display:flex;align-items:center;gap:10px}
-.opts input{width:17px;height:17px;margin:0;accent-color:var(--wine)}
-#forgot{color:var(--wine);text-decoration:underline}
-.signin{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;border:0;border-radius:999px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(#84102f,#5b0620);box-shadow:0 8px 18px #650d2b55}
+.opts{display:flex;margin:14px 0 16px;font-size:13px}
+.opts label{display:flex;align-items:center;gap:8px}
+.opts input{width:15px;height:15px;margin:0;accent-color:var(--wine)}
+#forgot{margin:14px auto 0;font-size:13px;color:var(--wine);text-decoration:underline}
+.signin{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border:0;border-radius:999px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(#84102f,#5b0620);box-shadow:0 6px 14px #650d2b55}
 .signin.busy{cursor:progress}
-.signin.busy::before{content:"";width:18px;height:18px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
-#msg{min-height:40px;margin:0;display:grid;place-items:center;font-size:13px;line-height:1.5;color:#b3261e}
-.login-card small{display:block;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-@media(max-width:850px){.login-wrap{grid-template-columns:1fr;justify-items:center;padding:12px}.login-wrap::before{inset:0;opacity:.5}.login-wrap::after,.lside{display:none}.login-card{width:min(440px,100%);margin:0;padding:24px 22px}.login-card h1{font-size:32px}}
+.signin.busy::before{content:"";width:16px;height:16px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+/* The footer line doubles as the message slot, so a message never resizes the card */
+.cardfoot{display:grid;align-items:center;min-height:36px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.cardfoot>*{grid-area:1/1;margin:0;font-size:11px;line-height:1.5;color:var(--muted)}
+#msg{font-size:12px;color:#b3261e}
+#msg:not(:empty)+small{visibility:hidden}
+@media(max-width:850px){.login-wrap{grid-template-columns:1fr;justify-items:center;padding:12px}.login-wrap::before{inset:0;opacity:.5}.login-wrap::after,.lside{display:none}.login-card{width:min(360px,100%);margin:0;padding:22px}}
 
 /* Same brand marks as the registration portal (white logo, so always on wine) */
 .nbrand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center}
