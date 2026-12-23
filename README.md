@@ -244,3 +244,4 @@ Because of this, the form treats an upload as "already done" for 30 minutes only
 - Added the admin page (`admin.html`) and `admin_read.sql` (branch `admin-page`).
 - Admin page redesigned to match the main site: statistics, officer list and profiles (`admin.js?v=2`, `admin.css?v=2`).
 - Admin dashboard restyled to the approved mock-up (`admin.js?v=14`, `admin.css?v=14`, needs `assets/admin-building.webp`).
+- Admin sign-in side panel: removed the slogan and the three feature badges (it is a private admin page, not an advert); it now says it is for authorised administrators only (`admin.css?v=19`).
