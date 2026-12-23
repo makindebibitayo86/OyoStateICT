@@ -74,7 +74,7 @@
         if(!res.ok){const detail=await res.text();throw new Error(detail||`Request failed (${res.status})`);}
         const batch=await res.json();all.push(...batch);if(batch.length<size)break;
       }
-      rows=all;page=1;setupFilters();render();
+      rows=all;page=1;viewMode=viewFor(pageOf());setupFilters();render();
     }catch(err){console.error("Admin data load failed",err);$("count").textContent="Could not load records. Check your connection and press Refresh.";}
   }
   function filteredRows(){
@@ -82,6 +82,7 @@
     const subject=$("fSubject").value,category=$("fCategory").value,cadre=$("fCadre").value;
     const st=$("fStatus").value,days=+$("fPeriod").value;
     return rows.filter(r=>{
+      if(only&&!only.ids.has(rowId(r)))return false;
       if(st&&status(r)!==st)return false;if(days&&!(Date.parse(r.submitted_at)>=Date.now()-days*864e5))return false;
       if(mda&&r.mda!==mda)return false;if(gl&&r.grade_level!==gl)return false;if(gender&&r.gender!==gender)return false;
       if(zoneKey&&zone&&r[zoneKey]!==zone)return false;
@@ -92,7 +93,8 @@
     });
   }
   // Search: typing only fills the dropdown. The table changes when a result is picked.
-  let picked="",active=-1,hits=[];
+  let picked="",active=-1,hits=[],only=null;
+  const LAST="oyo_admin_last",SEEN="oyo_admin_seen";
   const rowId=r=>String(r.ref||r.id||"");
   const listed=()=>picked?rows.filter(r=>rowId(r)===picked):filtered;
   function closeSearch(){$("qList").hidden=true;$("q").setAttribute("aria-expanded","false");$("q").removeAttribute("aria-activedescendant");active=-1;}
@@ -104,7 +106,7 @@
     $("qList").innerHTML=hits.length?hits.map((r,i)=>`<div class="opt" role="option" id="opt${i}" data-i="${i}">${photo(r,"table-photo")}<span><b>${esc(fullName(r))}</b><small>${esc([r.staff_id,r.mda].filter(Boolean).join(" · "))}</small></span></div>`).join("")+(all.length>8?`<p>${all.length-8} more. Keep typing to narrow the list.</p>`:""):"<p>No officer matches that search.</p>";
     $("qList").hidden=false;$("q").setAttribute("aria-expanded","true");mark();
   }
-  function choose(i){const r=hits[i];if(!r)return;picked=rowId(r);$("q").value=fullName(r);closeSearch();page=1;render();}
+  function choose(i){const r=hits[i];if(!r)return;closeSearch();if(["profile","officers"].includes(document.body.dataset.page)){$("q").value="";$("q").blur();location.hash="o/"+encodeURIComponent(rowId(r));return;}picked=rowId(r);$("q").value=fullName(r);page=1;render();}
   function clearPick(){picked="";$("q").value="";closeSearch();}
   function render(){
     filtered=filteredRows();const val=r=>String(raw(r,sort.key)??"");filtered.sort((a,b)=>sort.dir*val(a).localeCompare(val(b),undefined,{numeric:true,sensitivity:"base"}));
@@ -130,15 +132,165 @@
   function renderInsights(){const n=filtered.length,a=filtered.filter(r=>status(r)==="Active").length,p=n?Math.round(a/n*100):0;$("donut").style.background=`conic-gradient(#650d2b ${p}%,#e8b86a 0)`;$("pct").textContent=p+"%";$("nA").textContent=a.toLocaleString();$("nR").textContent=(n-a).toLocaleString();
     const last=rows.map(r=>r.submitted_at).filter(Boolean).sort().pop();$("lastSub").textContent=last?new Date(last).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"—";
     spark("statOfficers",l=>l.length);spark("statMdas",l=>new Set(l.map(r=>r.mda)).size);spark("statRecent",l=>new Set(l.map(r=>r.grade_level)).size);spark("statPhotos",l=>l.filter(hasDoc).length);
-    const w=rows.filter(r=>Date.parse(r.submitted_at)>=Date.now()-7*864e5).length;$("bellN").hidden=!w;$("bellN").textContent=w>99?"99+":w;}
+    renderBell();}
+  // Bell: new submissions and things in the register that need attention, all worked out from the records
+  const ago=v=>{const m=Math.floor((Date.now()-Date.parse(v))/6e4);if(!(m>=0))return "";if(m<60)return m<1?"just now":m+" min ago";if(m<1440)return Math.floor(m/60)+" hr ago";const d=Math.floor(m/1440);return d===1?"yesterday":d<30?d+" days ago":date(v);};
+  const seenAt=()=>Date.parse(localStorage.getItem(SEEN)||"")||Date.now()-7*864e5;
+  function alerts(){
+    const soon=Date.now()+365*864e5;
+    return [["Retiring within 12 months",r=>{const t=Date.parse(r.expected_retirement);return t>=Date.now()&&t<=soon;}],
+      ["Missing documents",r=>!safeUrl(r.career_documents_link)||!safeUrl(r.qualification_documents_link)],
+      ["Missing passport photograph",r=>!safeUrl(r.passport_link)]].map(([label,test])=>({label,ids:new Set(rows.filter(test).map(rowId))})).filter(a=>a.ids.size);
+  }
+  function renderBell(){
+    const since=seenAt(),n=rows.filter(r=>Date.parse(r.submitted_at)>since).length;
+    $("bellN").hidden=!n;$("bellN").textContent=n>99?"99+":n;
+  }
+  function openBell(open){
+    const menu=$("bellMenu");menu.hidden=!open;$("bell").setAttribute("aria-expanded",open);if(!open)return;
+    const since=seenAt(),recent=[...rows].filter(r=>r.submitted_at).sort((a,b)=>Date.parse(b.submitted_at)-Date.parse(a.submitted_at)).slice(0,8),notes=alerts();
+    menu.innerHTML=`<h3>Updates</h3>`+(notes.length?`<h4>Needs attention</h4>${notes.map((a,i)=>`<button type="button" class="note-row" data-alert="${i}"><span>${a.label}</span><b>${a.ids.size}</b></button>`).join("")}`:"")+
+      `<h4>Recent submissions</h4>`+(recent.length?recent.map(r=>`<a class="sub-row${Date.parse(r.submitted_at)>since?" unread":""}" href="#o/${encodeURIComponent(rowId(r))}">${photo(r,"table-photo")}<span><b>${esc(fullName(r))}</b><small>${esc(r.mda||"")}</small></span><em>${ago(r.submitted_at)}</em></a>`).join(""):'<p class="none">No submissions yet.</p>');
+    menu.notes=notes;
+    localStorage.setItem(SEEN,new Date().toISOString());renderBell();
+  }
+  // Look for new submissions every two minutes without disturbing the page being read
+  async function checkNew(){
+    const token=sessionStorage.getItem(TOKEN);if(!token||!rows.length||document.hidden)return;
+    const last=rows.map(r=>r.submitted_at).filter(Boolean).sort().pop();if(!last)return;
+    try{
+      const res=await fetch(`${URL_}/rest/v1/officer_records?select=*&order=submitted_at,id&submitted_at=gt.${encodeURIComponent(last)}`,{headers:{apikey:KEY,Authorization:"Bearer "+token}});
+      if(!res.ok)return;
+      const have=new Set(rows.map(rowId)),fresh=(await res.json()).filter(r=>!have.has(rowId(r)));
+      if(!fresh.length||!sessionStorage.getItem(TOKEN))return;
+      rows.push(...fresh);setupFilters();document.body.dataset.page==="profile"?renderBell():render();
+    }catch(err){console.error(err);}
+  }
+  setInterval(checkNew,12e4);
+  $("bell").addEventListener("click",()=>openBell($("bellMenu").hidden));
+  $("bellMenu").addEventListener("click",e=>{
+    const a=e.target.closest("[data-alert]");
+    if(a){only=$("bellMenu").notes[+a.dataset.alert];openBell(false);picked="";$("q").value="";page=1;if(pageOf()==="register")render();else location.hash="register";return;}
+    if(e.target.closest("a"))openBell(false);
+  });
+  document.addEventListener("click",e=>{if(!e.target.closest(".bell-wrap"))openBell(false);});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("bellMenu").hidden){openBell(false);$("bell").focus();}});
+  // Sidebar "Officers": back to the officer last looked at, with the search box pulsing to find another
+  function pulse(){const box=$("q").parentElement;box.classList.remove("pulse");void box.offsetWidth;box.classList.add("pulse");}
+  $("q").addEventListener("focus",()=>$("q").parentElement.classList.remove("pulse"));
+  $("q").parentElement.addEventListener("animationend",e=>e.currentTarget.classList.remove("pulse"));
+  document.querySelector('.side-nav a[data-page="officers"]').addEventListener("click",e=>{
+    e.preventDefault();const last=localStorage.getItem(LAST);
+    location.hash=last&&rows.some(r=>rowId(r)===last)?"o/"+encodeURIComponent(last):"officers";
+    pulse();
+  });
   const hasDoc=r=>safeUrl(r.career_documents_link)||safeUrl(r.qualification_documents_link);
-  const GROUPS=[["Personal information",["gender","dob","state_origin","lga_origin","marital_status","phone","official_email"]],["Employment",["staff_id","mda","department","designation","grade_level","first_appt_date","confirm_date","present_appt_date","expected_retirement"]],["Conversion, promotion and posting",["last_conversion","last_conversion_date","last_promotion","last_promotion_date","last_posting_mda","last_posting_post","last_posting_date"]],["Qualifications and skills",["academic_qualifications","professional_certifications","ict_skills","ict_years","trainings","projects","remarks"]]];
-  const LABEL=Object.fromEntries(COLS.map(c=>[c[0],c[1]]));
-  function profile(r){if(!r){$("profile").innerHTML='<div class="panel empty-state">Record not found.</div>';return;}const docs=[["career_documents_link","Career documents"],["qualification_documents_link","Qualification documents"]].filter(([k])=>safeUrl(r[k]));$("profile").innerHTML=`<div class="profile-back"><a class="btn btn-soft" href="#officers">← Back to officers</a><button class="btn btn-primary" id="profilePrint">Print profile</button></div><div class="panel profile-hero">${photo(r,"photo")}<div><p class="eyebrow">OFFICER RECORD</p><h1>${esc(fullName(r))}</h1><p class="muted">${esc(r.designation||"")}<br>${esc(r.mda||"")}</p><p class="small muted">${esc(r.ref||"")} · Submitted ${esc(date(r.submitted_at))}</p></div></div><div class="profile-grid">`+GROUPS.map(([title,keys])=>`<article class="panel profile-card"><h3>${title}</h3><dl>`+keys.map(k=>{let v=value(r,k);if(!v)return "";return `<dt>${esc(LABEL[k]||k)}</dt><dd>${esc(v)}</dd>`;}).join("")+"</dl></article>").join("")+"</div>"+docs.map(([k,t])=>`<article class="panel profile-card"><h3>${t}</h3><a class="btn btn-soft" href="${esc(r[k])}" target="_blank" rel="noopener">Open PDF ↗</a> <button class="btn btn-primary" data-pdf="${esc(r[k])}">Preview here</button></article>`).join("");$("profilePrint").onclick=()=>window.print();}
-  function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register"].includes(hash)?hash:"overview";const dashboard=page!=="profile";document.body.dataset.page=page;["overview","insights","directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);$("filterTrack").parentElement.hidden=!dashboard;$("q").disabled=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));profile(rows.find(r=>String(r.ref||r.id||"")===ref));}}
+  const svg=d=>`<svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="${d}"/></svg>`;
+  const ICON={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",back:"M19 12H5M11 6l-6 6 6 6",print:"M7 8V3h10v5M7 17H3V9h18v8h-4M7 14h10v7H7z",
+    user:"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0",job:"M3 8h18v12H3zM9 8V4h6v4M3 13h18",ict:"M5 5h14v11H5zM2 20h20",history:"M12 7v5l3 2M4 12a8 8 0 108-8 8 8 0 00-6 3M5 3v5h5",
+    file:"M6 3h8l4 4v14H6zM14 3v4h4",cap:"M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5",open:"M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",check:"M5 12l4 4 10-10",
+    copy:"M9 9h11v11H9zM15 9V4H4v11h5",chev:"M6 9l6 6 6-6"};
+  const longDate=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(+d)?String(v):d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});};
+  const years=v=>(Date.now()-Date.parse(v))/31557600000;
+  const list=v=>Array.isArray(v)?v.filter(Boolean):v?[v]:[];
+  const has=v=>v!=null&&v!=="";
+  const copyBtn=v=>`<button type="button" class="copy" data-copy="${esc(v)}" title="Copy" aria-label="Copy">${svg(ICON.copy)}</button>`;
+  // One table row. Text that does not fit on one line is cut; clicking the row shows all of it (see markClipped).
+  const line=(label,v,o={})=>`<tr><th scope="row">${label}</th><td><div class="cell"><div class="v">${o.html||(has(v)?esc(v):"—")}</div>${o.copy&&has(v)?copyBtn(v):""}</div></td></tr>`;
+  const card=(title,icon,body,extra="",cls="")=>`<article class="pcard ${cls}"><h3><button type="button" class="fold" aria-expanded="true">${svg(ICON[icon])}<span>${title}</span>${extra}<span class="chev">${svg(ICON.chev)}</span></button></h3><div class="body">${body}</div></article>`;
+  const table=rows=>`<table class="ptable"><tbody>${rows}</tbody></table>`;
+  // A row that opens to show every field of a qualification or membership
+  function record(title,sub,when,fields){
+    const detail=fields.filter(f=>has(f[1])).map(f=>`<tr><th scope="row">${f[0]}</th><td>${esc(f[1])}</td></tr>`).join("");
+    return `<tr class="rec can" tabindex="0" aria-expanded="false"><td><b>${esc(title||"—")}</b><small>${esc(sub||"")}</small></td><td class="yr">${esc(when||"—")}</td><td class="tog">${svg(ICON.chev)}</td></tr><tr class="detail" hidden><td colspan="3">${table(detail)}</td></tr>`;
+  }
+  function qualification(q){
+    if(typeof q!=="object")return record(q,"","",[["Qualification",q]]);
+    if(q.level==="NYSC")return record(q.nyscType||"NYSC",q.nyscNo,q.year,[["Type",q.nyscType],["Number",q.nyscNo],["Year",q.year]]);
+    return record([q.level,q.course].filter(Boolean).join(" · "),q.institution,q.year,[["Level",q.level],["Course",q.course],["Institution",q.institution],["Grade",q.grade],["Year",q.year]]);
+  }
+  const membership=m=>typeof m!=="object"?record(m,"","",[["Membership",m]]):record(m.cert,m.body,m.year,[["Membership",m.cert],["Professional body",m.body],["Year",m.year],["Expires",m.expiry]]);
+  // Share of the whole career (first appointment to expected retirement) already served
+  function donut(r){
+    const served=years(r.first_appt_date),left=-years(r.expected_retirement),ok=served>=0&&Number.isFinite(left);
+    const rest=ok?Math.max(0,left):0,pct=ok&&served+rest>0?Math.round(served/(served+rest)*100):0;
+    return `<div class="ring" role="img" aria-label="${ok?pct+"% of service completed":"Service dates not set"}" style="background:conic-gradient(var(--wine) ${pct}%,#e8b86a 0)"><div><b>${ok?pct+"%":"—"}</b><small>served</small></div></div><table class="ptable"><tbody><tr><th scope="row"><i class="dot"></i>Served</th><td>${ok?Math.floor(served)+" yrs":"—"}</td></tr><tr><th scope="row"><i class="dot g"></i>Remaining</th><td>${ok?Math.floor(rest)+" yrs":"—"}</td></tr></tbody></table>`;
+  }
+  const PDF_LOGO='<svg class="pdf-logo" viewBox="0 0 48 58" aria-hidden="true"><path d="M6 0h26l16 16v36a6 6 0 01-6 6H6a6 6 0 01-6-6V6a6 6 0 016-6z" fill="#c62828"/><path d="M32 0l16 16H36a4 4 0 01-4-4z" fill="#f4b4b4"/><text x="24" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="DM Sans,Arial,sans-serif">PDF</text></svg>';
+  const pdfTile=(url,title)=>`<figure><button type="button" data-pdf="${esc(url)}" data-title="${title}" title="Preview">${PDF_LOGO}<span>${title}</span></button><a href="${esc(url)}" target="_blank" rel="noopener" title="Open in a new tab" aria-label="Open ${title} in a new tab">${svg(ICON.open)}</a></figure>`;
+  function profile(r){
+    if(!r){$("profile").innerHTML='<div class="panel empty-state">Record not found.</div>';return;}
+    const docs=[["career_documents_link","Career documents"],["qualification_documents_link","Qualification documents"]].filter(([k])=>safeUrl(r[k]));
+    const dated=(text,when)=>[text,longDate(when)].filter(Boolean).join(" · ");
+    const age=has(r.dob)&&years(r.dob)>0?` (${Math.floor(years(r.dob))} yrs)`:"";
+    const left=has(r.expected_retirement)?-years(r.expected_retirement):NaN;
+    const service=has(r.first_appt_date)&&years(r.first_appt_date)>=0?Math.floor(years(r.first_appt_date)):null;
+    const skills=list(r.ict_skills),quals=list(r.academic_qualifications),members=list(r.professional_certifications);
+    const chips=skills.length?`<div class="chips">${skills.map((k,i)=>`<span${i>8?' class="more" hidden':""}>${esc(k)}</span>`).join("")}${skills.length>9?`<button type="button" data-more>+${skills.length-9} more</button>`:""}</div>`:"";
+    const mail=has(r.official_email)?`<a href="mailto:${esc(r.official_email)}">${esc(r.official_email)}</a>`:"";
+    const phone=has(r.phone)?`<a href="tel:${esc(String(r.phone).replace(/[^+\d]/g,""))}">${esc(r.phone)}</a>`:"";
+    const stat=(n,t)=>`<div><b>${esc(n)}</b><small>${t}</small></div>`;
+    $("profile").innerHTML=
+      `<div class="profile-back"><nav class="crumbs" aria-label="Breadcrumb"><a href="#overview" aria-label="Dashboard">${svg(ICON.home)}</a><span>›</span><a href="#officers">Officers</a><span>/</span><span aria-current="page">${esc(fullName(r))}</span></nav><button type="button" class="btn btn-line" id="expandAll" aria-pressed="false">Expand all</button><a class="btn btn-line" href="#officers">${svg(ICON.back)}Back</a><button class="btn btn-primary" id="profilePrint">${svg(ICON.print)}Print</button></div>`+
+      `<div class="profile-hero">${photo(r,"photo")}<div class="who-info"><h1>${esc(fullName(r))} <span class="st ${status(r)}">${svg(ICON.check)}${status(r)}</span></h1><p><b>${esc(r.designation||"—")}</b><span>${esc(r.mda||"—")}</span></p><p class="meta"><span>Ref: ${esc(r.ref||"—")}${has(r.ref)?copyBtn(r.ref):""}</span><span>Submitted ${esc(longDate(r.submitted_at)||"—")}</span></p></div><div class="figures">${stat(r.grade_level||"—","Grade level")}${stat(service==null?"—":service,"Years in service")}${stat(has(r.ict_years)?r.ict_years:"—","Years in ICT")}${stat(left>0?Math.floor(left):"—","Years to retire")}</div></div>`+
+      `<div class="masonry"><div class="col">`+
+      card("Personal &amp; Contact","user",table(line("Gender",r.gender)+line("Born",has(r.dob)?longDate(r.dob)+age:"")+line("Marital status",r.marital_status)+line("Origin",[r.lga_origin,r.state_origin].filter(Boolean).join(", "))+line("Phone",r.phone,{html:phone,copy:true})+line("Email",r.official_email,{html:mail,copy:true})))+
+      card("ICT Profile","ict",table(line("Skills",skills.join(", "),{html:chips})+[["Trainings",r.trainings],["Projects",r.projects],["Remarks",r.remarks]].map(x=>line(...x)).join("")),`<em>${skills.length} skills</em>`,"grow")+
+      `</div><div class="col">`+
+      card("Current Post","job",table(line("Staff ID",r.staff_id,{copy:true})+line("MDA",r.mda)+line("Department",r.department)+line("Cadre",r.designation)+line("Grade level",r.grade_level)))+
+      card("Qualifications","cap",quals.length||members.length?`<table class="ptable records"><tbody>${quals.map(qualification).join("")}${members.length?`<tr class="sub"><th colspan="3">Professional memberships</th></tr>${members.map(membership).join("")}`:""}</tbody></table>`:'<p class="none">No qualifications recorded.</p>',`<em>${quals.length+members.length}</em>`,"grow")+
+      `</div><div class="col">`+
+      card("Service Timeline","history",table(line("First appt.",longDate(r.first_appt_date))+line("Confirmation",longDate(r.confirm_date))+line("Present appt.",longDate(r.present_appt_date))+line("Conversion",dated(r.last_conversion,r.last_conversion_date))+line("Promotion",dated(r.last_promotion,r.last_promotion_date))+line("Last posting",dated([r.last_posting_mda,r.last_posting_post].filter(Boolean).join(", "),r.last_posting_date))+line("Retires",longDate(r.expected_retirement))))+
+      `<div class="duo">`+
+      card("Progress","history",donut(r),"","ring-card")+
+      card("Documents","file",docs.length?`<div class="pdf-grid">${docs.map(([k,t])=>pdfTile(r[k],t)).join("")}</div>`:'<p class="none">No documents attached.</p>',`<em>${docs.length}</em>`)+
+      `</div></div></div>`+
+      `<dialog id="pdfDlg"><header><b></b><button type="button" class="btn" data-close>Close</button></header><iframe title="PDF preview"></iframe></dialog>`;
+    $("profilePrint").onclick=()=>window.print();
+    fitProfile();
+  }
+  // Like the dashboard, the cards run to the bottom of the window; rows share any spare height
+  function fitProfile(){
+    const box=$("profile").querySelector(".masonry");if(!box||!box.clientWidth)return;
+    box.style.minHeight=matchMedia("screen and (min-width:1101px)").matches?Math.max(0,Math.floor(innerHeight-(box.getBoundingClientRect().top+scrollY)-12))+"px":"";
+    markClipped();
+  }
+  // Only rows with hidden text are clickable
+  function markClipped(){$("profile").querySelectorAll(".ptable .v").forEach(v=>{const tr=v.closest("tr");if(tr.classList.contains("open")||!v.clientWidth||v.querySelector(".chips"))return;const cut=v.scrollWidth>v.clientWidth+1||v.scrollHeight>v.clientHeight+1;tr.classList.toggle("can",cut);cut?tr.setAttribute("tabindex","0"):tr.removeAttribute("tabindex");});}
+  function toggleRow(tr,open){
+    open=open??tr.getAttribute("aria-expanded")!=="true";tr.setAttribute("aria-expanded",open);tr.classList.toggle("open",open);
+    if(tr.classList.contains("rec"))tr.nextElementSibling.hidden=!open;
+  }
+  function setFold(btn,open){btn.setAttribute("aria-expanded",open);btn.closest(".pcard").classList.toggle("shut",!open);if(open)markClipped();}
+  addEventListener("resize",()=>fitProfile());
+  function setChips(box,open){box.querySelectorAll(".more").forEach(x=>x.hidden=!open);const b=box.querySelector("[data-more]");if(b)b.textContent=open?"Show less":`+${box.querySelectorAll(".more").length} more`;}
+  function setAll(open){
+    const root=$("profile");root.querySelectorAll(".fold").forEach(b=>setFold(b,true));
+    root.querySelectorAll("tr.can").forEach(tr=>toggleRow(tr,open));root.querySelectorAll(".chips").forEach(c=>setChips(c,open));
+    const b=$("expandAll");if(b){b.setAttribute("aria-pressed",open);b.textContent=open?"Collapse all":"Expand all";}
+  }
+  function profileClick(e){
+    const t=e.target;
+    const copy=t.closest("[data-copy]");if(copy){navigator.clipboard?.writeText(copy.dataset.copy).then(()=>{copy.classList.add("done");copy.innerHTML=svg(ICON.check);setTimeout(()=>{copy.classList.remove("done");copy.innerHTML=svg(ICON.copy);},1200);});return;}
+    const pdf=t.closest("[data-pdf]");if(pdf){const d=$("pdfDlg");d.querySelector("b").textContent=pdf.dataset.title;d.querySelector("iframe").src=pdf.dataset.pdf;d.showModal();return;}
+    if(t.id==="pdfDlg"||t.closest("[data-close]")){$("pdfDlg").close();return;}
+    if(t.closest("#expandAll")){setAll($("expandAll").getAttribute("aria-pressed")!=="true");return;}
+    const fold=t.closest(".fold");if(fold){setFold(fold,fold.getAttribute("aria-expanded")!=="true");return;}
+    const more=t.closest("[data-more]");if(more){setChips(more.parentElement,more.textContent.startsWith("+"));return;}
+    const tr=t.closest("tr.can");if(tr&&!t.closest("a,button"))toggleRow(tr);
+  }
+  $("profile").addEventListener("click",profileClick);
+  $("profile").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("tr.can")){e.preventDefault();toggleRow(e.target);}});
+  new ResizeObserver(()=>fitProfile()).observe($("profile"));
+  // Paper has no clicks: open cut-off text before printing (qualification rows already show the essentials)
+  addEventListener("beforeprint",()=>{if(document.body.dataset.page!=="profile")return;setAll(true);$("profile").querySelectorAll("tr.rec").forEach(tr=>toggleRow(tr,false));});
+  const pageOf=()=>{const h=location.hash.slice(1);return h.startsWith("o/")?"profile":["officers","register"].includes(h)?h:"overview";};
+  // Officers opens as photo cards, the other pages as a table
+  const viewFor=p=>p==="officers"?"grid":"list";
+  function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register"].includes(hash)?hash:"overview";const dashboard=page!=="profile";document.body.dataset.page=page;["directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);["overview","insights"].forEach(id=>$(id).hidden=page!=="overview");$("directoryTitle").textContent=only?only.label:page==="register"?"Register":"IT Officers";$("filterTrack").parentElement.hidden=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));const rec=rows.find(r=>String(r.ref||r.id||"")===ref);if(rec)localStorage.setItem(LAST,ref);profile(rec);}}
   function exportCsv(){const cols=COLS.filter(c=>shown.has(c[0])&&c[0]!=="photo");const cell=s=>{s=String(s??"");return '"'+(/^[=+\-@\t\r]/.test(s)?"'"+s:s).replace(/"/g,'""')+'"';};const lines=[cols.map(c=>cell(c[1])).join(","),...listed().map((r,i)=>cols.map(([k])=>cell(k==="sn"?i+1:value(r,k))).join(","))];const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="oyo-state-it-officers-register.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function show(signed){$("loginWrap").hidden=signed;$("app").hidden=!signed;$("out").hidden=!signed;}
-  function signOut(note=""){sessionStorage.removeItem(TOKEN);rows=filtered=[];show(false);$("msg").textContent=note;}
+  function signOut(note=""){sessionStorage.removeItem(TOKEN);localStorage.removeItem(LAST);only=null;$("bellMenu").hidden=true;rows=filtered=[];show(false);$("msg").textContent=note;}
   $("login").addEventListener("submit",async e=>{e.preventDefault();$("msg").textContent="";busy(true);try{const res=await fetch(`${URL_}/auth/v1/token?grant_type=password`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email:$("email").value,password:$("pass").value})});if(!res.ok){busy(false);$("msg").textContent="Wrong email or password.";return;}const data=await res.json();sessionStorage.setItem(TOKEN,data.access_token);$("remember").checked?localStorage.setItem("oyo_admin_email",$("email").value):localStorage.removeItem("oyo_admin_email");$("pass").value="";$("msg").textContent="";await greet(data.user||{});show(true);resetCard();await load();}catch(err){console.error(err);busy(false);$("msg").textContent="No connection. Try again.";}});
   const saved=localStorage.getItem("oyo_admin_email");if(saved){$("email").value=saved;$("remember").checked=true;}
   $("eye").onclick=()=>{const show=$("pass").type==="password";$("pass").type=show?"text":"password";$("eye").setAttribute("aria-label",show?"Hide password":"Show password");};
@@ -200,14 +352,13 @@
   $("qList").addEventListener("pointerdown",e=>e.preventDefault());
   $("qList").addEventListener("click",e=>{const o=e.target.closest("[data-i]");if(o)choose(+o.dataset.i);});
   $("fZone").addEventListener("change",()=>{clearPick();updateZoneDependentFilters();page=1;render();});
-  $("clear").onclick=()=>{clearPick();["q","fStatus","fPeriod","fMda","fGl","fZone","fGender","fSubject","fCategory","fCadre"].forEach(id=>$(id).value="");page=1;render();};$("csv").onclick=exportCsv;$("print").onclick=()=>window.print();$("out").onclick=()=>signOut();$("reload").addEventListener("click",load);
+  $("clear").onclick=()=>{only=null;clearPick();["q","fStatus","fPeriod","fMda","fGl","fZone","fGender","fSubject","fCategory","fCadre"].forEach(id=>$(id).value="");page=1;render();};$("csv").onclick=exportCsv;$("print").onclick=()=>window.print();$("out").onclick=()=>signOut();$("reload").addEventListener("click",load);
   $("listView").onclick=()=>{viewMode="list";render();};$("gridView").onclick=()=>{viewMode="grid";render();};$("prevPage").onclick=()=>{page=Math.max(1,page-1);render();};$("nextPage").onclick=()=>{page=Math.min(Math.ceil(listed().length/pageSize),page+1);render();};
   $("pageLabel").addEventListener("click",e=>{const p=+e.target.dataset.p;if(p){page=p;render();}});if($("scrollFilters"))$("scrollFilters").onclick=()=>$("filterTrack").scrollBy({left:300,behavior:"smooth"});$("menuToggle").onclick=()=>innerWidth>850?$("app").classList.toggle("mini"):$("sidebar").classList.add("open");
-  $("bell").onclick=()=>{clearPick();$("fPeriod").value="7";page=1;render();};
-  $("tbl").addEventListener("click",e=>{if(e.target.closest("[data-print]"))setTimeout(()=>window.print(),600);});
+  $("adminOut").onclick=()=>{$("adminMenu").open=false;signOut();};  $("tbl").addEventListener("click",e=>{if(e.target.closest("[data-print]"))setTimeout(()=>window.print(),600);});
   addEventListener("scroll",()=>{$("top").hidden=scrollY<300;},{passive:true});
   $("top").onclick=()=>scrollTo({top:0,behavior:"smooth"});$("sidebarClose").onclick=()=>$("sidebar").classList.remove("open");document.querySelectorAll(".side-nav a").forEach(a=>a.addEventListener("click",()=>$("sidebar").classList.remove("open")));
-  $("profile").addEventListener("click",e=>{const url=e.target.dataset.pdf;if(!url)return;const frame=document.createElement("iframe");frame.src=url;frame.title="PDF preview";e.target.closest("article").append(frame);e.target.remove();});window.addEventListener("hashchange",()=>{if(readResetLink()){show(false);return;}renderRoute();fit();window.scrollTo(0,0);});
+  window.addEventListener("hashchange",()=>{if(readResetLink()){show(false);return;}const p=pageOf();if(p!==document.body.dataset.page){if(p!=="profile")viewMode=viewFor(p);if(p==="officers"||p==="overview"){only=null;picked="";$("q").value="";}page=1;}render();window.scrollTo(0,0);});
   $("today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
   document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("q").focus();}});
   if(!readResetLink()&&sessionStorage.getItem(TOKEN)){show(true);load();}else show(false);
