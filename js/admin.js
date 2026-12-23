@@ -63,9 +63,11 @@
     $("cadreWrap").hidden=!(cadreKey && selected);
     if(!selected){$("fCategory").value="";$("fCadre").value="";}
   }
+  let loading=false;
   async function load(){
     if(!URL_||!KEY){$("count").textContent="Supabase configuration is missing. Check js/config.js.";return;}
     $("count").textContent="Loading officer records…";
+    loading=true;if(!rows.length)renderRoute();
     try{
       const all=[],size=1000,token=sessionStorage.getItem(TOKEN);
       for(let offset=0;;offset+=size){
@@ -74,8 +76,8 @@
         if(!res.ok){const detail=await res.text();throw new Error(detail||`Request failed (${res.status})`);}
         const batch=await res.json();all.push(...batch);if(batch.length<size)break;
       }
-      rows=all;page=1;viewMode=viewFor(pageOf());setupFilters();render();
-    }catch(err){console.error("Admin data load failed",err);$("count").textContent="Could not load records. Check your connection and press Refresh.";}
+      loading=false;rows=all;page=1;viewMode=viewFor(pageOf());setupFilters();render();
+    }catch(err){console.error("Admin data load failed",err);loading=false;if(pageOf()==="profile")$("profile").innerHTML='<div class="panel empty-state">Could not load this record. Check your connection and reload the page.</div>';$("count").textContent="Could not load records. Check your connection and press Refresh.";}
   }
   function filteredRows(){
     const mda=$("fMda").value,gl=$("fGl").value,zone=$("fZone").value,gender=$("fGender").value;
@@ -189,6 +191,8 @@
   const ICON={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",back:"M19 12H5M11 6l-6 6 6 6",print:"M7 8V3h10v5M7 17H3V9h18v8h-4M7 14h10v7H7z",
     user:"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0",job:"M3 8h18v12H3zM9 8V4h6v4M3 13h18",ict:"M5 5h14v11H5zM2 20h20",history:"M12 7v5l3 2M4 12a8 8 0 108-8 8 8 0 00-6 3M5 3v5h5",
     file:"M6 3h8l4 4v14H6zM14 3v4h4",cap:"M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5",open:"M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",check:"M5 12l4 4 10-10",
+    cal:"M4 5h16v16H4zM4 10h16M8 3v4M16 3v4",ring:"M9 19a5 5 0 100-10 5 5 0 000 10zM15 15a5 5 0 100-10 5 5 0 000 10z",pin:"M12 21s7-6 7-11a7 7 0 00-14 0c0 5 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z",
+    phone:"M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z",mail:"M3 5h18v14H3zM3 7l9 7 9-7",
     copy:"M9 9h11v11H9zM15 9V4H4v11h5",chev:"M6 9l6 6 6-6"};
   const longDate=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(+d)?String(v):d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});};
   const years=v=>(Date.now()-Date.parse(v))/31557600000;
@@ -196,13 +200,13 @@
   const has=v=>v!=null&&v!=="";
   const copyBtn=v=>`<button type="button" class="copy" data-copy="${esc(v)}" title="Copy" aria-label="Copy">${svg(ICON.copy)}</button>`;
   // One table row. Text that does not fit on one line is cut; clicking the row shows all of it (see markClipped).
-  const line=(label,v,o={})=>`<tr><th scope="row">${label}</th><td><div class="cell"><div class="v">${o.html||(has(v)?esc(v):"—")}</div>${o.copy&&has(v)?copyBtn(v):""}</div></td></tr>`;
-  const card=(title,icon,body,extra="",cls="")=>`<article class="pcard ${cls}"><h3><button type="button" class="fold" aria-expanded="true">${svg(ICON[icon])}<span>${title}</span>${extra}<span class="chev">${svg(ICON.chev)}</span></button></h3><div class="body">${body}</div></article>`;
+  const line=(label,v,o={})=>`<tr><th scope="row">${o.icon?svg(ICON[o.icon]):""}${label}</th><td><div class="cell"><div class="v">${o.html||(has(v)?esc(v):"—")}</div>${o.copy&&has(v)?copyBtn(v):""}</div></td></tr>`;
+  const card=(title,icon,body,extra="",cls="")=>`<article class="pcard ${cls}"><h3 class="chead">${svg(ICON[icon])}<span>${title}</span>${extra}</h3><div class="body">${body}</div></article>`;
   const table=rows=>`<table class="ptable"><tbody>${rows}</tbody></table>`;
   // A row that opens to show every field of a qualification or membership
   function record(title,sub,when,fields){
     const detail=fields.filter(f=>has(f[1])).map(f=>`<tr><th scope="row">${f[0]}</th><td>${esc(f[1])}</td></tr>`).join("");
-    return `<tr class="rec can" tabindex="0" aria-expanded="false"><td><b>${esc(title||"—")}</b><small>${esc(sub||"")}</small></td><td class="yr">${esc(when||"—")}</td><td class="tog">${svg(ICON.chev)}</td></tr><tr class="detail" hidden><td colspan="3">${table(detail)}</td></tr>`;
+    return `<tr class="rec can" tabindex="0" aria-haspopup="dialog"><td><b>${esc(title||"—")}</b><small>${esc(sub||"")}</small></td><td class="yr">${esc(when||"—")}</td><td class="tog">${svg(ICON.chev)}</td></tr><tr class="detail" hidden><td colspan="3">${table(detail)}</td></tr>`;
   }
   function qualification(q){
     if(typeof q!=="object")return record(q,"","",[["Qualification",q]]);
@@ -217,8 +221,18 @@
     return `<div class="ring" role="img" aria-label="${ok?pct+"% of service completed":"Service dates not set"}" style="background:conic-gradient(var(--wine) ${pct}%,#e8b86a 0)"><div><b>${ok?pct+"%":"—"}</b><small>served</small></div></div><table class="ptable"><tbody><tr><th scope="row"><i class="dot"></i>Served</th><td>${ok?Math.floor(served)+" yrs":"—"}</td></tr><tr><th scope="row"><i class="dot g"></i>Remaining</th><td>${ok?Math.floor(rest)+" yrs":"—"}</td></tr></tbody></table>`;
   }
   const PDF_LOGO='<svg class="pdf-logo" viewBox="0 0 48 58" aria-hidden="true"><path d="M6 0h26l16 16v36a6 6 0 01-6 6H6a6 6 0 01-6-6V6a6 6 0 016-6z" fill="#c62828"/><path d="M32 0l16 16H36a4 4 0 01-4-4z" fill="#f4b4b4"/><text x="24" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="DM Sans,Arial,sans-serif">PDF</text></svg>';
-  const pdfTile=(url,title)=>`<figure><button type="button" data-pdf="${esc(url)}" data-title="${title}" title="Preview">${PDF_LOGO}<span>${title}</span></button><a href="${esc(url)}" target="_blank" rel="noopener" title="Open in a new tab" aria-label="Open ${title} in a new tab">${svg(ICON.open)}</a></figure>`;
+  const pdfTile=(url,title)=>`<figure><button type="button" data-pdf="${esc(url)}" data-title="${title}" title="Preview">${PDF_LOGO}<span>${title}</span><i>View</i></button><a href="${esc(url)}" target="_blank" rel="noopener" title="Open in a new tab" aria-label="Open ${title} in a new tab">${svg(ICON.open)}</a></figure>`;
+  function skeleton(){
+    const bar=w=>`<i class="sk" style="width:${w}%"></i>`;
+    const rows=labels=>table(labels.map((l,i)=>`<tr><th scope="row">${l}</th><td>${bar(45+i*17%40)}</td></tr>`).join(""));
+    const c=(t,i,b,cls)=>card(t,i,b,"",cls);
+    return `<div class="profile-back"><div class="ptitle"><h2>Officer Profile</h2><p role="status">Loading officer record…</p></div></div><div class="profile-hero" aria-hidden="true"><i class="sk photo"></i><div class="who-info">${[70,35,50,45].map(bar).join("")}</div><div class="figures">${["Grade level","Years in service","Years in ICT","Years to retire"].map(t=>`<div><b><i class="sk"></i></b><small>${t}</small></div>`).join("")}</div></div><div class="masonry" aria-hidden="true"><div class="col">`+
+      c("Personal &amp; Contact","user",rows(["Gender","Born","Marital","Origin","Phone","Email"]))+c("ICT Profile","ict",rows(["Skills","Trainings","Projects","Remarks"]))+`</div><div class="col">`+
+      c("Current Post","job",rows(["Staff ID","MDA","Department","Cadre","Grade level"]))+c("Qualifications","cap",rows(["","","",""]))+`</div><div class="col">`+
+      c("Service Timeline","history",rows(["First appt.","Confirmation","Present appt.","Conversion","Promotion","Last posting","Retires"]))+`<div class="duo">`+c("Progress","history",'<i class="sk disc"></i>',"ring-card")+c("Documents","file",'<i class="sk disc"></i>')+`</div></div></div>`;
+  }
   function profile(r){
+    if(!r&&loading){$("profile").innerHTML=skeleton();fitProfile();return;}
     if(!r){$("profile").innerHTML='<div class="panel empty-state">Record not found.</div>';return;}
     const docs=[["career_documents_link","Career documents"],["qualification_documents_link","Qualification documents"]].filter(([k])=>safeUrl(r[k]));
     const dated=(text,when)=>[text,longDate(when)].filter(Boolean).join(" · ");
@@ -226,16 +240,16 @@
     const left=has(r.expected_retirement)?-years(r.expected_retirement):NaN;
     const service=has(r.first_appt_date)&&years(r.first_appt_date)>=0?Math.floor(years(r.first_appt_date)):null;
     const skills=list(r.ict_skills),quals=list(r.academic_qualifications),members=list(r.professional_certifications);
-    const chips=skills.length?`<div class="chips">${skills.map((k,i)=>`<span${i>8?' class="more" hidden':""}>${esc(k)}</span>`).join("")}${skills.length>9?`<button type="button" data-more>+${skills.length-9} more</button>`:""}</div>`:"";
+    const chips=skills.length?`<div class="chips">${skills.map((k,i)=>`<span${i>6?' class="more" hidden':""}>${esc(k)}</span>`).join("")}${skills.length>7?`<button type="button" data-more>+${skills.length-7} more</button>`:""}</div>`:"";
     const mail=has(r.official_email)?`<a href="mailto:${esc(r.official_email)}">${esc(r.official_email)}</a>`:"";
     const phone=has(r.phone)?`<a href="tel:${esc(String(r.phone).replace(/[^+\d]/g,""))}">${esc(r.phone)}</a>`:"";
     const stat=(n,t)=>`<div><b>${esc(n)}</b><small>${t}</small></div>`;
     $("profile").innerHTML=
-      `<div class="profile-back"><nav class="crumbs" aria-label="Breadcrumb"><a href="#overview" aria-label="Dashboard">${svg(ICON.home)}</a><span>›</span><a href="#officers">Officers</a><span>/</span><span aria-current="page">${esc(fullName(r))}</span></nav><button type="button" class="btn btn-line" id="expandAll" aria-pressed="false">Expand all</button><a class="btn btn-line" href="#officers">${svg(ICON.back)}Back</a><button class="btn btn-primary" id="profilePrint">${svg(ICON.print)}Print</button></div>`+
-      `<div class="profile-hero">${photo(r,"photo")}<div class="who-info"><h1>${esc(fullName(r))} <span class="st ${status(r)}">${svg(ICON.check)}${status(r)}</span></h1><p><b>${esc(r.designation||"—")}</b><span>${esc(r.mda||"—")}</span></p><p class="meta"><span>Ref: ${esc(r.ref||"—")}${has(r.ref)?copyBtn(r.ref):""}</span><span>Submitted ${esc(longDate(r.submitted_at)||"—")}</span></p></div><div class="figures">${stat(r.grade_level||"—","Grade level")}${stat(service==null?"—":service,"Years in service")}${stat(has(r.ict_years)?r.ict_years:"—","Years in ICT")}${stat(left>0?Math.floor(left):"—","Years to retire")}</div></div>`+
+      `<div class="profile-back"><div class="ptitle"><nav class="crumbs" aria-label="Breadcrumb"><a href="#overview" aria-label="Dashboard">${svg(ICON.home)}</a><span>›</span><a href="#officers">Officers</a><span>›</span><span aria-current="page">${esc(fullName(r))}</span></nav><h2>Officer Profile</h2><p>Personnel record and professional information</p></div><a class="btn btn-line" href="#officers">${svg(ICON.back)}Back to officers</a><button class="btn btn-primary" id="profilePrint">${svg(ICON.print)}Print profile</button></div>`+
+      `<div class="profile-hero">${photo(r,"photo")}<div class="who-info"><h1>${esc(fullName(r))} <span class="st ${status(r)}">${svg(ICON.check)}${status(r)}</span></h1><p>${svg(ICON.job)}<b>${esc(r.designation||"—")}</b></p><p>${svg(ICON.home)}${esc(r.mda||"—")}</p><p class="meta"><span>${svg(ICON.file)}Ref: ${esc(r.ref||"—")}${has(r.ref)?copyBtn(r.ref):""}</span><span>${svg(ICON.cal)}Submitted ${esc(longDate(r.submitted_at)||"—")}</span></p></div><div class="figures">${stat(r.grade_level||"—","Grade level")}${stat(service==null?"—":service,"Years in service")}${stat(has(r.ict_years)?r.ict_years:"—","Years in ICT")}${stat(left>0?Math.floor(left):"—","Years to retire")}</div></div>`+
       `<div class="masonry"><div class="col">`+
-      card("Personal &amp; Contact","user",table(line("Gender",r.gender)+line("Born",has(r.dob)?longDate(r.dob)+age:"")+line("Marital status",r.marital_status)+line("Origin",[r.lga_origin,r.state_origin].filter(Boolean).join(", "))+line("Phone",r.phone,{html:phone,copy:true})+line("Email",r.official_email,{html:mail,copy:true})))+
-      card("ICT Profile","ict",table(line("Skills",skills.join(", "),{html:chips})+[["Trainings",r.trainings],["Projects",r.projects],["Remarks",r.remarks]].map(x=>line(...x)).join("")),`<em>${skills.length} skills</em>`,"grow")+
+      card("Personal &amp; Contact","user",table(line("Gender",r.gender,{icon:"user"})+line("Born",has(r.dob)?longDate(r.dob)+age:"",{icon:"cal"})+line("Marital",r.marital_status,{icon:"ring"})+line("Origin",[r.lga_origin,r.state_origin].filter(Boolean).join(", "),{icon:"pin"})+line("Phone",r.phone,{html:phone,copy:true,icon:"phone"})+line("Email",r.official_email,{html:mail,copy:true,icon:"mail"})))+
+      card("ICT Profile","ict",`<table class="ptable records"><tbody>${[["Skills",skills.join(", "),skills.length],["Trainings",r.trainings],["Projects",r.projects],["Remarks",r.remarks]].map(([t,v,n])=>record(t,has(v)?v:"—",n,[[t,has(v)?v:"None recorded"]])).join("")}</tbody></table>`,`<em>${skills.length} skills</em>`,"grow")+
       `</div><div class="col">`+
       card("Current Post","job",table(line("Staff ID",r.staff_id,{copy:true})+line("MDA",r.mda)+line("Department",r.department)+line("Cadre",r.designation)+line("Grade level",r.grade_level)))+
       card("Qualifications","cap",quals.length||members.length?`<table class="ptable records"><tbody>${quals.map(qualification).join("")}${members.length?`<tr class="sub"><th colspan="3">Professional memberships</th></tr>${members.map(membership).join("")}`:""}</tbody></table>`:'<p class="none">No qualifications recorded.</p>',`<em>${quals.length+members.length}</em>`,"grow")+
@@ -245,6 +259,7 @@
       card("Progress","history",donut(r),"","ring-card")+
       card("Documents","file",docs.length?`<div class="pdf-grid">${docs.map(([k,t])=>pdfTile(r[k],t)).join("")}</div>`:'<p class="none">No documents attached.</p>',`<em>${docs.length}</em>`)+
       `</div></div></div>`+
+      `<dialog id="infoDlg"><header><b></b><button type="button" class="btn" data-close>Close</button></header><div></div></dialog>`+
       `<dialog id="pdfDlg"><header><b></b><button type="button" class="btn" data-close>Close</button></header><iframe title="PDF preview"></iframe></dialog>`;
     $("profilePrint").onclick=()=>window.print();
     fitProfile();
@@ -252,38 +267,28 @@
   // Like the dashboard, the cards run to the bottom of the window; rows share any spare height
   function fitProfile(){
     const box=$("profile").querySelector(".masonry");if(!box||!box.clientWidth)return;
-    box.style.minHeight=matchMedia("screen and (min-width:1101px)").matches?Math.max(0,Math.floor(innerHeight-(box.getBoundingClientRect().top+scrollY)-12))+"px":"";
+    box.style.height=matchMedia("screen and (min-width:1101px)").matches?Math.max(580,Math.floor(innerHeight-(box.getBoundingClientRect().top+scrollY)-12))+"px":"";
     markClipped();
   }
   // Only rows with hidden text are clickable
   function markClipped(){$("profile").querySelectorAll(".ptable .v").forEach(v=>{const tr=v.closest("tr");if(tr.classList.contains("open")||!v.clientWidth||v.querySelector(".chips"))return;const cut=v.scrollWidth>v.clientWidth+1||v.scrollHeight>v.clientHeight+1;tr.classList.toggle("can",cut);cut?tr.setAttribute("tabindex","0"):tr.removeAttribute("tabindex");});}
-  function toggleRow(tr,open){
-    open=open??tr.getAttribute("aria-expanded")!=="true";tr.setAttribute("aria-expanded",open);tr.classList.toggle("open",open);
-    if(tr.classList.contains("rec"))tr.nextElementSibling.hidden=!open;
+  function showInfo(title,html){const d=$("infoDlg");d.querySelector("b").textContent=title;d.querySelector("header+div").innerHTML=html;d.showModal();}
+  function showRow(tr){
+    if(tr.classList.contains("rec"))showInfo(tr.querySelector("b").textContent,tr.nextElementSibling.cells[0].innerHTML);
+    else showInfo(tr.cells[0].textContent,`<p>${esc(tr.querySelector(".v").textContent)}</p>`);
   }
-  function setFold(btn,open){btn.setAttribute("aria-expanded",open);btn.closest(".pcard").classList.toggle("shut",!open);if(open)markClipped();}
   addEventListener("resize",()=>fitProfile());
-  function setChips(box,open){box.querySelectorAll(".more").forEach(x=>x.hidden=!open);const b=box.querySelector("[data-more]");if(b)b.textContent=open?"Show less":`+${box.querySelectorAll(".more").length} more`;}
-  function setAll(open){
-    const root=$("profile");root.querySelectorAll(".fold").forEach(b=>setFold(b,true));
-    root.querySelectorAll("tr.can").forEach(tr=>toggleRow(tr,open));root.querySelectorAll(".chips").forEach(c=>setChips(c,open));
-    const b=$("expandAll");if(b){b.setAttribute("aria-pressed",open);b.textContent=open?"Collapse all":"Expand all";}
-  }
   function profileClick(e){
     const t=e.target;
     const copy=t.closest("[data-copy]");if(copy){navigator.clipboard?.writeText(copy.dataset.copy).then(()=>{copy.classList.add("done");copy.innerHTML=svg(ICON.check);setTimeout(()=>{copy.classList.remove("done");copy.innerHTML=svg(ICON.copy);},1200);});return;}
     const pdf=t.closest("[data-pdf]");if(pdf){const d=$("pdfDlg");d.querySelector("b").textContent=pdf.dataset.title;d.querySelector("iframe").src=pdf.dataset.pdf;d.showModal();return;}
-    if(t.id==="pdfDlg"||t.closest("[data-close]")){$("pdfDlg").close();return;}
-    if(t.closest("#expandAll")){setAll($("expandAll").getAttribute("aria-pressed")!=="true");return;}
-    const fold=t.closest(".fold");if(fold){setFold(fold,fold.getAttribute("aria-expanded")!=="true");return;}
-    const more=t.closest("[data-more]");if(more){setChips(more.parentElement,more.textContent.startsWith("+"));return;}
-    const tr=t.closest("tr.can");if(tr&&!t.closest("a,button"))toggleRow(tr);
+    const dlg=t.closest("dialog");if(dlg&&(t===dlg||t.closest("[data-close]"))){dlg.close();return;}
+    const more=t.closest("[data-more]");if(more){showInfo("Skills",`<div class="chips">${[...more.parentElement.querySelectorAll("span")].map(x=>`<span>${x.innerHTML}</span>`).join("")}</div>`);return;}
+    const tr=t.closest("tr.can");if(tr&&!t.closest("a,button"))showRow(tr);
   }
   $("profile").addEventListener("click",profileClick);
-  $("profile").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("tr.can")){e.preventDefault();toggleRow(e.target);}});
+  $("profile").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("tr.can")){e.preventDefault();showRow(e.target);}});
   new ResizeObserver(()=>fitProfile()).observe($("profile"));
-  // Paper has no clicks: open cut-off text before printing (qualification rows already show the essentials)
-  addEventListener("beforeprint",()=>{if(document.body.dataset.page!=="profile")return;setAll(true);$("profile").querySelectorAll("tr.rec").forEach(tr=>toggleRow(tr,false));});
   const pageOf=()=>{const h=location.hash.slice(1);return h.startsWith("o/")?"profile":["officers","register"].includes(h)?h:"overview";};
   // Officers opens as photo cards, the other pages as a table
   const viewFor=p=>p==="officers"?"grid":"list";

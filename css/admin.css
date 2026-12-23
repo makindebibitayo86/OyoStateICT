@@ -424,3 +424,52 @@ body[data-page=officers] #officers{padding-bottom:12px}
 @media(prefers-reduced-motion:reduce){.search.pulse{animation:none;box-shadow:0 0 0 3px #c4962a66}}
 @media print{.bell-menu{display:none}}
 .hero:has(#bellMenu:not([hidden])){z-index:30}
+
+/* Profile: fixed card shapes. Size follows the window, never the officer's data. */
+.chead{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--wine);color:#fff}
+.chead>span{margin-right:auto}.chead em{font:400 11px "DM Sans",sans-serif;background:#ffffff26;border-radius:20px;padding:1px 8px}
+.ptitle{margin-right:auto;min-width:0}.ptitle h2{margin:2px 0 0;font:700 28px/1.1 "Crimson Pro",Georgia,serif;color:var(--wine)}.ptitle p{margin:0;font-size:13px;color:var(--muted)}
+#profile .photo{width:104px;height:104px}
+.profile-hero{position:relative;isolation:isolate;overflow:hidden}
+.profile-hero::after{content:"";position:absolute;inset:0 0 0 auto;width:220px;background:url(../assets/admin-building.webp) center/cover;opacity:.1;z-index:-1}
+.who-info p,.who-info .meta span{display:flex;align-items:center;gap:7px}.who-info p svg{width:15px;height:15px;flex:none}
+.figures{border:0}.figures div{border-left:1px solid #e8b86a}
+.ptable th svg{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.pdf-grid i{font-style:normal;font-size:12px;padding:2px 22px;border:1px solid var(--wine);border-radius:7px;color:var(--wine)}
+#infoDlg{width:min(460px,92vw);padding:0;border:0;border-radius:12px}#infoDlg::backdrop{background:#2a000f99}
+#infoDlg header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px}#infoDlg header+div{padding:12px;overflow-wrap:anywhere}
+.sk{display:block;height:10px;margin:4px 0;border-radius:5px;background:linear-gradient(90deg,#eee3e8 25%,#f8f2f5 50%,#eee3e8 75%) 0 0/200% 100%;animation:sk 1.4s linear infinite}
+.figures .sk{width:40px;height:20px;margin:0 auto 3px}#profile .sk.photo{height:104px;margin:0}.sk.disc{width:84px;height:84px;margin:auto;border-radius:50%}
+@keyframes sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+@media screen{
+.masonry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1.3fr);grid-auto-flow:column;height:600px}
+.masonry .col{display:contents}
+.masonry .pcard,.duo{min-height:0;min-width:0}
+.pcard .body{min-height:0;overflow:auto}
+.duo{display:flex;flex-direction:column}.duo>.pcard:last-child{flex:1}
+#profile .ptable .cell .v{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+#profile .ptable .cell .v:has(.chips){display:block}
+.ring-card .ring{width:84px;height:84px}.ring-card .ring>div{width:62px;height:62px}.ring-card .ring b{font-size:17px}
+.ring-card .body{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding:6px 10px}.pcard.ring-card .body>.ptable{margin:0;border:0}
+.pdf-grid button{gap:4px;padding:6px}#profile .pdf-logo{width:34px;height:42px}
+}
+@media screen and (max-width:1100px){.masonry{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:340px;height:auto!important}}
+@media screen and (max-width:700px){.masonry{grid-template-columns:minmax(0,1fr)}}
+@media print{.chead{-webkit-print-color-adjust:exact;print-color-adjust:exact}.masonry{display:flex;height:auto!important}.ptitle,.pdf-grid i,dialog{display:none}}
+
+/* ICT Profile and Qualifications: identical rows, each a quarter of the card */
+@media screen{
+.pcard.grow .body{container-type:size}
+.pcard.grow .body>.records{flex:none;height:auto}
+.records tr.rec>td{height:calc(25cqh - 1px)}
+.records tr.rec b,.records tr.rec small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.records .yr{width:64px;text-align:center}.records .tog{width:42px;text-align:center}
+}
+
+/* Header building: its own space beside the figures, never behind them */
+.profile-hero::after{display:none}
+@media screen and (min-width:1200px){
+.profile-hero{padding-right:196px}
+.profile-hero::after{display:block;width:184px;opacity:.16;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%)}
+}
