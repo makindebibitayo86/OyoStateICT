@@ -191,3 +191,22 @@ th,td{padding:6px 8px}th{font-size:12px;white-space:nowrap}
 .onwine{display:none;background:#4b071d;border-radius:18px;padding:12px;margin-bottom:12px}
 @media(max-width:850px){.onwine{display:block}}
 .login-card h1{margin-top:14px}
+
+/* Sign-in: button collapses to a spinner, then the card morphs into a greeting */
+.signin{display:block;margin:0 auto;transition:width .35s ease,transform .15s}
+.signin:active{transform:scale(.97)}
+.signin.busy{width:50px;cursor:progress}
+.signin.busy span{display:block;width:22px;height:22px;margin:auto;font-size:0;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.login-card{transition:height .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1),border-radius .5s}
+.login-card.done{overflow:hidden;width:340px;border-radius:44px}
+.login-card.done>:not(#hello){display:none}
+#hello{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;animation:rise .45s .2s both}
+#hello svg{width:72px;fill:none;stroke:#17714a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#hello path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .4s .55s forwards}
+#hello p{margin:14px 0 0;color:var(--muted)}
+#hello strong{font:700 28px "Crimson Pro",Georgia,serif;color:var(--wine);overflow-wrap:anywhere}
+#hello em{font-style:normal;font-size:12px;overflow-wrap:anywhere}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.signin,.login-card{transition:none}#hello,#hello path{animation-duration:.01s;animation-delay:0s}}
