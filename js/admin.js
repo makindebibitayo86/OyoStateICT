@@ -67,7 +67,7 @@
   async function load(){
     if(!URL_||!KEY){$("count").textContent="Supabase configuration is missing. Check js/config.js.";return;}
     $("count").textContent="Loading officer records…";
-    loading=true;if(!rows.length)renderRoute();
+    loading=true;if(!rows.length)render();
     try{
       const all=[],size=1000,token=sessionStorage.getItem(TOKEN);
       for(let offset=0;;offset+=size){
@@ -77,7 +77,8 @@
         const batch=await res.json();all.push(...batch);if(batch.length<size)break;
       }
       loading=false;rows=all;page=1;viewMode=viewFor(pageOf());setupFilters();render();
-    }catch(err){console.error("Admin data load failed",err);loading=false;if(pageOf()==="profile")$("profile").innerHTML='<div class="panel empty-state">Could not load this record. Check your connection and reload the page.</div>';$("count").textContent="Could not load records. Check your connection and press Refresh.";}
+    }catch(err){console.error("Admin data load failed",err);loading=false;if(pageOf()==="profile")$("profile").innerHTML='<div class="panel empty-state">Could not load this record. Check your connection and reload the page.</div>';$("count").textContent="Could not load records. Check your connection and press Refresh.";
+      if(!rows.length){const note='<div class="empty-state"><b>Could not load records</b>Check your connection and press Refresh.</div>';$("officers").innerHTML=note;$("tbl").innerHTML=`<tbody><tr><td>${note}</td></tr></tbody>`;STAT_IDS.forEach(id=>$(id).textContent="—");$("rangeLabel").textContent="";}}
   }
   function filteredRows(){
     const mda=$("fMda").value,gl=$("fGl").value,zone=$("fZone").value,gender=$("fGender").value;
@@ -110,7 +111,20 @@
   }
   function choose(i){const r=hits[i];if(!r)return;closeSearch();if(["profile","officers"].includes(document.body.dataset.page)){$("q").value="";$("q").blur();location.hash="o/"+encodeURIComponent(rowId(r));return;}picked=rowId(r);$("q").value=fullName(r);page=1;render();}
   function clearPick(){picked="";$("q").value="";closeSearch();}
+  // Placeholders in the shape of the real content, shown until the first records arrive
+  const STAT_IDS=["statOfficers","statMdas","statRecent","statPhotos"];
+  function listSkeleton(){
+    const bar=w=>`<i class="sk" style="width:${w}%"></i>`;
+    viewMode=viewFor(pageOf());
+    const cols=COLS.filter(c=>shown.has(c[0]));
+    $("tbl").innerHTML="<thead><tr>"+cols.map(c=>`<th>${esc(c[1])}</th>`).join("")+'<th>Actions</th></tr></thead><tbody aria-hidden="true">'+Array.from({length:12},(_,i)=>"<tr>"+`<td>${bar(55+i*13%35)}</td>`.repeat(cols.length+1)+"</tr>").join("")+"</tbody>";
+    $("officers").innerHTML=Array.from({length:12},(_,i)=>`<span class="officer-card loading" aria-hidden="true"><span class="oc-head"><i class="sk oc-photo"></i><span class="oc-who">${bar(75+i*7%20)}${bar(50+i*11%30)}${bar(65+i*5%25)}</span></span><span class="oc-facts"><span>${bar(60)}</span><span>${bar(75)}</span></span></span>`).join("");
+    $("tableWrap").hidden=viewMode!=="list";$("officers").classList.toggle("is-grid",viewMode==="grid");$("listView").classList.toggle("selected",viewMode==="list");$("gridView").classList.toggle("selected",viewMode==="grid");
+    STAT_IDS.forEach(id=>$(id).innerHTML='<i class="sk stat-sk"></i>');
+    $("rangeLabel").textContent="Loading officer records…";$("pageLabel").innerHTML="";$("prevPage").disabled=$("nextPage").disabled=true;
+  }
   function render(){
+    if(loading&&!rows.length){listSkeleton();renderRoute();fit();return;}
     filtered=filteredRows();const val=r=>String(raw(r,sort.key)??"");filtered.sort((a,b)=>sort.dir*val(a).localeCompare(val(b),undefined,{numeric:true,sensitivity:"base"}));
     const list=listed();const pages=Math.max(1,Math.ceil(list.length/pageSize));page=Math.min(page,pages);const start=(page-1)*pageSize,items=list.slice(start,start+pageSize);
     $("statOfficers").textContent=filtered.length.toLocaleString();$("statMdas").textContent=new Set(filtered.map(r=>r.mda).filter(Boolean)).size.toLocaleString();
@@ -132,7 +146,7 @@
   function renderCards(items){$("officers").innerHTML=items.length?items.map(r=>{
     const fact=(label,v)=>`<span><small>${label}</small><b>${esc(v||"—")}</b></span>`;
     const demo=String(r.staff_id||"").startsWith("DEMO-")?'<i class="demo-pill">Demo</i>':"";
-    return `<a class="officer-card" href="#o/${encodeURIComponent(r.ref||r.id||"")}"><span class="oc-head">${photo(r,"oc-photo")}<span class="oc-who"><b>${esc(fullName(r))}</b><span class="oc-post">${esc(r.designation||"")}</span><span class="oc-mda">${esc(r.mda||"")}</span>${demo}</span></span><span class="oc-facts">${fact("Grade level",r.grade_level)}${fact("Staff ID",r.staff_id)}</span></a>`;
+    return `<a class="officer-card" href="#o/${encodeURIComponent(r.ref||r.id||"")}"><span class="oc-head">${photo(r,"oc-photo")}<span class="oc-who"><b>${esc(fullName(r))}</b><span class="oc-post">${esc(r.designation||"")}</span><span class="oc-mda">${esc(r.mda||"")}</span>${demo}</span></span><span class="oc-facts">${fact("GL",String(r.grade_level||"").replace(/^GL\s*/i,""))}${fact("ID",r.staff_id)}</span></a>`;
   }).join(""):`<div class="empty-state"><b>No officers found</b>Try adjusting or clearing your filters.</div>`;}
   function spark(id,count){const pts=Array.from({length:14},(_,i)=>{const t=Date.now()-(13-i)*864e5;return count(filtered.filter(r=>Date.parse(r.submitted_at)<=t));});const max=Math.max(1,...pts),d=pts.map((v,i)=>`${i?"L":"M"}${(i*90/13).toFixed(1)} ${(32-v/max*28).toFixed(1)}`).join("");$(id+"S").innerHTML=`<path class="area" d="${d}V34H0Z"/><path d="${d}"/>`;const now=pts[13],was=pts[6];$(id+"T").textContent=was&&now!==was?`↑ ${((now-was)/was*100).toFixed(1)}%`:"";}
   function renderInsights(){const n=filtered.length,a=filtered.filter(r=>status(r)==="Active").length,p=n?Math.round(a/n*100):0;$("donut").style.background=`conic-gradient(#650d2b ${p}%,#e8b86a 0)`;$("pct").textContent=p+"%";$("nA").textContent=a.toLocaleString();$("nR").textContent=(n-a).toLocaleString();

@@ -271,3 +271,5 @@ Because of this, the form treats an upload as "already done" for 30 minutes only
 - Admin table: page buttons sit in the same row as "Showing …" instead of floating over the table; still 50 officers per page (`admin.css?v=38`).
 - Admin officer cards redesigned: large passport photo, name, post, MDA, and a row with grade level, Staff ID and phone (`admin.js?v=34`, `admin.css?v=39`). No database change.
 - Admin officer cards made compact: up to four per row, phone removed from the card (`admin.js?v=35`, `admin.css?v=40`). No database change.
+- Admin officer cards: smaller photo and one-line grade and ID row; cards lift off a darker backdrop and rise on hover (`admin.js?v=36`, `admin.css?v=43`). No database change.
+- Admin: loading skeletons for the officer cards, table and dashboard figures, and a plain message if records fail to load (`admin.js?v=37`, `admin.css?v=44`). No database change.

@@ -476,20 +476,27 @@ body[data-page=officers] #officers{padding-bottom:12px}
 .signout{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border:1px solid #ffffff59;border-radius:10px;background:#ffffff14;color:#fff;font:inherit;font-weight:700;cursor:pointer}.signout:hover{background:#fff;color:var(--wine)}.signout:focus-visible{outline:2px solid #f0c778;outline-offset:2px}.signout[hidden]{display:none}
 
 /* Officer cards (Grid View) */
-.officer-list.is-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(270px,calc(25% - 11px))),1fr));gap:14px}
-.officer-card{flex-direction:column;gap:0;padding:0;background:#fff;border-radius:14px;transition:border-color .15s,box-shadow .15s}
-.officer-card:hover{border-color:var(--wine);box-shadow:0 8px 20px #650d2b1f}
+.officer-list.is-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(250px,calc(25% - 9px))),1fr));gap:12px;margin:0 12px;padding:12px;background:#e7dbe1;border-radius:12px}
+.officer-card{flex-direction:column;gap:0;padding:0;background:#fff;border:1px solid #d9c8d1;border-radius:12px;box-shadow:0 1px 2px #3514231f,0 4px 10px #35142324;transition:transform .15s,border-color .15s,box-shadow .15s}
+.officer-card:hover{transform:translateY(-3px);border-color:var(--wine);box-shadow:0 12px 24px #650d2b40}
 .officer-card:focus-visible{outline:3px solid #c4962a;outline-offset:2px}
-.oc-head{flex:1;display:flex;gap:12px;padding:14px}
-.oc-photo{flex:none;width:72px;height:92px;border-radius:10px;object-fit:cover}
-.oc-photo.person-initials{font:700 24px "Crimson Pro",Georgia,serif}
+.oc-head{flex:1;display:flex;gap:10px;padding:10px}
+.oc-photo{flex:none;width:56px;height:70px;border-radius:8px;object-fit:cover}
+.oc-photo.person-initials{font:700 20px "Crimson Pro",Georgia,serif}
 .oc-who{display:flex;flex-direction:column;align-items:flex-start;min-width:0;overflow-wrap:anywhere}
-.oc-who>b{font:700 18px/1.15 "Crimson Pro",Georgia,serif}
-.oc-post{margin-top:4px;font-size:12.5px;font-weight:700;color:var(--wine)}
-.oc-mda{margin-top:2px;font-size:12px;color:var(--muted)}
-.oc-who .demo-pill{margin-top:6px;padding:2px 9px;font-size:11px}
-.oc-facts{display:grid;grid-template-columns:1fr 1.4fr;border-top:1px solid var(--line)}
-.oc-facts>span{min-width:0;padding:7px 14px;border-left:1px solid var(--line)}
+.oc-who>b{font:700 16px/1.15 "Crimson Pro",Georgia,serif}
+.oc-post{margin-top:2px;font-size:12px;font-weight:700;color:var(--wine)}
+.oc-mda{margin-top:1px;font-size:11.5px;line-height:1.35;color:var(--muted)}
+.oc-who .demo-pill{margin-top:3px;padding:1px 8px;font-size:10.5px}
+.oc-facts{display:grid;grid-template-columns:1fr 1.4fr;border-top:1px solid var(--line);background:#faf6f8;border-radius:0 0 11px 11px}
+.oc-facts>span{display:flex;align-items:baseline;gap:5px;min-width:0;padding:5px 10px;border-left:1px solid var(--line)}
 .oc-facts>span:first-child{border-left:0}
-.oc-facts small{display:block;font-size:11px;color:var(--muted)}
-.oc-facts b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc-facts small{flex:none;font-size:11px;color:var(--muted)}
+.oc-facts b{min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){.officer-card{transition:none}.officer-card:hover{transform:none}}
+@media print{.officer-list.is-grid{margin:0;padding:0;background:none}.officer-card{box-shadow:none;break-inside:avoid}}
+/* Loading placeholders for the officer cards, table and figures */
+.officer-card.loading{pointer-events:none}
+.sk.oc-photo{margin:0}.oc-who:has(.sk),.officer-card.loading .oc-who{flex:1}.officer-card.loading .sk{align-self:stretch}.officer-card.loading .oc-facts>span{display:block}
+.sk.stat-sk{width:44px;height:22px;margin:3px 0}
+#officers:target{outline:none}.officer-list .empty-state b{display:block}
