@@ -18,3 +18,11 @@
 .table-wrap:hover,.officer-list.is-grid:hover{scrollbar-color:#650d2b40 transparent}
 }
 
+
+/* Let the building show through at the foot of the sidebar */
+.sidebar{background:linear-gradient(#4b071d 48%,#4b071db3 66%,#4b071d59),url("../assets/admin-building.webp") left bottom/auto 50% no-repeat,#4b071d}
+.sidebar .side-note{background:#4b071d59}
+
+/* Frosted glass: the panel and Sign out sit above the image */
+.sidebar .side-note,.sidebar .signout{background:#5a1029d9;-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border:1px solid #ffffff3d;box-shadow:0 8px 20px #1c000a66,inset 0 1px 0 #ffffff1f}
+.sidebar .signout:hover{background:#fff}
