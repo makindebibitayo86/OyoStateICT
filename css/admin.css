@@ -472,7 +472,7 @@ body[data-page=officers] #officers{padding-bottom:12px}
 .profile-hero::after{display:none}
 @media screen and (min-width:1200px){
 .profile-hero{padding-right:196px}
-.profile-hero::after{display:block;width:184px;opacity:.16;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.profile-hero::after{display:block;width:184px;opacity:.38;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
 }
 .signout{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border:1px solid #ffffff59;border-radius:10px;background:#ffffff14;color:#fff;font:inherit;font-weight:700;cursor:pointer}.signout:hover{background:#fff;color:var(--wine)}.signout:focus-visible{outline:2px solid #f0c778;outline-offset:2px}.signout[hidden]{display:none}
 
@@ -517,3 +517,81 @@ body[data-page=officers] #officers{padding-bottom:12px}
 #filterTrack select:hover{background-color:#7676802b}
 }
 @media(prefers-reduced-motion:reduce){.filters:hover,.stat:hover,.content>#insights:hover,.stat:hover .tile,#filterTrack select:active{transform:none}}
+/* Officer cards: fixed height. One line each for name, post and MDA, then the document flags */
+.oc-head{position:relative;flex:none;height:104px;gap:8px;overflow:hidden}
+.oc-head>.oc-photo{width:67px;height:84px}
+.oc-post{margin-top:4px}.oc-mda{margin-top:3px}
+.oc-who{flex:1;overflow-wrap:normal}
+.oc-who>b,.oc-post,.oc-mda{flex:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc-who>b{height:19px;line-height:19px}.oc-post{height:17px;line-height:17px}.oc-mda{height:16px;line-height:16px}
+.oc-flags{display:flex;gap:4px;max-width:100%;height:18px;margin-top:7px}
+.oc-flag{min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 6px;border-radius:20px;font:600 10.5px/18px "DM Sans",sans-serif;white-space:nowrap;background:#dcf5e7;color:#17663a}
+.oc-flag.miss{background:#fdf0d5;color:#855008}
+.oc-head>.demo-pill{position:absolute;left:10px;bottom:12px;width:67px;padding:0;text-align:center;font-size:10.5px}
+@media print{.oc-flag{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* Filter lists drawn in the page's own style. Browsers without base-select keep their native list. */
+@supports (appearance:base-select){
+#filterTrack select,#filterTrack select::picker(select){appearance:base-select}
+#filterTrack select{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;width:144px;min-height:0;line-height:1.2;white-space:nowrap}
+#filterTrack #fMda{flex:1 1 196px;width:auto;min-width:0;max-width:260px}
+@media(max-width:600px){#filterTrack #fMda{flex-basis:100%;max-width:100%}}
+#filterTrack select:active{transform:none}
+#filterTrack select:open{background-color:#fff;border-color:var(--wine)}
+#filterTrack select:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+#filterTrack select>button{display:block;flex:1;min-width:0;text-align:left}
+#filterTrack selectedcontent{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#filterTrack select::picker-icon{content:"";flex:none;width:6px;height:6px;margin-right:2px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+#filterTrack select:open::picker-icon{transform:translateY(2px) rotate(225deg)}
+#filterTrack select::picker(select){position-area:block-end;justify-self:anchor-center;position-try-fallbacks:flip-block;min-width:anchor-size(width);max-width:min(480px,calc(100vw - 24px));max-height:min(320px,50vh);margin:6px 0;padding:6px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 6px #3514231a,0 16px 36px #35142329;scrollbar-width:thin}
+#filterTrack option{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:0;padding:8px 12px;border-radius:9px;outline:none;white-space:normal;cursor:pointer}
+#filterTrack option::checkmark{content:"✓";order:1;color:var(--wine);font-weight:700}
+#filterTrack option:hover,#filterTrack option:focus-visible{background:#f6eaf0}
+#filterTrack option:checked{background:#fbe5ec;color:var(--wine);font-weight:700}
+}
+/* Printed register */
+#printSheet{display:none}
+@media print{
+body.print-register{margin:0;padding:0;background:#fff;min-height:0}
+body.print-register>:not(#printSheet){display:none!important}
+#printSheet{display:block;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printSheet section{break-after:page}
+#printSheet section:last-child{break-after:auto}
+#printSheet header{display:flex;align-items:center;gap:4mm;height:19mm}
+#printSheet header img{height:16mm}
+#printSheet header p,#printSheet h1,#printSheet small{display:block;margin:0;line-height:1.25}
+#printSheet header p{font-size:9pt;font-weight:700;color:#650d2b}
+#printSheet h1{font:700 16pt "Crimson Pro",Georgia,serif}
+#printSheet small{font-size:8pt;color:#333}
+#printSheet table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:8pt}
+#printSheet th,#printSheet td{position:static;border:.25mm solid #555;padding:0 1.5mm;text-align:left;vertical-align:middle;white-space:normal;overflow:hidden;overflow-wrap:anywhere}
+#printSheet th{height:8mm;background:#f3e6ec;font-weight:700;line-height:1.15}
+#printSheet td{height:8mm}
+#printSheet td div{max-height:7.4mm;line-height:3.7mm;overflow:hidden}
+#printSheet td img{display:block;margin:auto;width:6.6mm;height:6.6mm;border-radius:50%;object-fit:cover;object-position:top}
+#printSheet th.p-sn,#printSheet td.p-sn{padding:0;text-align:center}
+#printSheet .who{display:flex;align-items:center;gap:2mm}
+#printSheet .who>img,#printSheet .who>i{flex:none;width:6.6mm;height:6.6mm;margin:0}
+#printSheet .who>span{min-width:0;max-height:7.4mm;overflow:hidden}
+#printSheet footer{display:block!important;margin:1mm 0 0;padding:0;border:0;text-align:right;font-size:8pt;color:#333}
+}
+/* Printed officer profile: the same three-column layout as the screen, filling one A4 landscape page */
+@media print{
+body[data-page=profile],body[data-page=profile] .shell,body[data-page=profile] .main{margin:0;padding:0;min-height:0;background:#fff}
+body[data-page=profile] .content{margin:0;padding:0}
+.content>#profile{display:flex;flex-direction:column;min-height:188mm;margin:0;padding:0}
+#profile::before{content:"Oyo State Government  |  IT Officers: Officer Profile";white-space:pre-wrap;margin-bottom:2mm;font:700 13px "Crimson Pro",Georgia,serif;color:#650d2b}
+#profile .profile-hero{flex-wrap:nowrap;padding:8px 14px 8px 8px}
+#profile .who-info{flex:1 1 0}
+#profile .figures{flex:none}
+#profile .figures div{min-width:80px}
+#profile .masonry{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr;grid-auto-flow:column;gap:8px;margin-top:8px;height:auto!important}
+#profile .masonry .col{display:contents}
+#profile .duo{display:flex;flex-direction:column;gap:8px}
+#profile .duo>.pcard:last-child{flex:1}
+#profile .pcard{display:flex;flex-direction:column;min-width:0}
+#profile .pcard>.body{flex:1;display:flex;flex-direction:column}
+#profile .pcard>.body>.ptable{flex:1;height:100%}
+#profile .ring-card>.body{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding:8px 10px}
+#profile .figures small{white-space:nowrap}
+#profile .ptable .cell .v{display:block;-webkit-line-clamp:none;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+}

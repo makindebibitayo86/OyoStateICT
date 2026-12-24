@@ -37,7 +37,10 @@
   const status = r => r.expected_retirement && Date.parse(r.expected_retirement) < Date.now() ? "Retired" : "Active";
   const raw = (r,k) => k === "name" ? fullName(r) : k === "status" ? status(r) : r[k];
   function value(r,k){ const v=raw(r,k); if(v==null||v==="")return ""; if(["submitted_at","dob","expected_retirement"].includes(k)||/_date$/.test(k))return date(v); if(Array.isArray(v))return v.map(x=>typeof x==="object"?Object.values(x).filter(Boolean).join(", "):x).join("; "); if(typeof v==="object")return JSON.stringify(v); return String(v); }
-  function options(select,label,values){ const old=select.value; select.innerHTML=`<option value="">${esc(label)}</option>`+[...new Set(values.filter(v=>v!=null&&String(v).trim()))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join(""); if([...select.options].some(o=>o.value===old))select.value=old; }
+  // Our own button face, so a long choice is cut with "…" inside the filter. Only for browsers that draw the list in page style.
+  function faceSelect(select){ if(!CSS.supports("appearance","base-select"))return; select.querySelector(":scope>button")?.remove(); const b=document.createElement("button"); b.append(document.createElement("selectedcontent")); select.prepend(b); }
+  document.querySelectorAll("#filterTrack select").forEach(faceSelect);
+  function options(select,label,values){ const old=select.value; select.innerHTML=`<option value="">${esc(label)}</option>`+[...new Set(values.filter(v=>v!=null&&String(v).trim()))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join(""); if([...select.options].some(o=>o.value===old))select.value=old; faceSelect(select); }
   function detectKey(keys){ for(const k of keys)if(rows.some(r=>r[k]!=null&&r[k]!==""))return k; return null; }
   let zoneKey=null,subjectKey=null,categoryKey=null,cadreKey=null;
   function setupFilters(){
@@ -118,7 +121,7 @@
     viewMode=viewFor(pageOf());
     const cols=COLS.filter(c=>shown.has(c[0]));
     $("tbl").innerHTML="<thead><tr>"+cols.map(c=>`<th>${esc(c[1])}</th>`).join("")+'<th>Actions</th></tr></thead><tbody aria-hidden="true">'+Array.from({length:12},(_,i)=>"<tr>"+`<td>${bar(55+i*13%35)}</td>`.repeat(cols.length+1)+"</tr>").join("")+"</tbody>";
-    $("officers").innerHTML=Array.from({length:12},(_,i)=>`<span class="officer-card loading" aria-hidden="true"><span class="oc-head"><i class="sk oc-photo"></i><span class="oc-who">${bar(75+i*7%20)}${bar(50+i*11%30)}${bar(65+i*5%25)}</span></span><span class="oc-facts"><span>${bar(60)}</span><span>${bar(75)}</span></span></span>`).join("");
+    $("officers").innerHTML=Array.from({length:12},(_,i)=>`<span class="officer-card loading" aria-hidden="true"><span class="oc-head"><i class="sk oc-photo"></i><span class="oc-who">${bar(75+i*7%20)}${bar(50+i*11%30)}${bar(65+i*5%25)}${bar(70)}</span></span><span class="oc-facts"><span>${bar(60)}</span><span>${bar(75)}</span></span></span>`).join("");
     $("tableWrap").hidden=viewMode!=="list";$("officers").classList.toggle("is-grid",viewMode==="grid");$("listView").classList.toggle("selected",viewMode==="list");$("gridView").classList.toggle("selected",viewMode==="grid");
     STAT_IDS.forEach(id=>$(id).innerHTML='<i class="sk stat-sk"></i>');
     $("rangeLabel").textContent="Loading officer records…";$("pageLabel").innerHTML="";$("prevPage").disabled=$("nextPage").disabled=true;
@@ -146,7 +149,9 @@
   function renderCards(items){$("officers").innerHTML=items.length?items.map(r=>{
     const fact=(label,v)=>`<span><small>${label}</small><b>${esc(v||"—")}</b></span>`;
     const demo=String(r.staff_id||"").startsWith("DEMO-")?'<i class="demo-pill">Demo</i>':"";
-    return `<a class="officer-card" href="#o/${encodeURIComponent(r.ref||r.id||"")}"><span class="oc-head">${photo(r,"oc-photo")}<span class="oc-who"><b>${esc(fullName(r))}</b><span class="oc-post">${esc(r.designation||"")}</span><span class="oc-mda">${esc(r.mda||"")}</span>${demo}</span></span><span class="oc-facts">${fact("GL",String(r.grade_level||"").replace(/^GL\s*/i,""))}${fact("ID",r.staff_id)}</span></a>`;
+    // One flag per merged PDF. The row is always there, so every card is the same height.
+    const flag=(label,v)=>{const ok=safeUrl(v),say=`${label} documents ${ok?"uploaded":"missing"}`;return `<i class="oc-flag${ok?"":" miss"}" title="${say}"><span aria-hidden="true">${ok?"✓":"!"} ${label}</span><span class="sr">${say}</span></i>`;};
+    return `<a class="officer-card" href="#o/${encodeURIComponent(r.ref||r.id||"")}"><span class="oc-head">${photo(r,"oc-photo")}<span class="oc-who"><b title="${esc(fullName(r))}">${esc(fullName(r))}</b><span class="oc-post" title="${esc(r.designation||"")}">${esc(r.designation||"")}</span><span class="oc-mda" title="${esc(r.mda||"")}">${esc(r.mda||"")}</span><span class="oc-flags">${flag("Career",r.career_documents_link)}${flag("Qualifications",r.qualification_documents_link)}</span></span>${demo}</span><span class="oc-facts">${fact("GL",String(r.grade_level||"").replace(/^GL\s*/i,""))}${fact("ID",r.staff_id)}</span></a>`;
   }).join(""):`<div class="empty-state"><b>No officers found</b>Try adjusting or clearing your filters.</div>`;}
   function spark(id,count){const pts=Array.from({length:14},(_,i)=>{const t=Date.now()-(13-i)*864e5;return count(filtered.filter(r=>Date.parse(r.submitted_at)<=t));});const max=Math.max(1,...pts),d=pts.map((v,i)=>`${i?"L":"M"}${(i*90/13).toFixed(1)} ${(32-v/max*28).toFixed(1)}`).join("");$(id+"S").innerHTML=`<path class="area" d="${d}V34H0Z"/><path d="${d}"/>`;const now=pts[13],was=pts[6];$(id+"T").textContent=was&&now!==was?`↑ ${((now-was)/was*100).toFixed(1)}%`:"";}
   function renderInsights(){const n=filtered.length,a=filtered.filter(r=>status(r)==="Active").length,p=n?Math.round(a/n*100):0;$("donut").style.background=`conic-gradient(#650d2b ${p}%,#e8b86a 0)`;$("pct").textContent=p+"%";$("nA").textContent=a.toLocaleString();$("nR").textContent=(n-a).toLocaleString();
@@ -311,6 +316,30 @@
   // Officers opens as photo cards, the other pages as a table
   const viewFor=p=>p==="officers"?"grid":"list";
   function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register"].includes(hash)?hash:"overview";const dashboard=page!=="profile";document.body.dataset.page=page;["directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);["overview","insights"].forEach(id=>$(id).hidden=page!=="overview");$("directoryTitle").textContent=only?only.label:page==="register"?"Register":"IT Officers";$("filterTrack").parentElement.hidden=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));const rec=rows.find(r=>String(r.ref||r.id||"")===ref);if(rec)localStorage.setItem(LAST,ref);profile(rec);}}
+  // Printed register: ruled A4 landscape pages with a fixed number of rows; unused rows stay blank so every page is full
+  const PRINT_ROWS=19,PRINT_W={sn:3,who:20,photo:4,name:17,mda:20,department:14,designation:14,grade_level:6,status:6,gender:6,staff_id:10,phone:10};
+  function buildPrint(){
+    $("printSheet")?.remove();document.body.classList.remove("print-register");
+    if($("app").hidden||pageOf()==="profile"||!rows.length)return null;
+    const data=listed(),cols=COLS.filter(c=>shown.has(c[0]));
+    // Photo next to Name prints as one "Name" column
+    const at=cols.findIndex((c,i)=>c[0]==="photo"&&cols[i+1]?.[0]==="name");if(at>=0)cols.splice(at,2,["who","Name"]);
+    const total=cols.reduce((n,c)=>n+(PRINT_W[c[0]]||11),0);
+    const pages=Math.max(1,Math.ceil(data.length/PRINT_ROWS));
+    const filters=[...document.querySelectorAll("#filterTrack select")].filter(s=>s.value).map(s=>s.selectedOptions[0].text);
+    if(picked&&data[0])filters.push(fullName(data[0]));
+    const note=[filters.join(", ")||"All officers",`${data.length.toLocaleString()} officer${data.length===1?"":"s"}`,`Printed ${longDate(new Date())}`].join(" | ");
+    const cell=(r,k,i)=>{if(!r)return "";if(k==="sn")return i+1;if(k==="who")return `<span class="who">${cell(r,"photo",i)||"<i></i>"}<span>${cell(r,"name",i)}</span></span>`;if(k==="photo")return safeUrl(r.passport_link)?`<img src="${esc(r.passport_link)}" alt="">`:"";if(k.endsWith("_link"))return safeUrl(r[k])?"Yes":"No";return esc(value(r,k));};
+    const head=`<colgroup>${cols.map(c=>`<col style="width:${(PRINT_W[c[0]]||11)/total*100}%">`).join("")}</colgroup><thead><tr>${cols.map(c=>`<th class="p-${c[0]}">${esc(c[1])}</th>`).join("")}</tr></thead>`;
+    const sheet=document.createElement("div");sheet.id="printSheet";
+    sheet.innerHTML=Array.from({length:pages},(_,p)=>`<section><header>${window.CREST?.data?`<img src="${window.CREST.data}" alt="">`:""}<div><p>Oyo State Government</p><h1>IT Officers ${esc(only?only.label:"Register")}</h1><small>${esc(note)}</small></div></header><table>${head}<tbody>${Array.from({length:PRINT_ROWS},(_,n)=>{const i=p*PRINT_ROWS+n,r=data[i];return `<tr>${cols.map(([k])=>`<td class="p-${k}"><div>${cell(r,k,i)}</div></td>`).join("")}</tr>`;}).join("")}</tbody></table><footer>Page ${p+1} of ${pages}</footer></section>`).join("");
+    document.body.append(sheet);document.body.classList.add("print-register");return sheet;
+  }
+  // The Print button waits for the photographs before opening the print window
+  async function printRegister(){const sheet=buildPrint();if(sheet)await Promise.race([Promise.all([...sheet.querySelectorAll("img")].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,8000))]);sheetReady=Boolean(sheet);window.print();}
+  let sheetReady=false;
+  addEventListener("beforeprint",()=>{if(!sheetReady)buildPrint();});
+  addEventListener("afterprint",()=>{sheetReady=false;$("printSheet")?.remove();document.body.classList.remove("print-register");});
   function exportCsv(){const cols=COLS.filter(c=>shown.has(c[0])&&c[0]!=="photo");const cell=s=>{s=String(s??"");return '"'+(/^[=+\-@\t\r]/.test(s)?"'"+s:s).replace(/"/g,'""')+'"';};const lines=[cols.map(c=>cell(c[1])).join(","),...listed().map((r,i)=>cols.map(([k])=>cell(k==="sn"?i+1:value(r,k))).join(","))];const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="oyo-state-it-officers-register.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function show(signed){document.documentElement.classList.toggle("signed",signed);$("loginWrap").hidden=signed;$("app").hidden=!signed;$("out").hidden=!signed;}
   function signOut(note=""){sessionStorage.removeItem(TOKEN);localStorage.removeItem(LAST);only=null;$("bellMenu").hidden=true;rows=filtered=[];show(false);$("msg").textContent=note;}
@@ -375,7 +404,7 @@
   $("qList").addEventListener("pointerdown",e=>e.preventDefault());
   $("qList").addEventListener("click",e=>{const o=e.target.closest("[data-i]");if(o)choose(+o.dataset.i);});
   $("fZone").addEventListener("change",()=>{clearPick();updateZoneDependentFilters();page=1;render();});
-  $("clear").onclick=()=>{only=null;clearPick();["q","fStatus","fPeriod","fMda","fGl","fZone","fGender","fSubject","fCategory","fCadre"].forEach(id=>$(id).value="");page=1;render();};$("csv").onclick=exportCsv;$("print").onclick=()=>window.print();$("out").onclick=()=>signOut();$("reload").addEventListener("click",load);
+  $("clear").onclick=()=>{only=null;clearPick();["q","fStatus","fPeriod","fMda","fGl","fZone","fGender","fSubject","fCategory","fCadre"].forEach(id=>$(id).value="");page=1;render();};$("csv").onclick=exportCsv;$("print").onclick=printRegister;$("out").onclick=()=>signOut();$("reload").addEventListener("click",load);
   $("listView").onclick=()=>{viewMode="list";render();};$("gridView").onclick=()=>{viewMode="grid";render();};$("prevPage").onclick=()=>{page=Math.max(1,page-1);render();};$("nextPage").onclick=()=>{page=Math.min(Math.ceil(listed().length/pageSize),page+1);render();};
   $("pageLabel").addEventListener("click",e=>{const p=+e.target.dataset.p;if(p){page=p;render();}});if($("scrollFilters"))$("scrollFilters").onclick=()=>$("filterTrack").scrollBy({left:300,behavior:"smooth"});$("menuToggle").onclick=()=>innerWidth>850?$("app").classList.toggle("mini"):$("sidebar").classList.add("open");
   $("adminOut").onclick=()=>{$("adminMenu").open=false;signOut();};  $("tbl").addEventListener("click",e=>{if(e.target.closest("[data-print]"))setTimeout(()=>window.print(),600);});
