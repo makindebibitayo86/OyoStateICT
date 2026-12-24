@@ -277,13 +277,10 @@ body:not([data-page=overview]) .hero{min-height:0;padding:8px 16px;background:#f
 body:not([data-page=overview]) .hero::before,body:not([data-page=overview]) .hero>h1,body:not([data-page=overview]) .hero>p,body:not([data-page=overview]) .topbar .av,body:not([data-page=overview]) .search kbd{display:none}
 body[data-page=profile] .content>footer{display:none}
 body:not([data-page=overview]) .bell{border:0}
-body:not([data-page=overview]) .admin-menu{display:block;position:relative}
-.admin-menu summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:13px}
-.admin-menu summary::-webkit-details-marker{display:none}
+body:not([data-page=overview]) .admin-menu{display:flex;position:relative}
+.admin-menu{align-items:center;gap:8px;cursor:pointer;font:inherit;font-size:13px;text-align:left;color:inherit;background:none;border:0;padding:0}
 .am-who{display:grid;max-width:220px;line-height:1.25}.am-who>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.am-who small{font-size:11.5px;color:var(--muted)}.am-who small[hidden]{display:none}
 .face{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#3b2a35;color:#fff}
-.am-list{position:absolute;right:0;top:calc(100% + 6px);display:grid;gap:4px;z-index:30}
-.admin-menu button{white-space:nowrap;padding:9px 18px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px #35142326}
 body[data-page=profile] .content{margin-top:0;padding:8px 14px 12px;align-content:start}
 .content>#profile{padding:0}
 .profile-back{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
@@ -644,7 +641,7 @@ html.to-doc .doc-sk{display:flex;flex-direction:column;align-items:center;gap:8p
 /* My profile: the admin's own photo, name and role */
 #mePage{display:none}
 body[data-page=me] .content>:not(#mePage){display:none!important}
-body[data-page=me] .content>#mePage{display:block;grid-column:1/-1;justify-self:center;width:min(100%,460px);margin-top:18px;padding:22px}
+body[data-page=me] .content>#mePage{display:grid!important;grid-template-columns:320px minmax(0,1fr);align-items:start;gap:14px;grid-column:1/-1;width:100%;margin-top:14px}
 #meForm{display:grid;gap:14px}#meForm>label{display:grid;gap:5px;font-weight:700;font-size:13px}
 #meForm>label input{font:inherit;font-weight:400;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .me-photo{display:flex;align-items:center;gap:14px}.me-photo label{cursor:pointer}.me-photo label:focus-within{outline:2px solid var(--wine);outline-offset:2px}
@@ -654,3 +651,99 @@ body[data-page=me] .content>#mePage{display:block;grid-column:1/-1;justify-self:
 #meMsg{margin:0;min-height:20px;font-size:13px}
 /* Dashboard circle: the signed-in admin's photo, also the way to My profile from there */
 button.av{padding:0;overflow:hidden;cursor:pointer}.av.has-photo img{width:100%;height:100%;object-fit:cover}
+
+/* Profile marks on the header photo */
+.admin-menu.todo::after,.admin-menu.verified::after,button.av.todo::after,button.av.verified::after{position:absolute;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 10px/1 sans-serif}
+.admin-menu.todo::after,.admin-menu.verified::after{left:22px;bottom:-2px}
+button.av{position:relative;overflow:visible}
+button.av.has-photo img{border-radius:50%}
+button.av.todo::after,button.av.verified::after{right:-2px;bottom:-2px}
+.admin-menu.todo::after,button.av.todo::after{content:"!";background:#b86e00}
+.admin-menu.verified::after,button.av.verified::after{content:"✓";background:#1d7a46}
+.me-record{display:grid;gap:3px;font-size:13px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.me-record:empty{display:none}
+.me-record.ok b{color:#1d7a46}
+#meStaffWrap[hidden]{display:none}
+
+/* My profile: form on the left, the linked record filling the rest */
+.me-side{padding:18px}
+#meData{display:grid;gap:14px;min-width:0}
+.me-head{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:18px}
+.me-pass{width:104px;height:104px;border-radius:12px;object-fit:cover;display:grid;place-items:center}
+.me-name{flex:1;min-width:220px}.me-name h2{margin:0}.me-name p{margin:4px 0 0}
+.me-docs{display:flex;flex-wrap:wrap;gap:8px}.me-docs a{text-decoration:none}
+.me-figs{display:grid;grid-template-columns:repeat(4,auto);gap:22px;text-align:center}
+.me-figs b{display:block;font:700 26px "Crimson Pro",serif;color:var(--wine)}.me-figs small{color:var(--muted)}
+.me-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.me-card{padding:16px}.me-card h3{margin:0 0 6px;font-size:15px;color:var(--wine)}
+.me-card dl{margin:0;font-size:13.5px}.me-card dl>div{display:grid;grid-template-columns:42% 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.me-card dt{color:var(--muted)}.me-card dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.me-card.stack dl>div{grid-template-columns:1fr;gap:2px}
+.me-card.wide{grid-column:span 2}
+.me-empty{display:grid;gap:4px;padding:40px;text-align:center}
+@media(max-width:1050px){.me-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){body[data-page=me] .content>#mePage{grid-template-columns:1fr}.me-grid{grid-template-columns:1fr}.me-card.wide{grid-column:auto}.me-figs{grid-template-columns:repeat(2,1fr);width:100%}}
+.me-card dl{display:block;text-align:left}.me-card h3,.me-card dt,.me-card dd{text-align:left}.me-card dl>div{padding-left:0;padding-right:0}
+@media(min-width:851px){body[data-page=me] .content>#mePage{align-items:stretch;min-height:calc(100vh - 84px)}#meData{grid-template-rows:auto 1fr}}
+
+/* Photo is the picker: centred, camera in the middle */
+.me-photo{justify-content:center}
+.me-pick{position:relative;display:block;border-radius:50%;cursor:pointer}
+.me-pick .me-face{width:112px;height:112px}
+.me-cam{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0007;color:#fff}
+.me-cam .i{width:20px;height:20px}
+.me-pick:hover .me-cam{background:#000b}
+/* Desktop: one screen, no page scroll; the form panel ends after its button */
+@media(min-width:851px){
+body[data-page=me]{overflow:hidden}
+body[data-page=me] .content>#mePage{height:calc(100dvh - 84px);min-height:0}
+.me-side{align-self:start;padding:14px 18px}
+.me-side #meForm{gap:10px}
+.me-side p{margin-top:4px;margin-bottom:8px}
+#meMsg:empty{display:none}
+#meData{min-height:0;overflow:auto;scrollbar-width:none;grid-template-rows:auto auto;align-content:start}
+}
+.me-pick .me-face .i{display:none}
+/* Labels sit on the top edge of their fields */
+#meForm>label:not(.me-photo){position:relative;gap:0;margin-top:6px}
+#meForm>label:not(.me-photo)[hidden]{display:none}
+.me-lab{position:absolute;top:0;left:10px;translate:0 -50%;padding:0 5px;background:#fff;line-height:1.2}
+#meForm>label>input:not([type=file]){margin-top:0;padding-top:14px}
+
+/* Outlook tiles, timeline and checks */
+#meData{align-content:start}
+.me-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.me-tile{display:grid;gap:2px;padding:14px 16px}.me-tile small,.me-tile span{color:var(--muted);font-size:12px}.me-tile b{font:700 27px "Crimson Pro",serif;color:var(--wine)}
+.me-card p{margin:6px 0;font-size:13px;color:var(--muted)}.me-card h3 em{float:right;font-style:normal}
+.me-bar{height:10px;border-radius:9px;background:#f0e3e8;overflow:hidden}.me-bar i{display:block;height:100%;background:var(--wine)}
+.me-line{display:flex;gap:8px;list-style:none;margin:10px 0 0;padding:0}
+.me-line li{flex:1;display:grid;gap:2px;border-top:3px solid #e8b86a;padding-top:7px;font-size:13px}.me-line li.past{border-color:var(--wine)}.me-line small{color:var(--muted)}
+.me-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}.me-row small{display:block;color:var(--muted)}.me-row b{white-space:nowrap}
+.me-check{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px}.me-check i{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#b86e00;color:#fff;font:700 10px sans-serif}.me-check.ok i{background:#1d7a46}
+@media(max-width:850px){.me-tiles{grid-template-columns:repeat(2,1fr)}.me-line{flex-direction:column}}
+
+/* Loading skeleton for the form, and tighter outlook cards on smaller laptops */
+#mePage.loading .me-face,#mePage.loading input,#mePage.loading #meEmail{animation:me-wait 1.2s ease-in-out infinite alternate;color:transparent;background:#eee4e8}
+#mePage.loading .me-face>*,#mePage.loading .me-cam{visibility:hidden}
+@keyframes me-wait{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){#mePage.loading .me-face,#mePage.loading input,#mePage.loading #meEmail{animation:none}}
+@media(min-width:851px) and (max-width:1500px){.me-tiles,.me-grid,#meData{gap:10px}.me-card,.me-tile{padding:12px}.me-tile b{font-size:22px}.me-check{padding:2px 0;font-size:12px}}
+@media(min-width:851px) and (max-height:750px){.me-tile{padding:8px 12px}.me-tile b{font-size:21px}.me-card{padding:10px 12px}.me-check{padding:1px 0;font-size:12px}}
+#mePage.loading input::placeholder{color:transparent}#mePage.loading #meStaffWrap{display:none}
+.skl{display:inline-block;height:.75em;vertical-align:baseline;max-width:100%}
+/* Skeleton pieces keep the size of what replaces them */
+.me-check i.sk{background:#eee4e8}.me-check.ok i.sk,.me-check i.skl{width:auto}
+.me-check i.sk:not(.skl){width:17px}.me-check i.skl{display:block;height:.75em;border-radius:9px}
+#meData .chips span.sk{display:inline-block;flex:none;height:auto;margin:0}
+#meData .me-bar.sk{height:10px;margin:0}
+/* Exact line boxes, so nothing shifts when the data arrives */
+#meData .skl,#meRecord .skl{display:inline-block;height:.7em;margin:0;vertical-align:middle}
+#meData .me-check i.skl{display:inline-block}
+#meData .me-check{height:19px;box-sizing:content-box}#meData .me-check i.sk{margin:0}
+/* One base line: the form and the outlook end together */
+@media(min-width:851px){
+body[data-page=me]{overflow:auto}
+body[data-page=me] .content>#mePage{height:auto;align-items:stretch}
+body[data-page=me] .me-side{align-self:stretch}
+body[data-page=me] #meData{overflow:visible;grid-template-rows:auto auto 1fr;align-content:stretch}
+}

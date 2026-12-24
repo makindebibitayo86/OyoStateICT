@@ -80,9 +80,84 @@
     // Surname only in the header (names are written surname first); the full name is on hover
     const who=$("adminMenu").querySelector(".am-who"),small=who.querySelector("small");
     who.querySelector("b").textContent=name.split(/[\s,]+/)[0]||"Administrator";small.textContent=role;small.hidden=!role;
-    who.title=[name,role].filter(Boolean).join(" · ");
     face($("adminMenu").querySelector(".face"),ownPhoto(m.admin_avatar));face($("meFace"),ownPhoto(m.admin_avatar));dashFace(ownPhoto(m.admin_avatar));
     $("meEmail").textContent=user?.email||"…";$("meName").value=name;$("meRole").value=role;$("meFile").value="";$("meMsg").textContent="";
+    $("meStaff").value=myRecord().rec?.staff_id||"";profileState();
+  }
+  // The register entry for this admin. Verified only when its official email is the sign-in email
+  // (worked out from the records each time, never stored). A Staff ID link is the admin's own claim.
+  function myRecord(){
+    const mail=String(me?.email||"").trim().toLowerCase();
+    const same=mail?rows.filter(r=>String(r.official_email||"").trim().toLowerCase()===mail):[];
+    if(same.length===1)return {rec:same[0],verified:true};
+    // Confirmed by the system owner in Supabase (app_metadata cannot be changed by the account itself)
+    const sure=String(me?.app_metadata?.register_ref||""),confirmed=sure?rows.find(r=>rowId(r)===sure):null;
+    if(confirmed)return {rec:confirmed,verified:true};
+    const ref=String(me?.user_metadata?.register_ref||"");
+    return {rec:ref?rows.find(r=>rowId(r)===ref):null,verified:false};
+  }
+  // Linking by hand: Staff ID, slip reference, phone or official email. Every match is returned,
+  // so a value shared by two records is never linked by guesswork.
+  function findRecords(text){
+    const t=text.trim().toLowerCase(),tail=v=>String(v||"").replace(/\D/g,"").slice(-10);
+    const phone=/^\+?[\d\s()-]+$/.test(t)&&tail(t).length===10?tail(t):"";
+    return t?rows.filter(r=>[r.staff_id,r.ref,r.official_email].some(v=>String(v||"").trim().toLowerCase()===t)||(phone&&tail(r.phone)===phone)):[];
+  }
+  // Marks on the header: amber "!" until name, role and photo are saved; green tick when complete and verified
+  function profileState(){
+    const m=me?.user_metadata||{},{rec,verified}=myRecord();
+    const missing=[!String(m.full_name||m.name||m.display_name||"").trim()&&"name",!String(m.job_title||"").trim()&&"role",!ownPhoto(m.admin_avatar)&&"photo"].filter(Boolean);
+    const todo=!!me&&missing.length>0,ok=!!me&&!todo&&verified;
+    const say=todo?`Profile not updated: add your ${missing.join(", ")}`:ok?"Profile verified against the register":"My profile";
+    [$("adminMenu"),$("avBtn")].forEach(b=>{b.classList.toggle("todo",todo);b.classList.toggle("verified",ok);b.title=say;});
+    $("meState").textContent=say;
+    showRecord(me?rec:null);
+    const box=$("meRecord");$("meStaffWrap").hidden=verified;
+    if(loading&&!rows.length)return;
+    if(!me){box.textContent="";return;}
+    box.className="me-record"+(verified?" ok":"");
+    box.innerHTML=rec?`<b>${verified?"✓ Verified on the register":"Linked, not verified"}</b><span>${esc(fullName(rec))}${rec.staff_id?", "+esc(rec.staff_id):""}</span>${verified?"":"<span>To verify, the system owner confirms this record for your account.</span>"}<a href="#o/${encodeURIComponent(rowId(rec))}">View register record</a>`:"<b>Not linked to the register</b><span>It links by itself when a record’s official email matches your sign-in email. Otherwise enter your Staff ID, slip reference, phone number or official email.</span>";
+  }
+  let meDone=false; // the account request has finished, whether or not it worked
+  // Placeholders in the shape of the outlook
+  const skl=w=>`<i class="sk skl" style="width:${w}"></i>`;
+  function meSkeleton(){
+    const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
+    const card=body=>`<article class="panel me-card"><h3>${skl("110px")}</h3>${body}</article>`;
+    return `<span class="sr" role="status">Loading your profile</span><div class="me-tiles" aria-hidden="true">${many(4,i=>`<article class="panel me-tile"><small>${skl("60%")}</small><b>${skl("75%")}</b><span>${skl("55%")}${i?"":"<br>"+skl("35%")}</span></article>`)}</div>`+
+      card(`<div class="me-bar sk"></div><p>${skl("190px")}</p><ol class="me-line">${many(5,()=>`<li><b>${skl("80px")}</b><small>${skl("60%")}</small></li>`)}</ol>`)+
+      `<div class="me-grid" aria-hidden="true">`+card(many(2,()=>`<div class="me-row"><span>${skl("130px")}<small>${skl("70px")}</small></span><b>${skl("60px")}</b></div>`))+
+      card(many(7,i=>`<div class="me-check"><i class="sk"></i>${skl(90+i*23%70+"px")}</div>`))+
+      card(`<p>${skl("90px")}</p><div class="chips">${[130,110,140,170,90,160,150,120,130].map(w=>`<span class="sk" style="width:${w}px">&nbsp;</span>`).join("")}</div>`)+`</div>`;
+  }
+  // An outlook on the linked record: only what the form beside it does not already say
+  function showRecord(r){
+    const box=$("meData");
+    const wait=(loading&&!rows.length)||(!me&&!meDone);$("mePage").classList.toggle("loading",wait);
+    if(wait){box.innerHTML=meSkeleton();$("meRecord").className="me-record";$("meRecord").innerHTML=`<b>${skl("65%")}</b><span>${skl("85%")}</span><span>${skl("45%")}</span>`;return;}
+    if(!r){box.innerHTML=`<div class="panel me-empty">${rows.length?"<b>Your outlook will show here</b>Link your record using the box on the left.":"<b>Could not load records</b>Check your connection and reload the page."}</div>`;return;}
+    const at=v=>Date.parse(v),now=Date.now(),start=at(r.first_appt_date),end=at(r.expected_retirement);
+    const span=ms=>{const m=Math.max(0,Math.floor(ms/2629800000)),y=Math.floor(m/12);return y?`${y} yr ${m%12} mo`:`${m} mo`;};
+    const pct=end>start?Math.min(100,Math.max(0,(now-start)/(end-start)*100)):0;
+    const tile=(v,t,sub)=>`<article class="panel me-tile"><small>${t}</small><b>${esc(v)}</b><span>${esc(sub)}</span></article>`;
+    const card=(t,body,cls="")=>`<article class="panel me-card ${cls}"><h3>${t}</h3>${body}</article>`;
+    const steps=[["First appointment",r.first_appt_date],["Confirmation",r.confirm_date],["Last conversion",r.last_conversion_date],["Last promotion",r.last_promotion_date],["Present appointment",r.present_appt_date],["Retirement",r.expected_retirement]].filter(x=>at(x[1])).sort((x,y)=>at(x[1])-at(y[1]));
+    const next=[];
+    if(start){let n=5;const when=k=>{const d=new Date(start);d.setFullYear(d.getFullYear()+k);return +d;};while(when(n)<=now)n+=5;if(!end||when(n)<end)next.push([`${n} years of service`,when(n)]);}
+    if(end>now)next.push(["Retirement",end]);
+    const checks=[["Passport photograph",safeUrl(r.passport_link)],["Career documents",safeUrl(r.career_documents_link),r.career_documents_link],["Qualification documents",safeUrl(r.qualification_documents_link),r.qualification_documents_link],["Qualifications",list(r.academic_qualifications).length],["ICT skills",list(r.ict_skills).length],["Trainings",has(r.trainings)],["Projects",has(r.projects)]];
+    const done=checks.filter(c=>c[1]).length,score=Math.round(done/checks.length*100);
+    const chips=list(r.ict_skills).map(k=>`<span>${esc(k)}</span>`).join("")||"<p>No skills recorded.</p>";
+    box.innerHTML=`<div class="me-tiles">`+
+      tile(r.grade_level||"—","Grade level",r.department||r.mda||"")+
+      tile(start?span(now-start):"—","In service",start?"since "+longDate(r.first_appt_date):"")+
+      tile(at(r.present_appt_date)?span(now-at(r.present_appt_date)):"—","On present appointment",longDate(r.present_appt_date))+
+      tile(end?span(end-now):"—","Until retirement",longDate(r.expected_retirement))+`</div>`+
+      card("Career journey",`<div class="me-bar" role="img" aria-label="${Math.round(pct)}% of service completed"><i style="width:${pct}%"></i></div><p>${Math.round(pct)}% of your service completed</p><ol class="me-line">${steps.map(([t,d])=>`<li class="${at(d)<=now?"past":""}"><b>${esc(longDate(d))}</b><small>${t}</small></li>`).join("")}</ol>`)+
+      `<div class="me-grid">`+
+      card("Coming up",next.map(([t,d])=>`<div class="me-row"><span>${t}<small>${esc(longDate(d))}</small></span><b>in ${span(d-now)}</b></div>`).join("")||"<p>No dates to show.</p>")+
+      card(`Record health <em>${score}%</em>`,checks.map(([t,ok,u])=>`<div class="me-check${ok?" ok":""}"><i>${ok?"✓":"!"}</i>${u&&ok?`<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`:t+(ok?"":" missing")}</div>`).join(""))+
+      card("ICT strengths",`<p><b>${esc(has(r.ict_years)?r.ict_years:"—")}</b> years in ICT</p><div class="chips">${chips}</div>`)+`</div>`;
   }
   // Square 256px JPEG, so a large phone photo never goes up as it is
   async function squarePhoto(file){
@@ -100,6 +175,12 @@
     if(!name){say("Enter your full name.");return;}
     if(!me){say("Your account has not loaded yet. Refresh and try again.");return;}
     const auth={apikey:KEY,Authorization:"Bearer "+token},data={full_name:name,job_title:$("meRole").value.trim()};
+    if(!myRecord().verified&&rows.length){
+      const id=$("meStaff").value.trim(),found=findRecords(id),rec=found[0];
+      if(id&&!found.length){say("No register record matches that. Check it and try again.");return;}
+      if(found.length>1){say("More than one record matches. Use your slip reference number.");return;}
+      data.register_ref=rec?rowId(rec):"";
+    }
     $("meSave").disabled=true;say("Saving…");
     try{
       if(mePhoto){
@@ -114,7 +195,7 @@
     }catch(err){say(err.message==="session"?"Your session has expired. Sign in again.":err.message==="photo"?"The photo could not be uploaded, so nothing was saved.":"Could not save. Check your connection and try again.");}
     finally{$("meSave").disabled=false;}
   };
-  $("myProfile").onclick=()=>{$("adminMenu").open=false;location.hash="me";};
+  $("adminMenu").onclick=()=>{location.hash="me";};
   async function loadAdminName(token){
     try{
       const res=await fetch(`${URL_}/auth/v1/user`,{headers:{apikey:KEY,Authorization:"Bearer "+token}});if(!res.ok)return;
@@ -123,6 +204,7 @@
       // A new admin has no name yet: take them to their profile once, from the dashboard only
       if(!$("meName").value&&!sessionStorage.getItem("oyo_admin_asked")&&["","#overview"].includes(location.hash)){sessionStorage.setItem("oyo_admin_asked","1");location.hash="me";}
     }catch(e){} // the header keeps "Administrator"
+    finally{meDone=true;profileState();}
   }
   let loading=false;
   async function load(){
@@ -139,7 +221,7 @@
         const batch=await res.json();all.push(...batch);if(batch.length<size)break;
       }
       loading=false;rows=all;page=1;viewMode=viewFor(pageOf());setupFilters();render();
-    }catch(err){console.error("Admin data load failed",err);loading=false;if(pageOf()==="profile")$("profile").innerHTML='<div class="panel empty-state">Could not load this record. Check your connection and reload the page.</div>';$("count").textContent="Could not load records. Check your connection and press Refresh.";
+    }catch(err){console.error("Admin data load failed",err);loading=false;profileState();if(pageOf()==="profile")$("profile").innerHTML='<div class="panel empty-state">Could not load this record. Check your connection and reload the page.</div>';$("count").textContent="Could not load records. Check your connection and press Refresh.";
       if(!rows.length){const note='<div class="empty-state"><b>Could not load records</b>Check your connection and press Refresh.</div>';$("officers").innerHTML=note;$("tbl").innerHTML=`<tbody><tr><td>${note}</td></tr></tbody>`;STAT_IDS.forEach(id=>$(id).textContent="—");$("rangeLabel").textContent="";}}
     finally{document.documentElement.classList.remove("to-doc");} // never leave the document skeleton up
   }
@@ -187,7 +269,9 @@
     $("rangeLabel").textContent="Loading officer records…";$("pageLabel").innerHTML="";$("prevPage").disabled=$("nextPage").disabled=true;
   }
   function render(){
-    if(loading&&!rows.length){listSkeleton();renderRoute();fit();return;}
+    if(loading&&!rows.length){listSkeleton();showRecord(null);renderRoute();fit();return;}
+    showRecord(myRecord().rec);
+    if(me){if(!$("meStaff").value)$("meStaff").value=myRecord().rec?.staff_id||"";profileState();}
     filtered=filteredRows();const val=r=>String(raw(r,sort.key)??"");filtered.sort((a,b)=>sort.dir*val(a).localeCompare(val(b),undefined,{numeric:true,sensitivity:"base"}));
     const list=listed();const pages=Math.max(1,Math.ceil(list.length/pageSize));page=Math.min(page,pages);const start=(page-1)*pageSize,items=list.slice(start,start+pageSize);
     $("statOfficers").textContent=filtered.length.toLocaleString();$("statMdas").textContent=new Set(filtered.map(r=>r.mda).filter(Boolean)).size.toLocaleString();
@@ -531,7 +615,7 @@
   $("clear").onclick=()=>{only=null;clearPick();["q","fStatus","fPeriod","fMda","fGl","fZone","fGender","fSubject","fCategory","fCadre"].forEach(id=>$(id).value="");page=1;render();};$("csv").onclick=exportCsv;$("print").onclick=printRegister;$("out").onclick=()=>signOut();$("reload").addEventListener("click",load);
   $("listView").onclick=()=>{viewMode="list";render();};$("gridView").onclick=()=>{viewMode="grid";render();};$("prevPage").onclick=()=>{page=Math.max(1,page-1);render();};$("nextPage").onclick=()=>{page=Math.min(Math.ceil(listed().length/pageSize),page+1);render();};
   $("pageLabel").addEventListener("click",e=>{const p=+e.target.dataset.p;if(p){page=p;render();}});if($("scrollFilters"))$("scrollFilters").onclick=()=>$("filterTrack").scrollBy({left:300,behavior:"smooth"});$("menuToggle").onclick=()=>innerWidth>850?$("app").classList.toggle("mini"):$("sidebar").classList.add("open");
-  $("adminOut").onclick=()=>{$("adminMenu").open=false;signOut();};  $("tbl").addEventListener("click",e=>{if(e.target.closest("[data-print]"))setTimeout(()=>window.print(),600);});
+  $("tbl").addEventListener("click",e=>{if(e.target.closest("[data-print]"))setTimeout(()=>window.print(),600);});
   addEventListener("scroll",()=>{$("top").hidden=scrollY<300;},{passive:true});
   $("top").onclick=()=>scrollTo({top:0,behavior:"smooth"});$("sidebarClose").onclick=()=>$("sidebar").classList.remove("open");document.querySelectorAll(".side-nav a").forEach(a=>a.addEventListener("click",()=>$("sidebar").classList.remove("open")));
   window.addEventListener("hashchange",()=>{document.documentElement.classList.remove("to-doc");dropDoc();sessionStorage.removeItem(DOC_AT);if(readResetLink()){show(false);return;}const p=pageOf();if(p!==document.body.dataset.page){if(p!=="profile")viewMode=viewFor(p);if(p==="officers"||p==="overview"){only=null;picked="";$("q").value="";}page=1;}render();window.scrollTo(0,0);});
