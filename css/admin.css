@@ -2,6 +2,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 "DM Sans",system-ui,sans-serif}
 [hidden]{display:none!important}
+html.signed #loginWrap{display:none}
 h1,h2,h3{font-family:"Crimson Pro",Georgia,serif;margin:0 0 6px}
 h2{font-size:17px}
 button,select,input{font:inherit;color:inherit}
@@ -500,3 +501,19 @@ body[data-page=officers] #officers{padding-bottom:12px}
 .sk.oc-photo{margin:0}.oc-who:has(.sk),.officer-card.loading .oc-who{flex:1}.officer-card.loading .sk{align-self:stretch}.officer-card.loading .oc-facts>span{display:block}
 .sk.stat-sk{width:44px;height:22px;margin:3px 0}
 #officers:target{outline:none}.officer-list .empty-state b{display:block}
+
+/* Apple-style filter bar, stat cards and Quick Insights: soft depth and a lift on hover */
+@media screen{
+.filters,.stat,.content>#insights{--ease:cubic-bezier(.23,1,.32,1);border-color:#0000000d;border-radius:20px;box-shadow:0 1px 2px #1c000a0a,0 8px 24px #1c000a0f;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.filters{background:#ffffffcc;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+#filterTrack select{border-color:transparent;background-color:#7676801a;cursor:pointer;transition:background-color .2s,transform .2s}
+#filterTrack select:active{transform:scale(.97)}
+.stat .tile{border-radius:13px;transition:transform .35s var(--ease)}
+}
+@media screen and (hover:hover) and (pointer:fine){
+.stat:hover,.content>#insights:hover{transform:translateY(-4px);box-shadow:0 2px 4px #1c000a0a,0 18px 40px #1c000a1f}
+.filters:hover{transform:translateY(-2px);box-shadow:0 2px 4px #1c000a0a,0 14px 32px #1c000a1a}
+.stat:hover .tile{transform:scale(1.07)}
+#filterTrack select:hover{background-color:#7676802b}
+}
+@media(prefers-reduced-motion:reduce){.filters:hover,.stat:hover,.content>#insights:hover,.stat:hover .tile,#filterTrack select:active{transform:none}}

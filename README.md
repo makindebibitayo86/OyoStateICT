@@ -273,3 +273,5 @@ Because of this, the form treats an upload as "already done" for 30 minutes only
 - Admin officer cards made compact: up to four per row, phone removed from the card (`admin.js?v=35`, `admin.css?v=40`). No database change.
 - Admin officer cards: smaller photo and one-line grade and ID row; cards lift off a darker backdrop and rise on hover (`admin.js?v=36`, `admin.css?v=43`). No database change.
 - Admin: loading skeletons for the officer cards, table and dashboard figures, and a plain message if records fail to load (`admin.js?v=37`, `admin.css?v=44`). No database change.
+- Admin: refreshing while signed in no longer flashes the sign-in gate; a small script in the head hides it before first paint (`admin.css?v=45`, `admin.js?v=38`). No database change.
+- Admin: Apple-style filter bar, stat cards and Quick Insights with a lift on hover (mouse only; off for reduced motion) (`admin.css?v=46`). No database change.
