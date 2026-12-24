@@ -280,8 +280,10 @@ body:not([data-page=overview]) .bell{border:0}
 body:not([data-page=overview]) .admin-menu{display:block;position:relative}
 .admin-menu summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:13px}
 .admin-menu summary::-webkit-details-marker{display:none}
+.am-who{display:grid;max-width:220px;line-height:1.25}.am-who>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.am-who small{font-size:11.5px;color:var(--muted)}.am-who small[hidden]{display:none}
 .face{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#3b2a35;color:#fff}
-.admin-menu button{position:absolute;right:0;top:calc(100% + 6px);white-space:nowrap;padding:9px 18px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px #35142326}
+.am-list{position:absolute;right:0;top:calc(100% + 6px);display:grid;gap:4px;z-index:30}
+.admin-menu button{white-space:nowrap;padding:9px 18px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px #35142326}
 body[data-page=profile] .content{margin-top:0;padding:8px 14px 12px;align-content:start}
 .content>#profile{padding:0}
 .profile-back{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
@@ -381,7 +383,7 @@ tr.open:not(.rec) .cell::after{content:"▴"}
 #pdfDlg header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px}
 #pdfDlg iframe{flex:1;height:auto;margin:0}
 @media(max-width:850px){.figures{flex:1 1 100%}.figures div{flex:1;min-width:0;padding:5px 4px}}
-@media(max-width:600px){.admin-menu summary b,.crumbs{display:none}.profile-back{justify-content:flex-end}}
+@media(max-width:600px){.am-who,.crumbs{display:none}.profile-back{justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){.fold .chev svg,.tog svg,.pdf-logo{transition:none}}
 @media print{.pcard,.profile-hero{box-shadow:none;break-inside:avoid}.fold,.st,.ptable th,.pdf{-webkit-print-color-adjust:exact;print-color-adjust:exact}.chev,.tog svg,.copy,.chips button,.act .btn,#pdfDlg{display:none!important}.cell::after{display:none}}
 @media print{.profile-hero{margin:0}.masonry{margin-top:6px;gap:6px}.masonry .col{gap:6px}.ptable{font-size:11px}.ptable th,.ptable td{height:0;padding:2px 6px}.ptable th{width:84px}.fold{padding:3px 8px}.records .tog{width:0;border:0!important}}
@@ -639,3 +641,16 @@ html.to-doc .content>:not(.doc-sk){display:none!important}
 html.to-doc .doc-sk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;grid-column:1/-1}
 .doc-sk .sk{width:170px;height:38px;margin:0;border-radius:20px}.doc-sk .sk:nth-child(2){width:310px;max-width:100%}.doc-sk .sk:last-child{justify-self:end;width:130px}
 @media(max-width:700px){.doc-sk .sk:nth-child(2){grid-column:1/-1;grid-row:2;justify-self:center}.doc-sk .sk:first-child{width:130px}}
+/* My profile: the admin's own photo, name and role */
+#mePage{display:none}
+body[data-page=me] .content>:not(#mePage){display:none!important}
+body[data-page=me] .content>#mePage{display:block;grid-column:1/-1;justify-self:center;width:min(100%,460px);margin-top:18px;padding:22px}
+#meForm{display:grid;gap:14px}#meForm>label{display:grid;gap:5px;font-weight:700;font-size:13px}
+#meForm>label input{font:inherit;font-weight:400;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.me-photo{display:flex;align-items:center;gap:14px}.me-photo label{cursor:pointer}.me-photo label:focus-within{outline:2px solid var(--wine);outline-offset:2px}
+.me-face{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;overflow:hidden;background:#3b2a35;color:#fff}.me-face .i{width:38px;height:38px}
+.face{overflow:hidden}.face img,.me-face img{width:100%;height:100%;object-fit:cover}
+.me-who{margin:0 0 14px;font-size:13px;overflow-wrap:anywhere}
+#meMsg{margin:0;min-height:20px;font-size:13px}
+/* Dashboard circle: the signed-in admin's photo, also the way to My profile from there */
+button.av{padding:0;overflow:hidden;cursor:pointer}.av.has-photo img{width:100%;height:100%;object-fit:cover}

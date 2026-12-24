@@ -66,6 +66,64 @@
     $("cadreWrap").hidden=!(cadreKey && selected);
     if(!selected){$("fCategory").value="";$("fCadre").value="";}
   }
+  // The header shows the name saved on the signed-in account (Google sign-in fills it in by itself)
+  // Saved on the admin's own sign-in account. The role is a label only; it grants no access.
+  let me=null,mePhoto=null;
+  const AVATARS="admin-avatars",ownPhoto=u=>String(u||"").startsWith(`${URL_}/storage/v1/object/public/${AVATARS}/`)?u:"";
+  function face(box,url){box.textContent="";if(url){const i=new Image();i.src=url;i.alt="";box.append(i);}else box.innerHTML='<svg viewBox="0 0 24 24" class="i"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg>';}
+  // The Dashboard circle carries the admin's photo; the crest stands in until there is one
+  let crestSrc="";
+  function dashFace(url){const b=$("avBtn"),i=b.querySelector("img");crestSrc=crestSrc||i.getAttribute("src")||"";b.classList.toggle("has-photo",!!url);const src=url||crestSrc;if(src)i.src=src;}
+  $("avBtn").onclick=()=>{location.hash="me";};
+  function showMe(user){
+    me=user;mePhoto=null;const m=user?.user_metadata||{},name=String(m.full_name||m.name||m.display_name||"").trim(),role=String(m.job_title||"").trim();
+    // Surname only in the header (names are written surname first); the full name is on hover
+    const who=$("adminMenu").querySelector(".am-who"),small=who.querySelector("small");
+    who.querySelector("b").textContent=name.split(/[\s,]+/)[0]||"Administrator";small.textContent=role;small.hidden=!role;
+    who.title=[name,role].filter(Boolean).join(" · ");
+    face($("adminMenu").querySelector(".face"),ownPhoto(m.admin_avatar));face($("meFace"),ownPhoto(m.admin_avatar));dashFace(ownPhoto(m.admin_avatar));
+    $("meEmail").textContent=user?.email||"…";$("meName").value=name;$("meRole").value=role;$("meFile").value="";$("meMsg").textContent="";
+  }
+  // Square 256px JPEG, so a large phone photo never goes up as it is
+  async function squarePhoto(file){
+    const img=await createImageBitmap(file),side=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=256;
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,256,256);x.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,256,256);
+    return new Promise(done=>c.toBlob(done,"image/jpeg",.86));
+  }
+  $("meFile").onchange=async e=>{
+    const file=e.target.files[0];if(!file)return;
+    try{mePhoto=await squarePhoto(file);face($("meFace"),URL.createObjectURL(mePhoto));$("meMsg").textContent="";}
+    catch(err){mePhoto=null;$("meMsg").textContent="That image could not be read. Try a JPG or PNG.";}
+  };
+  $("meForm").onsubmit=async e=>{
+    e.preventDefault();const token=sessionStorage.getItem(TOKEN),say=t=>$("meMsg").textContent=t,name=$("meName").value.trim();
+    if(!name){say("Enter your full name.");return;}
+    if(!me){say("Your account has not loaded yet. Refresh and try again.");return;}
+    const auth={apikey:KEY,Authorization:"Bearer "+token},data={full_name:name,job_title:$("meRole").value.trim()};
+    $("meSave").disabled=true;say("Saving…");
+    try{
+      if(mePhoto){
+        const path=`${AVATARS}/${me.id}/avatar.jpg`;
+        const up=await fetch(`${URL_}/storage/v1/object/${path}`,{method:"POST",headers:{...auth,"Content-Type":"image/jpeg","x-upsert":"true"},body:mePhoto});
+        if(!up.ok)throw new Error("photo");
+        data.admin_avatar=`${URL_}/storage/v1/object/public/${path}?v=${Date.now()}`;
+      }
+      const res=await fetch(`${URL_}/auth/v1/user`,{method:"PUT",headers:{...auth,"Content-Type":"application/json"},body:JSON.stringify({data})});
+      if(!res.ok)throw new Error(res.status===401?"session":"save");
+      showMe(await res.json());say("Profile saved.");
+    }catch(err){say(err.message==="session"?"Your session has expired. Sign in again.":err.message==="photo"?"The photo could not be uploaded, so nothing was saved.":"Could not save. Check your connection and try again.");}
+    finally{$("meSave").disabled=false;}
+  };
+  $("myProfile").onclick=()=>{$("adminMenu").open=false;location.hash="me";};
+  async function loadAdminName(token){
+    try{
+      const res=await fetch(`${URL_}/auth/v1/user`,{headers:{apikey:KEY,Authorization:"Bearer "+token}});if(!res.ok)return;
+      const user=await res.json();if(sessionStorage.getItem(TOKEN)!==token)return;
+      showMe(user);
+      // A new admin has no name yet: take them to their profile once, from the dashboard only
+      if(!$("meName").value&&!sessionStorage.getItem("oyo_admin_asked")&&["","#overview"].includes(location.hash)){sessionStorage.setItem("oyo_admin_asked","1");location.hash="me";}
+    }catch(e){} // the header keeps "Administrator"
+  }
   let loading=false;
   async function load(){
     if(!URL_||!KEY){$("count").textContent="Supabase configuration is missing. Check js/config.js.";return;}
@@ -73,6 +131,7 @@
     loading=true;if(!rows.length)render();
     try{
       const all=[],size=1000,token=sessionStorage.getItem(TOKEN);
+      loadAdminName(token);
       for(let offset=0;;offset+=size){
         const res=await fetch(`${URL_}/rest/v1/officer_records?select=*&order=submitted_at,id&limit=${size}&offset=${offset}`,{headers:{apikey:KEY,Authorization:"Bearer "+token}});
         if(res.status===401||res.status===403){signOut("Your session has expired. Please sign in again.");return;}
@@ -377,10 +436,10 @@
   $("profile").addEventListener("click",profileClick);
   $("profile").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("tr.can")){e.preventDefault();showRow(e.target);}});
   new ResizeObserver(()=>fitProfile()).observe($("profile"));
-  const pageOf=()=>{const h=location.hash.slice(1);return h.startsWith("o/")?"profile":["officers","register"].includes(h)?h:"overview";};
+  const pageOf=()=>{const h=location.hash.slice(1);return h.startsWith("o/")?"profile":["officers","register","me"].includes(h)?h:"overview";};
   // Officers opens as photo cards, the other pages as a table
   const viewFor=p=>p==="officers"?"grid":"list";
-  function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register"].includes(hash)?hash:"overview";const dashboard=page!=="profile";document.body.dataset.page=page;["directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);["overview","insights"].forEach(id=>$(id).hidden=page!=="overview");$("directoryTitle").textContent=only?only.label:page==="register"?"Register":"IT Officers";$("filterTrack").parentElement.hidden=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));const rec=rows.find(r=>String(r.ref||r.id||"")===ref);if(rec)localStorage.setItem(LAST,ref);profile(rec);}}
+  function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register","me"].includes(hash)?hash:"overview";const dashboard=page!=="profile";document.body.dataset.page=page;["directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);["overview","insights"].forEach(id=>$(id).hidden=page!=="overview");$("directoryTitle").textContent=only?only.label:page==="register"?"Register":"IT Officers";$("filterTrack").parentElement.hidden=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));const rec=rows.find(r=>String(r.ref||r.id||"")===ref);if(rec)localStorage.setItem(LAST,ref);profile(rec);}}
   // Printed register: ruled A4 landscape pages with a fixed number of rows; unused rows stay blank so every page is full
   const PRINT_ROWS=19,PRINT_W={sn:3,who:20,photo:4,name:17,mda:20,department:14,designation:14,grade_level:6,status:6,gender:6,staff_id:10,phone:10};
   function buildPrint(){
@@ -407,7 +466,7 @@
   addEventListener("afterprint",()=>{sheetReady=false;$("printSheet")?.remove();document.body.classList.remove("print-register");});
   function exportCsv(){const cols=COLS.filter(c=>shown.has(c[0])&&c[0]!=="photo");const cell=s=>{s=String(s??"");return '"'+(/^[=+\-@\t\r]/.test(s)?"'"+s:s).replace(/"/g,'""')+'"';};const lines=[cols.map(c=>cell(c[1])).join(","),...listed().map((r,i)=>cols.map(([k])=>cell(k==="sn"?i+1:value(r,k))).join(","))];const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="oyo-state-it-officers-register.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function show(signed){document.documentElement.classList.toggle("signed",signed);$("loginWrap").hidden=signed;$("app").hidden=!signed;$("out").hidden=!signed;}
-  function signOut(note=""){sessionStorage.removeItem(TOKEN);sessionStorage.removeItem(DOC_AT);localStorage.removeItem(LAST);only=null;$("bellMenu").hidden=true;rows=filtered=[];show(false);$("msg").textContent=note;}
+  function signOut(note=""){showMe(null);sessionStorage.removeItem("oyo_admin_asked");sessionStorage.removeItem(TOKEN);sessionStorage.removeItem(DOC_AT);localStorage.removeItem(LAST);only=null;$("bellMenu").hidden=true;rows=filtered=[];show(false);$("msg").textContent=note;}
   $("login").addEventListener("submit",async e=>{e.preventDefault();$("msg").textContent="";busy(true);try{const res=await fetch(`${URL_}/auth/v1/token?grant_type=password`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email:$("email").value,password:$("pass").value})});if(!res.ok){busy(false);$("msg").textContent="Wrong email or password.";return;}const data=await res.json();sessionStorage.setItem(TOKEN,data.access_token);$("remember").checked?localStorage.setItem("oyo_admin_email",$("email").value):localStorage.removeItem("oyo_admin_email");$("pass").value="";$("msg").textContent="";await greet(data.user||{});show(true);resetCard();await load();}catch(err){console.error(err);busy(false);$("msg").textContent="No connection. Try again.";}});
   const saved=localStorage.getItem("oyo_admin_email");if(saved){$("email").value=saved;$("remember").checked=true;}
   $("eye").onclick=()=>{const show=$("pass").type==="password";$("pass").type=show?"text":"password";$("eye").setAttribute("aria-label",show?"Hide password":"Show password");};

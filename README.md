@@ -294,3 +294,8 @@ Because of this, the form treats an upload as "already done" for 30 minutes only
 - Admin document preview: refreshing on a document shows a document-shaped skeleton until the records arrive, with no flash of the profile page (`admin.js?v=50`, `admin.css?v=62`). No database change.
 - Admin document preview: the "Loading document…" text is replaced by a spinning ring around a page whose lines write themselves in, also on the refresh skeleton (`admin.js?v=51`, `admin.css?v=63`; loader then centred on the A4 sheet, `admin.css?v=64`). No database change.
 - Admin document preview: the sheet uses the same slim, hover-only scrollbar as the table (`sidebar.css?v=10`). No database change.
+- Admin header: shows the signed-in account's name (`full_name`, `name` or `display_name` in the Supabase Auth user metadata), or "Administrator" if none is saved (`admin.js?v=52`, `admin.css?v=65`). No database change.
+- Admin "My profile" page (header dropdown, `#me`): each admin saves a photo, full name and role to their own account; a new admin with no name is taken there once. The role is a label only. Photos go to the `admin-avatars` bucket (`supabase/migrations/admin_avatars.sql`, applied to the live project) (`admin.js?v=53`, `admin.css?v=66`).
+- My profile shows which account is signed in (`admin.js?v=54`, `admin.css?v=67`). No database change.
+- Dashboard header circle: shows the signed-in admin's photo (the crest if none) and opens My profile (`admin.js?v=55`, `admin.css?v=68`). No database change.
+- Admin header: surname only, with the role underneath; the full name is the hover title (`admin.js?v=56`, `admin.css?v=69`). No database change.
