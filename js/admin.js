@@ -255,6 +255,7 @@
       c("Service Timeline","history",rows(["First appt.","Confirmation","Present appt.","Conversion","Promotion","Last posting","Retires"]))+`<div class="duo">`+c("Progress","history",'<i class="sk disc"></i>',"ring-card")+c("Documents","file",'<i class="sk disc"></i>')+`</div></div></div>`;
   }
   function profile(r){
+    $("profile").classList.remove("reading");
     if(!r&&loading){$("profile").innerHTML=skeleton();fitProfile();return;}
     if(!r){$("profile").innerHTML='<div class="panel empty-state">Record not found.</div>';return;}
     const docs=[["career_documents_link","Career documents"],["qualification_documents_link","Qualification documents"]].filter(([k])=>safeUrl(r[k]));
@@ -283,7 +284,7 @@
       card("Documents","file",docs.length?`<div class="pdf-grid">${docs.map(([k,t])=>pdfTile(r[k],t)).join("")}</div>`:'<p class="none">No documents attached.</p>',`<em>${docs.length}</em>`)+
       `</div></div></div>`+
       `<dialog id="infoDlg"><header><b></b><button type="button" class="btn" data-close>Close</button></header><div></div></dialog>`+
-      `<dialog id="pdfDlg"><header><b></b><button type="button" class="btn" data-close>Close</button></header><iframe title="PDF preview"></iframe></dialog>`;
+      `<section id="docView" aria-label="Document preview" hidden><div class="dv-bar"><button type="button" class="btn btn-line dv-back" data-doc-close title="Back to ${esc(fullName(r))}’s profile">${svg(ICON.back)}${photo(r,"dv-face")}<span>Back to ${esc(fullName(r))}’s profile</span></button><div class="dv-tabs">${docs.map(([k,t])=>`<button type="button" data-pdf="${esc(r[k])}" data-title="${t}">${t}</button>`).join("")}</div><a class="btn btn-primary" id="dvOpen" target="_blank" rel="noopener">${svg(ICON.open)}Open in new tab</a></div><iframe title="PDF preview"></iframe></section>`;
     $("profilePrint").onclick=()=>window.print();
     fitProfile();
   }
@@ -301,10 +302,28 @@
     else showInfo(tr.cells[0].textContent,`<p>${esc(tr.querySelector(".v").textContent)}</p>`);
   }
   addEventListener("resize",()=>fitProfile());
+  // Documents are read on the page itself: the profile gives way to a centred preview
+  let docFrom="";
+  function showDoc(url,title){
+    const view=$("docView"),frame=view.querySelector("iframe");
+    if(view.hidden)docFrom=title;
+    $("profile").classList.add("reading");view.hidden=false;
+    view.querySelectorAll(".dv-tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.title===title));
+    // Ask the browser's PDF reader to hide the thumbnail panel and fit the page to the width
+    const src=url+"#navpanes=0&view=FitH";if(frame.getAttribute("src")!==src)frame.src=src;
+    frame.title=title;$("dvOpen").href=url;window.scrollTo(0,0);view.querySelector("[aria-pressed=true]").focus({preventScroll:true});
+  }
+  function closeDoc(){
+    const view=$("docView");if(!view||view.hidden)return;
+    view.hidden=true;view.querySelector("iframe").removeAttribute("src");$("profile").classList.remove("reading");fitProfile();
+    $("profile").querySelector(`figure [data-title="${docFrom}"]`)?.focus({preventScroll:true});
+  }
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("profile").hidden)closeDoc();});
   function profileClick(e){
     const t=e.target;
     const copy=t.closest("[data-copy]");if(copy){navigator.clipboard?.writeText(copy.dataset.copy).then(()=>{copy.classList.add("done");copy.innerHTML=svg(ICON.check);setTimeout(()=>{copy.classList.remove("done");copy.innerHTML=svg(ICON.copy);},1200);});return;}
-    const pdf=t.closest("[data-pdf]");if(pdf){const d=$("pdfDlg");d.querySelector("b").textContent=pdf.dataset.title;d.querySelector("iframe").src=pdf.dataset.pdf;d.showModal();return;}
+    const pdf=t.closest("[data-pdf]");if(pdf){showDoc(pdf.dataset.pdf,pdf.dataset.title);return;}
+    if(t.closest("[data-doc-close]")){closeDoc();return;}
     const dlg=t.closest("dialog");if(dlg&&(t===dlg||t.closest("[data-close]"))){dlg.close();return;}
     const more=t.closest("[data-more]");if(more){showInfo("Skills",`<div class="chips">${[...more.parentElement.querySelectorAll("span")].map(x=>`<span>${x.innerHTML}</span>`).join("")}</div>`);return;}
     const tr=t.closest("tr.can");if(tr&&!t.closest("a,button"))showRow(tr);

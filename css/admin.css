@@ -595,3 +595,26 @@ body[data-page=profile] .content{margin:0;padding:0}
 #profile .figures small{white-space:nowrap}
 #profile .ptable .cell .v{display:block;-webkit-line-clamp:none;white-space:normal;overflow:visible;overflow-wrap:anywhere}
 }
+/* Progress and Documents share their column equally */
+#profile .duo>.pcard,#profile .duo>.pcard:last-child{flex:1 1 0;min-height:0}
+#profile .duo>.ring-card>.body{align-content:center}
+/* Document preview: takes the profile's place, centred */
+#docView{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;animation:dv .22s cubic-bezier(.23,1,.32,1)}
+#docView[hidden]{display:none}
+#profile.reading>:not(#docView):not(dialog){display:none}
+.dv-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;width:min(100%,1100px)}
+.dv-bar>.btn{justify-self:start;text-decoration:none}.dv-bar>a.btn{justify-self:end;color:#fff}
+.dv-tabs{display:flex;gap:4px;padding:4px;border-radius:24px;background:#e7dbe1}
+.dv-tabs button{border:0;border-radius:20px;padding:6px 14px;background:none;font-size:12.5px;font-weight:700;cursor:pointer}
+.dv-tabs button[aria-pressed=true]{background:var(--wine);color:#fff}
+/* A4 sheet: 210 x 297 mm */
+#docView iframe{flex:none;width:min(100%,210mm);height:auto;aspect-ratio:210/297;margin:0;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 10px 30px #35142326}
+@keyframes dv{from{opacity:0;transform:scale(.97)}}
+@media(max-width:700px){.dv-bar{grid-template-columns:1fr 1fr}.dv-tabs{grid-column:1/-1;grid-row:2;justify-self:center}}
+@media(prefers-reduced-motion:reduce){#docView{animation:none}}
+@media print{#profile #docView{display:none}#profile.reading>.profile-hero{display:flex}#profile.reading>.masonry{display:grid}}
+/* Back button carries the officer whose documents these are */
+#profile .dv-back{max-width:100%;min-width:0;gap:8px;border-radius:22px;padding:3px 14px 3px 10px}
+.dv-back .dv-face{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:top;font-size:11px}
+.dv-back>span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.dv-back{grid-column:1/-1}}

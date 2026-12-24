@@ -284,3 +284,7 @@ Because of this, the form treats an upload as "already done" for 30 minutes only
 - Admin print: photo and name are one "Name" column with the photo close to the name; the # column is centred (`admin.js?v=43`, `admin.css?v=54`). No database change.
 - Admin profile print: matches the screen (photo, name and the four figures on one line, three columns, Progress above Documents), shows long values in full, has a heading and fills one A4 landscape page (`admin.css?v=55`). No database change.
 - Admin profile header: the building photo shows more clearly (`admin.css?v=56`). No database change.
+- Admin profile: the Progress and Documents cards are the same height, on screen and in print (`admin.css?v=57`). No database change.
+- Admin profile: documents open in a centred preview that takes the place of the profile (switch documents, open in a new tab, Back to profile or Esc) instead of a pop-up (`admin.js?v=44`, `admin.css?v=58`). No database change.
+- Admin document preview: the officer name above it is gone and the preview is an A4-shaped sheet (210 x 297 mm, narrower on small screens), opened without the thumbnail panel and fitted to width (`admin.js?v=45`, `admin.css?v=59`). No database change.
+- Admin document preview: the back button shows the officer’s round photo and reads "Back to <name>’s profile" (`admin.js?v=46`, `admin.css?v=60`). No database change.
