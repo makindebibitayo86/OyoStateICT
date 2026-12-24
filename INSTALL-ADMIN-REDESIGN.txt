@@ -1,0 +1,27 @@
+OYO STATE ICT OFFICERS — ADMIN DASHBOARD REDESIGN
+
+This is a focused replacement for the admin interface only. It does not replace the registration form, Supabase configuration, database schema, Edge Functions, or storage.
+
+INSTALL
+1. Back up the existing admin.html, css/admin.css and js/admin.js.
+2. Copy the files in this package into the ROOT of your existing OyoStateICT project, preserving the folders:
+   - admin.html
+   - css/admin.css
+   - js/admin.js
+3. Keep your existing js/config.js exactly as it is. The new admin page still loads it.
+4. Do not rerun supabase/migrations/admin_read.sql. The supplied README says this migration is already applied to the live project.
+5. Open admin.html and sign in with an existing authorised admin account.
+
+WHAT CHANGED
+- Premium burgundy / gold Apple-inspired interface with fixed responsive sidebar.
+- Search, horizontally scrollable filters, elevated statistic panels, distribution and MDA insights.
+- Officer list and grid views, pagination, sortable register, column chooser, CSV export, print and officer profiles.
+- Existing Supabase Auth and read-only officer_records REST access retained.
+- Dynamic zone/category/cadre filters appear only if those fields are present in the returned records. Category and cadre filters are hidden and cleared for All Zones; they are shown only after selecting an individual zone.
+
+IMPORTANT DATA NOTE
+The uploaded admin source and admin_read.sql do not define zone, category or cadre columns. This redesign therefore detects those fields dynamically and does not invent values or map MDAs to zones. If your live data uses different field names or a separate zone mapping, those exact rules need to be connected after inspecting the current production schema / source branch.
+
+VALIDATION
+- js/admin.js passes Node.js syntax validation.
+- The package has not been tested against your live Supabase project because the supplied ZIP does not include js/config.js and this environment could not reach GitHub. Test sign-in, record loading, document links and your zone-specific filters in a staging copy before deploying.

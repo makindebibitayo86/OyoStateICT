@@ -264,3 +264,8 @@ Because of this, the form treats an upload as "already done" for 30 minutes only
 - Admin: centred sidebar links with distinct pages, Officers reopens the last officer, bell dropdown with updates (`admin.js` v=30, `admin.css` v=32). No database change.
 - Admin profile: fixed card shapes, layout closer to the mockup, loading skeleton (`admin.js` v=31, `admin.css` v=33). No database change.
 - Admin profile: ICT Profile uses the same four equal rows as Qualifications (`admin.js` v=32, `admin.css` v=34). No database change.
+- Admin sign-in and sidebar: "Civil / Public Service" now reads "Public | Civil Service" (`admin.html` only; the public site and slip are unchanged).
+- Admin sign-in side panel: "Public | Civil Service" sits directly under "Oyo State Government", sizes unchanged (`admin.css?v=36`).
+- Admin sign-in side panel: title breaks as "IT Officers" / "Records Collation".
+- Admin sidebar: the "Administrator" card is replaced by a full-width "Sign out" button (`admin.css?v=37`).
+- Admin table: page buttons sit in the same row as "Showing …" instead of floating over the table; still 50 officers per page (`admin.css?v=38`).

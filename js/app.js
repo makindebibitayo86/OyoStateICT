@@ -54,7 +54,7 @@ const ADDRESS_ON = false;
 const GRADE_ON = false;
 const SECTIONS = [
  {id: "personal", title: "Personal Info", hint: "Complete your identity, origin and contact details. Enter your name exactly as it appears on your official records.", fields: [
-  f("surname","Surname","text",{req:R,third:R,group:"Name and Identity"}), f("middleName","First name","text",{third:R,group:"Name and Identity"}), f("firstName","Other name","text",{third:R,group:"Name and Identity"}),
+  f("surname","Surname","text",{req:R,third:R,group:"Name and Identity"}), f("middleName","Middle name","text",{third:R,group:"Name and Identity"}), f("firstName","Other name","text",{req:R,third:R,group:"Name and Identity"}),
   f("dob","Date of birth","date",{req:R,age:18,group:"Birth and Origin"}),
   f("gender","Gender","select",{req:R,opts:["Male","Female"],group:"Birth and Origin"}),
   f("stateOrigin","State of Origin","select",{req:R,opts:STATES,group:"Birth and Origin",rowPair:R}),
