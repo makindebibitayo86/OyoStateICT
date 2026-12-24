@@ -23,5 +23,5 @@ Deno.serve(async (req: Request) => {
 
   const signed = await admin.storage.from("officer-documents").createSignedUrl(doc.path, 300);
   if (signed.error || !signed.data?.signedUrl) return notFound();
-  return new Response(null, { status: 302, headers: { Location: signed.data.signedUrl, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+  return new Response(null, { status: 302, headers: { Location: signed.data.signedUrl, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "Access-Control-Allow-Origin": "*" } });
 });

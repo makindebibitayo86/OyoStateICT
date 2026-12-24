@@ -82,6 +82,7 @@
       loading=false;rows=all;page=1;viewMode=viewFor(pageOf());setupFilters();render();
     }catch(err){console.error("Admin data load failed",err);loading=false;if(pageOf()==="profile")$("profile").innerHTML='<div class="panel empty-state">Could not load this record. Check your connection and reload the page.</div>';$("count").textContent="Could not load records. Check your connection and press Refresh.";
       if(!rows.length){const note='<div class="empty-state"><b>Could not load records</b>Check your connection and press Refresh.</div>';$("officers").innerHTML=note;$("tbl").innerHTML=`<tbody><tr><td>${note}</td></tr></tbody>`;STAT_IDS.forEach(id=>$(id).textContent="—");$("rangeLabel").textContent="";}}
+    finally{document.documentElement.classList.remove("to-doc");} // never leave the document skeleton up
   }
   function filteredRows(){
     const mda=$("fMda").value,gl=$("fGl").value,zone=$("fZone").value,gender=$("fGender").value;
@@ -284,9 +285,19 @@
       card("Documents","file",docs.length?`<div class="pdf-grid">${docs.map(([k,t])=>pdfTile(r[k],t)).join("")}</div>`:'<p class="none">No documents attached.</p>',`<em>${docs.length}</em>`)+
       `</div></div></div>`+
       `<dialog id="infoDlg"><header><b></b><button type="button" class="btn" data-close>Close</button></header><div></div></dialog>`+
-      `<section id="docView" aria-label="Document preview" hidden><div class="dv-bar"><button type="button" class="btn btn-line dv-back" data-doc-close title="Back to ${esc(fullName(r))}’s profile">${svg(ICON.back)}${photo(r,"dv-face")}<span>Back to ${esc(fullName(r))}’s profile</span></button><div class="dv-tabs">${docs.map(([k,t])=>`<button type="button" data-pdf="${esc(r[k])}" data-title="${t}">${t}</button>`).join("")}</div><a class="btn btn-primary" id="dvOpen" target="_blank" rel="noopener">${svg(ICON.open)}Open in new tab</a></div><iframe title="PDF preview"></iframe></section>`;
+      `<section id="docView" aria-label="Document preview" hidden><div class="dv-bar"><button type="button" class="btn btn-line dv-back" data-doc-close title="Back to ${esc(fullName(r))}’s profile">${svg(ICON.back)}${photo(r,"dv-face")}<span>${esc(String(r.surname||"").trim()||fullName(r))}’s Profile</span></button><div class="dv-tabs">${docs.map(([k,t])=>`<button type="button" data-pdf="${esc(r[k])}" data-title="${t}">${t}</button>`).join("")}</div><a class="btn btn-primary" id="dvOpen" target="_blank" rel="noopener">${svg(ICON.open)}Open in new tab</a></div><div class="dv-sheet" tabindex="0"><div class="dv-pages"></div><div class="dv-wait" role="status" aria-label="Loading document"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="track" cx="40" cy="40" r="35"/><circle class="arc" cx="40" cy="40" r="35" pathLength="100"/><path class="page" d="M27 21h18l9 9v29H27zM45 21v9h9"/><path class="line" d="M33 38h15" pathLength="1"/><path class="line" d="M33 45h15" pathLength="1"/><path class="line" d="M33 52h10" pathLength="1"/></svg></div></div><iframe title="PDF preview" hidden></iframe></section>`;
     $("profilePrint").onclick=()=>window.print();
     fitProfile();
+    reopenDoc();
+  }
+  function reopenDoc(){
+    let last;try{last=JSON.parse(sessionStorage.getItem(DOC_AT));}catch(e){}
+    if(!last||last.at!==location.hash)return;
+    const tile=$("profile").querySelector(`.dv-tabs [data-title="${last.title}"]`);
+    if(!tile)return;
+    // The skeleton already stands where the preview goes, so swap without the entrance animation
+    $("docView").style.animation="none";document.documentElement.classList.remove("to-doc");
+    showDoc(tile.dataset.pdf,last.title);
   }
   // Like the dashboard, the cards run to the bottom of the window; rows share any spare height
   function fitProfile(){
@@ -304,18 +315,53 @@
   addEventListener("resize",()=>fitProfile());
   // Documents are read on the page itself: the profile gives way to a centred preview
   let docFrom="";
+  // Pages are drawn onto our own A4 sheet (PDF.js), so each one can bleed onto the white paper.
+  // isEvalSupported stays off: these files are uploaded by the public.
+  const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/";
+  let pdfLib,docTask,docWatch,docRun=0;
+  const DOC_AT="oyo_admin_doc"; // the open document, so a refresh returns to it
+  const loadPdfLib=()=>pdfLib||(pdfLib=import(PDFJS+"pdf.min.mjs").then(lib=>{lib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.mjs";return lib;}).catch(e=>{pdfLib=null;throw e;}));
+  function dropDoc(){docRun++;docWatch?.disconnect();docTask?.destroy().catch(()=>{});docTask=null;}
+  // If the pages cannot be drawn here, hand the file to the browser's own reader
+  function useReader(view,url){
+    const frame=view.querySelector("iframe");view.querySelector(".dv-sheet").hidden=true;
+    frame.hidden=false;frame.src=url+"#navpanes=0&view=FitH";
+  }
+  async function drawDoc(view,url){
+    const sheet=view.querySelector(".dv-sheet"),pages=sheet.querySelector(".dv-pages"),wait=sheet.querySelector(".dv-wait"),frame=view.querySelector("iframe");
+    dropDoc();view.dataset.url=url;const run=docRun;
+    pages.textContent="";sheet.scrollTop=0;sheet.hidden=false;wait.hidden=false;frame.hidden=true;frame.removeAttribute("src");
+    try{
+      const lib=await loadPdfLib();if(run!==docRun)return;
+      docTask=lib.getDocument({url,isEvalSupported:false});
+      const pdf=await docTask.promise;if(run!==docRun)return;
+      // One blank sheet per page; each is drawn only when it comes near the view
+      docWatch=new IntersectionObserver(list=>list.forEach(async x=>{
+        if(!x.isIntersecting)return;const box=x.target;docWatch.unobserve(box);
+        try{
+          const page=await pdf.getPage(+box.dataset.n),one=page.getViewport({scale:1});
+          const view2=page.getViewport({scale:box.clientWidth*Math.min(devicePixelRatio||1,2)/one.width});
+          const c=document.createElement("canvas");c.width=view2.width;c.height=view2.height;
+          await page.render({canvasContext:c.getContext("2d"),viewport:view2}).promise;if(run!==docRun)return;
+          box.style.aspectRatio=`${one.width}/${one.height}`;box.append(c);wait.hidden=true;
+        }catch(e){if(run===docRun)useReader(view,url);}
+      }),{root:sheet,rootMargin:"300px 0px"});
+      for(let n=1;n<=pdf.numPages;n++){const box=document.createElement("div");box.className="dv-page";box.dataset.n=n;pages.append(box);docWatch.observe(box);}
+    }catch(e){if(run===docRun)useReader(view,url);}
+  }
   function showDoc(url,title){
-    const view=$("docView"),frame=view.querySelector("iframe");
+    const view=$("docView");
     if(view.hidden)docFrom=title;
     $("profile").classList.add("reading");view.hidden=false;
     view.querySelectorAll(".dv-tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.title===title));
-    // Ask the browser's PDF reader to hide the thumbnail panel and fit the page to the width
-    const src=url+"#navpanes=0&view=FitH";if(frame.getAttribute("src")!==src)frame.src=src;
-    frame.title=title;$("dvOpen").href=url;window.scrollTo(0,0);view.querySelector("[aria-pressed=true]").focus({preventScroll:true});
+    if(view.dataset.url!==url)drawDoc(view,url);
+    sessionStorage.setItem(DOC_AT,JSON.stringify({at:location.hash,title}));
+    view.querySelector(".dv-sheet").setAttribute("aria-label",title);view.querySelector("iframe").title=title;
+    $("dvOpen").href=url;window.scrollTo(0,0);view.querySelector("[aria-pressed=true]").focus({preventScroll:true});
   }
   function closeDoc(){
     const view=$("docView");if(!view||view.hidden)return;
-    view.hidden=true;view.querySelector("iframe").removeAttribute("src");$("profile").classList.remove("reading");fitProfile();
+    dropDoc();delete view.dataset.url;sessionStorage.removeItem(DOC_AT);view.hidden=true;view.querySelector("iframe").removeAttribute("src");$("profile").classList.remove("reading");fitProfile();
     $("profile").querySelector(`figure [data-title="${docFrom}"]`)?.focus({preventScroll:true});
   }
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("profile").hidden)closeDoc();});
@@ -361,7 +407,7 @@
   addEventListener("afterprint",()=>{sheetReady=false;$("printSheet")?.remove();document.body.classList.remove("print-register");});
   function exportCsv(){const cols=COLS.filter(c=>shown.has(c[0])&&c[0]!=="photo");const cell=s=>{s=String(s??"");return '"'+(/^[=+\-@\t\r]/.test(s)?"'"+s:s).replace(/"/g,'""')+'"';};const lines=[cols.map(c=>cell(c[1])).join(","),...listed().map((r,i)=>cols.map(([k])=>cell(k==="sn"?i+1:value(r,k))).join(","))];const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="oyo-state-it-officers-register.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function show(signed){document.documentElement.classList.toggle("signed",signed);$("loginWrap").hidden=signed;$("app").hidden=!signed;$("out").hidden=!signed;}
-  function signOut(note=""){sessionStorage.removeItem(TOKEN);localStorage.removeItem(LAST);only=null;$("bellMenu").hidden=true;rows=filtered=[];show(false);$("msg").textContent=note;}
+  function signOut(note=""){sessionStorage.removeItem(TOKEN);sessionStorage.removeItem(DOC_AT);localStorage.removeItem(LAST);only=null;$("bellMenu").hidden=true;rows=filtered=[];show(false);$("msg").textContent=note;}
   $("login").addEventListener("submit",async e=>{e.preventDefault();$("msg").textContent="";busy(true);try{const res=await fetch(`${URL_}/auth/v1/token?grant_type=password`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email:$("email").value,password:$("pass").value})});if(!res.ok){busy(false);$("msg").textContent="Wrong email or password.";return;}const data=await res.json();sessionStorage.setItem(TOKEN,data.access_token);$("remember").checked?localStorage.setItem("oyo_admin_email",$("email").value):localStorage.removeItem("oyo_admin_email");$("pass").value="";$("msg").textContent="";await greet(data.user||{});show(true);resetCard();await load();}catch(err){console.error(err);busy(false);$("msg").textContent="No connection. Try again.";}});
   const saved=localStorage.getItem("oyo_admin_email");if(saved){$("email").value=saved;$("remember").checked=true;}
   $("eye").onclick=()=>{const show=$("pass").type==="password";$("pass").type=show?"text":"password";$("eye").setAttribute("aria-label",show?"Hide password":"Show password");};
@@ -429,7 +475,7 @@
   $("adminOut").onclick=()=>{$("adminMenu").open=false;signOut();};  $("tbl").addEventListener("click",e=>{if(e.target.closest("[data-print]"))setTimeout(()=>window.print(),600);});
   addEventListener("scroll",()=>{$("top").hidden=scrollY<300;},{passive:true});
   $("top").onclick=()=>scrollTo({top:0,behavior:"smooth"});$("sidebarClose").onclick=()=>$("sidebar").classList.remove("open");document.querySelectorAll(".side-nav a").forEach(a=>a.addEventListener("click",()=>$("sidebar").classList.remove("open")));
-  window.addEventListener("hashchange",()=>{if(readResetLink()){show(false);return;}const p=pageOf();if(p!==document.body.dataset.page){if(p!=="profile")viewMode=viewFor(p);if(p==="officers"||p==="overview"){only=null;picked="";$("q").value="";}page=1;}render();window.scrollTo(0,0);});
+  window.addEventListener("hashchange",()=>{document.documentElement.classList.remove("to-doc");dropDoc();sessionStorage.removeItem(DOC_AT);if(readResetLink()){show(false);return;}const p=pageOf();if(p!==document.body.dataset.page){if(p!=="profile")viewMode=viewFor(p);if(p==="officers"||p==="overview"){only=null;picked="";$("q").value="";}page=1;}render();window.scrollTo(0,0);});
   $("today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
   document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("q").focus();}});
   if(!readResetLink()&&sessionStorage.getItem(TOKEN)){show(true);load();}else show(false);
