@@ -226,7 +226,7 @@ th,td{padding:6px 8px}th{font-size:12px;white-space:nowrap}
 .stage .signin:active{transform:scale(.97)}
 .stage button:focus-visible,.stage input[type=checkbox]:focus-visible{outline:3px solid #650d2b66;outline-offset:2px}
 .stage #forgot,.stage .link{display:block;margin:14px auto 0;padding:4px 8px;border:0;background:none;font-size:13px;color:var(--wine);text-decoration:none;cursor:pointer}
-@media(hover:hover) and (pointer:fine){.stage .signin:hover{background:#7a1337}.stage #forgot:hover,.stage .link:hover{text-decoration:underline}}
+@media(any-hover:hover) and (any-pointer:fine){.stage .signin:hover{background:#7a1337}.stage #forgot:hover,.stage .link:hover{text-decoration:underline}}
 .stage .cardfoot{display:block;min-height:18px;margin:8px 0 0;padding:0;border:0;text-align:center}
 .view[hidden]{display:none}#rmsg{margin:0;font-size:12px;color:#b3261e}
 @media(max-width:1150px){.lside{display:none}}
@@ -246,7 +246,7 @@ th,td{padding:6px 8px}th{font-size:12px;white-space:nowrap}
 .qlist{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:min(380px,60vh);overflow-y:auto;overscroll-behavior:contain;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px #35142333}
 .qlist .opt{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;cursor:pointer}
 .qlist .opt[aria-selected=true]{background:var(--paper)}
-@media(hover:hover) and (pointer:fine){.qlist .opt:hover{background:var(--paper)}}
+@media(any-hover:hover) and (any-pointer:fine){.qlist .opt:hover{background:var(--paper)}}
 .qlist .opt>span:last-child{display:grid;min-width:0}
 .qlist b,.qlist small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qlist b{font-size:14px}.qlist small{font-size:12px;color:var(--muted)}
@@ -493,7 +493,6 @@ body[data-page=officers] #officers{padding-bottom:12px}
 .oc-facts>span:first-child{border-left:0}
 .oc-facts small{flex:none;font-size:11px;color:var(--muted)}
 .oc-facts b{min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(prefers-reduced-motion:reduce){.officer-card{transition:none}.officer-card:hover{transform:none}}
 @media print{.officer-list.is-grid{margin:0;padding:0;background:none}.officer-card{box-shadow:none;break-inside:avoid}}
 /* Loading placeholders for the officer cards, table and figures */
 .officer-card.loading{pointer-events:none}
@@ -509,13 +508,13 @@ body[data-page=officers] #officers{padding-bottom:12px}
 #filterTrack select:active{transform:scale(.97)}
 .stat .tile{border-radius:13px;transition:transform .35s var(--ease)}
 }
-@media screen and (hover:hover) and (pointer:fine){
+@media screen and (any-hover:hover) and (any-pointer:fine){
 .stat:hover,.content>#insights:hover{transform:translateY(-4px);box-shadow:0 2px 4px #1c000a0a,0 18px 40px #1c000a1f}
 .filters:hover{transform:translateY(-2px);box-shadow:0 2px 4px #1c000a0a,0 14px 32px #1c000a1a}
 .stat:hover .tile{transform:scale(1.07)}
 #filterTrack select:hover{background-color:#7676802b}
 }
-@media(prefers-reduced-motion:reduce){.filters:hover,.stat:hover,.content>#insights:hover,.stat:hover .tile,#filterTrack select:active{transform:none}}
+@media(prefers-reduced-motion:reduce){#filterTrack select:active{transform:none}}
 /* Officer cards: fixed height. One line each for name, post and MDA, then the document flags */
 .oc-head{position:relative;flex:none;height:104px;gap:8px;overflow:hidden}
 .oc-head>.oc-photo{width:67px;height:84px}
@@ -747,3 +746,44 @@ body[data-page=me] .content>#mePage{height:auto;align-items:stretch}
 body[data-page=me] .me-side{align-self:stretch}
 body[data-page=me] #meData{overflow:visible;grid-template-rows:auto auto 1fr;align-content:stretch}
 }
+/* Coming up: the list scrolls inside the card, so it never stretches the row */
+.me-card.next{display:flex;flex-direction:column}
+.me-next{flex:1 0 170px;position:relative;overflow-y:auto;scrollbar-width:none;height:0}
+.me-next::-webkit-scrollbar{display:none}
+.me-next .me-row span{min-width:0}
+.me-next .me-row.birthday span::before{content:"🎂 "}
+@media(max-width:850px){.me-next{flex:none;height:auto;max-height:300px}}
+/* ICT strengths: an icon tile for each skill */
+.me-skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.me-skills li{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px;line-height:1.25}
+.me-skills i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(109,31,46,.08);color:var(--wine)}
+.me-skills .i{width:17px;height:17px}
+/* My profile: the gap under the header matches the side gaps */
+@media screen{
+body[data-page=me] .main>.content{margin-top:0;padding:12px}
+body[data-page=me] .main>.content>#mePage{margin-top:0}
+}
+@media screen and (max-width:600px){body[data-page=me] .main>.content{padding:8px}}
+/* My profile: a darker backdrop so the panels stand out */
+@media screen{body[data-page=me],body[data-page=me] .main{background:#eae2e6}}
+/* My profile: all nine panels lift on hover (any mouse or trackpad, reduced motion included) */
+@media screen{#mePage .me-side,#mePage .me-tile,#mePage .me-card{border:1px solid transparent;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}}
+@media screen and (any-hover:hover){#mePage:not(.loading) :is(.me-side,.me-tile,.me-card):hover{border-color:rgba(109,31,46,.22);box-shadow:0 12px 28px rgba(74,16,32,.14);transform:translateY(-3px)}}
+/* Narrow laptops and tablets: two panels across, so nothing is squeezed */
+@media screen and (min-width:851px) and (max-width:1200px){body[data-page=me] .main>.content>#mePage{grid-template-columns:270px minmax(0,1fr)}.me-tiles,.me-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.me-grid>:last-child{grid-column:1/-1}.me-line{flex-wrap:wrap}.me-line li{flex:1 1 110px}}
+@media screen and (min-width:601px) and (max-width:850px){.me-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.me-grid>:last-child{grid-column:1/-1}}
+/* Dashboard graphs draw themselves in from the left (short, so it also runs under reduced motion) */
+@media screen{[id^=stat][id$=S] path{animation:spark-in 1.2s cubic-bezier(.22,.8,.3,1) both}}
+@keyframes spark-in{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -2% -10% 0)}}
+/* Register table: photo and name share one cell */
+#tbl .who{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+#tbl .who>.table-photo{flex:none}
+#tbl .who>.person-initials{display:grid;place-items:center}
+#tbl .who>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Dashboard table has no Status column; Register keeps it */
+@media screen{body[data-page=overview] #tbl :is(th[data-k=status],td.c-status){display:none}}
+/* Actions column: heading and buttons centred */
+#tbl tr>:last-child{text-align:center}
+#tbl .ab a:last-child{margin-right:0}
+/* Verified-style tick beside the officer's name */
+.who-info h1 .seal{flex:none;width:16px;height:16px;margin-left:-4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
