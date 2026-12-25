@@ -305,7 +305,7 @@
     $("qList").innerHTML=hits.length?hits.map((r,i)=>`<div class="opt" role="option" id="opt${i}" data-i="${i}">${photo(r,"table-photo")}<span><b>${esc(fullName(r))}</b><small>${esc([r.staff_id,r.mda].filter(Boolean).join(" · "))}</small></span></div>`).join("")+(all.length>8?`<p>${all.length-8} more. Keep typing to narrow the list.</p>`:""):"<p>No officer matches that search.</p>";
     $("qList").hidden=false;$("q").setAttribute("aria-expanded","true");mark();
   }
-  function choose(i){const r=hits[i];if(!r)return;closeSearch();if(!["overview","register"].includes(document.body.dataset.page)){$("q").value="";$("q").blur();location.hash="o/"+encodeURIComponent(rowId(r));return;}picked=rowId(r);$("q").value=fullName(r);page=1;render();}
+  function choose(i){const r=hits[i];if(!r)return;closeSearch();if(!["overview","register"].includes(document.body.dataset.page)){$("q").value="";$("q").blur();via={ref:rowId(r),from:"search"};location.hash="o/"+encodeURIComponent(rowId(r));return;}picked=rowId(r);$("q").value=fullName(r);page=1;render();}
   function clearPick(){picked="";$("q").value="";closeSearch();}
   // Placeholders in the shape of the real content, shown until the first records arrive
   const STAT_IDS=["statOfficers","statMdas","statRecent","statPhotos"];
@@ -323,7 +323,7 @@
     if(loading&&!rows.length){listSkeleton();showRecord(null);renderRoute();fit();return;}
     showRecord(myRecord().rec);
     if(me){if(!$("meStaff").value)$("meStaff").value=myRecord().rec?.staff_id||"";profileState();}
-    filtered=filteredRows();const val=r=>String(raw(r,sort.key)??"");filtered.sort((a,b)=>sort.dir*val(a).localeCompare(val(b),undefined,{numeric:true,sensitivity:"base"}));
+    pageSize=viewMode==="grid"?60:50;filtered=filteredRows();const val=r=>String(raw(r,sort.key)??"");filtered.sort((a,b)=>sort.dir*val(a).localeCompare(val(b),undefined,{numeric:true,sensitivity:"base"}));
     const list=listed();const pages=Math.max(1,Math.ceil(list.length/pageSize));page=Math.min(page,pages);const start=(page-1)*pageSize,items=list.slice(start,start+pageSize);
     $("statOfficers").textContent=filtered.length.toLocaleString();$("statMdas").textContent=new Set(filtered.map(r=>r.mda).filter(Boolean)).size.toLocaleString();
     $("statRecent").textContent=new Set(filtered.map(r=>r.grade_level).filter(Boolean)).size;$("statPhotos").textContent=filtered.filter(hasDoc).length.toLocaleString();$("sideCount").textContent=filtered.length.toLocaleString();$("count").textContent=`${filtered.length.toLocaleString()} matching officers · ${rows.length.toLocaleString()} total records`;
@@ -417,7 +417,7 @@
   $("bellMenu").addEventListener("click",e=>{
     const a=e.target.closest("[data-alert]");
     if(a){only=$("bellMenu").notes[+a.dataset.alert];openBell(false);picked="";$("q").value="";page=1;if(pageOf()==="register")render();else location.hash="register";return;}
-    if(e.target.closest("a"))openBell(false);
+    const link=e.target.closest("a");if(link){via={ref:decodeURIComponent(link.hash.slice(3)),from:"notifications"};openBell(false);}
   });
   document.addEventListener("click",e=>{if(!e.target.closest(".bell-wrap"))openBell(false);});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("bellMenu").hidden){openBell(false);$("bell").focus();}});
@@ -426,7 +426,7 @@
   $("q").addEventListener("focus",()=>$("q").parentElement.classList.remove("pulse"));
   $("q").parentElement.addEventListener("animationend",e=>e.currentTarget.classList.remove("pulse"));
   document.querySelector('.side-nav a[data-page="officers"]').addEventListener("click",e=>{
-    e.preventDefault();const last=localStorage.getItem(LAST);
+    e.preventDefault();const last=localStorage.getItem(LAST);if(last)via={ref:last,from:"the Officers menu"};
     location.hash=last&&rows.some(r=>rowId(r)===last)?"o/"+encodeURIComponent(last):"officers";
     pulse();
   });
@@ -605,6 +605,9 @@
   const viewFor=p=>p==="officers"?"grid":"list";
   // Activity log. The database fills in who and when; entries can be added and read, never changed or deleted
   let seenRef="",logOpen=false,logRows=[];
+  // Where a record was opened from, for the log. Search, the bell and the sidebar say so themselves; otherwise it is the page just left
+  let via=null;
+  const openedFrom=(ref,prev)=>via?.ref===ref?via.from:picked===ref?"search":only&&prev==="register"?"notifications":{overview:"Dashboard",officers:"Officers",register:"Register",log:"Log"}[prev]||"";
   function logAction(action,ref="",detail=""){
     const token=sessionStorage.getItem(TOKEN);if(!token)return;
     fetch(`${URL_}/rest/v1/rpc/log_admin_action`,{method:"POST",keepalive:true,headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_action:action,p_officer_ref:ref||null,p_detail:detail||null})}).then(res=>{if(!res.ok)console.error("Activity not logged",res.status);}).catch(err=>console.error(err));
@@ -625,32 +628,52 @@
     [...list].reverse().forEach(l=>{
       let v=l.officer_ref&&l.action!=="view_record"?open[l.admin_id]:null;
       if(!v||v.officer_ref!==l.officer_ref||Date.parse(l.at)-v.last>36e5){v={...l,acts:[],notes:[]};out.push(v);if(l.officer_ref)open[l.admin_id]=v;}
-      v.last=Date.parse(l.at);v.acts.push(l.action);if(l.detail)v.notes.push(l.detail);
+      v.last=Date.parse(l.at);v.acts.push(l.action);if(l.detail){if(l.action==="view_record")v.from=l.detail;else v.notes.push(l.detail);}
       if(l.action==="close_record")delete open[l.admin_id];
     });
     return out.reverse();
   }
   // Each action gets its own line in the Action cell; leaving is only named when it is all there is, since the time stayed already says it
-  function did(acts){
+  // Colour family of an action. A visit's cell takes the tint of the most notable thing done in it (earliest in KIND_RANK)
+  const KIND={sign_in:"in",sign_out:"out",view_record:"open",close_record:"open",view_document:"doc",print_record:"print",print_register:"print",export_list:"print",update_own_profile:"self"};
+  const KIND_RANK=["print","doc","search","open","in","out","self"];
+  function did(acts,from){
     const shownActs=acts.length>1?acts.filter(a=>a!=="close_record"):acts,n={};
     shownActs.forEach(a=>n[a]=(n[a]||0)+1);
-    return Object.keys(n).map(a=>LOG_TEXT[a]||a).map((t,i)=>{const c=n[Object.keys(n)[i]];return c>1?`${t} (${c}×)`:t;});
+    return Object.keys(n).map(a=>{const text=a==="view_record"&&from?"Opened from "+from:LOG_TEXT[a]||a;return{kind:a==="view_record"&&from==="search"?"search":KIND[a]||"open",text:n[a]>1?`${text} (${n[a]}×)`:text};});
   }
-  async function loadLog(older){
-    const say=t=>{$("logNote").textContent=t;};say("Loading…");
+  const actionCell=lines=>`<td class="log-acts k-${KIND_RANK.find(k=>lines.some(x=>x.kind===k))}">${lines.map(x=>`<span class="k-${x.kind}">${esc(x.text)}</span>`).join("<br>")}</td>`;
+  // Fifty lines a page, like the officer tables. Entries are fetched only as far as the page being shown needs
+  const LOG_SIZE=50,LOG_BATCH=500;
+  let logAt=1,logDone=false,logBusy=false;
+  async function loadLog(to){
+    if(logBusy)return;logBusy=true;
+    const say=t=>{$("logNote").textContent=t;},fresh=!to;say("Loading…");
     try{
-      const res=await fetch(`${URL_}/rest/v1/admin_log?select=*&order=id.desc&limit=100${older&&logRows.length?`&id=lt.${logRows[logRows.length-1].id}`:""}`,{headers:{apikey:KEY,Authorization:"Bearer "+sessionStorage.getItem(TOKEN)}});
-      if(!res.ok)throw new Error(res.status);
-      const got=await res.json();logRows=older?logRows.concat(got):got;
-      $("logBody").innerHTML=visits(logRows).map(l=>{const o=l.officer_ref&&rows.find(r=>rowId(r)===l.officer_ref),name=l.admin_name||l.admin_email;
-        return `<tr><td>${esc(new Date(l.at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}))}</td><td><span class="who">${logFace(l.admin_id,name)}<span><b>${esc(name)}</b><small>${esc(l.admin_name?l.admin_email:"")}</small></span></span></td><td class="log-acts">${did(l.acts).map(esc).join("<br>")}</td><td>${l.officer_ref?`<span class="who">${o?photo(o,"table-photo"):""}<a href="#o/${encodeURIComponent(l.officer_ref)}">${esc(l.officer_name||l.officer_ref)}</a></span>`:"—"}</td><td class="log-acts">${[...new Set(l.notes)].map(t=>{const c=l.notes.filter(x=>x===t).length;return esc(c>1?`${t} (${c}×)`:t);}).join("<br>")}</td></tr>`;}).join("");
-      $("logMore").hidden=got.length<100;say(logRows.length?"":"Nothing logged yet.");
+      let got=fresh?[]:logRows,done=!fresh&&logDone;const want=(to||1)*LOG_SIZE+10; // a few spare, so a visit is never cut in two
+      while(!done&&visits(got).length<=want){
+        const res=await fetch(`${URL_}/rest/v1/admin_log?select=*&order=id.desc&limit=${LOG_BATCH}${got.length?`&id=lt.${got[got.length-1].id}`:""}`,{headers:{apikey:KEY,Authorization:"Bearer "+sessionStorage.getItem(TOKEN)}});
+        if(!res.ok)throw new Error(res.status);
+        const more=await res.json();got=got.concat(more);done=more.length<LOG_BATCH;
+      }
+      logRows=got;logDone=done;logAt=to||1;drawLog();
     }catch(err){console.error(err);say("The log could not be loaded. Try Refresh.");}
+    finally{logBusy=false;}
   }
-  $("logReload").onclick=()=>loadLog();$("logMore").onclick=()=>loadLog(true);
+  function drawLog(){
+    const list=visits(logRows),pages=Math.max(1,Math.ceil(list.length/LOG_SIZE));logAt=Math.min(logAt,pages);const start=(logAt-1)*LOG_SIZE;
+    $("logBody").innerHTML=list.slice(start,start+LOG_SIZE).map(l=>{const o=l.officer_ref&&rows.find(r=>rowId(r)===l.officer_ref),name=l.admin_name||l.admin_email;
+        return `<tr><td>${esc(new Date(l.at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}))}</td><td><span class="who">${logFace(l.admin_id,name)}<span><b>${esc(name)}</b><small>${esc(l.admin_name?l.admin_email:"")}</small></span></span></td>${actionCell(did(l.acts,l.from))}<td>${l.officer_ref?`<span class="who">${o?photo(o,"table-photo"):""}<a href="#o/${encodeURIComponent(l.officer_ref)}">${esc(l.officer_name||l.officer_ref)}</a></span>`:'<div class="log-empty">—</div>'}</td><td class="log-acts">${[...new Set(l.notes)].map(t=>{const c=l.notes.filter(x=>x===t).length;return esc(c>1?`${t} (${c}×)`:t);}).join("<br>")||'<div class="log-empty">—</div>'}</td></tr>`;}).join("");
+    $("logNote").textContent=list.length?`Showing ${start+1}–${Math.min(start+LOG_SIZE,list.length)} of ${list.length.toLocaleString()}${logDone?"":"+"} entries`:"Nothing logged yet.";
+    const first=Math.max(1,Math.min(logAt-2,pages-4));$("logPages").innerHTML=Array.from({length:Math.min(5,pages)},(_,i)=>`<button type="button" data-p="${first+i}"${first+i===logAt?' class="on"':""}>${first+i}</button>`).join("");
+    $("logPrev").disabled=logAt<=1;$("logNext").disabled=logAt>=pages;
+    document.querySelector(".log-scroll").scrollTop=0;
+  }
+  $("logReload").onclick=()=>loadLog();$("logPrev").onclick=()=>loadLog(logAt-1);$("logNext").onclick=()=>loadLog(logAt+1);
+  $("logPages").addEventListener("click",e=>{const p=+e.target.dataset.p;if(p)loadLog(p);});
   // Documents opened in a new tab
   document.addEventListener("click",e=>{const a=e.target.closest('a[href*="/officer-document"]');if(a)logAction("view_document",a.closest("tr[data-ref]")?.dataset.ref||seenRef,a.title||"");});
-  function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register","me","log"].includes(hash)?hash:"overview";const dashboard=page!=="profile";document.body.dataset.page=page;["directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);["overview","insights"].forEach(id=>$(id).hidden=page!=="overview");$("directoryTitle").textContent=only?only.label:page==="register"?"Register":"IT Officers";$("filterTrack").parentElement.hidden=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));const rec=rows.find(r=>String(r.ref||r.id||"")===ref);if(rec)localStorage.setItem(LAST,ref);profile(rec);if(rec&&seenRef!==ref){leaveRecord();seenRef=ref;seenMs=0;seenSince=document.hidden?0:Date.now();logAction("view_record",ref);}}else leaveRecord();if(page!=="log")logOpen=false;else if(!logOpen){logOpen=true;loadLog();}}
+  function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register","me","log"].includes(hash)?hash:"overview";const dashboard=page!=="profile",prev=document.body.dataset.page;document.body.dataset.page=page;["directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);["overview","insights"].forEach(id=>$(id).hidden=page!=="overview");$("directoryTitle").textContent=only?only.label:page==="register"?"Register":"IT Officers";$("filterTrack").parentElement.hidden=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));const rec=rows.find(r=>String(r.ref||r.id||"")===ref);if(rec)localStorage.setItem(LAST,ref);profile(rec);if(rec&&seenRef!==ref){leaveRecord();seenRef=ref;seenMs=0;seenSince=document.hidden?0:Date.now();logAction("view_record",ref,openedFrom(ref,prev));}via=null;}else leaveRecord();if(page!=="log")logOpen=false;else if(!logOpen){logOpen=true;loadLog();}}
   // Printed register: ruled A4 landscape pages with a fixed number of rows; unused rows stay blank so every page is full
   const PRINT_ROWS=19,PRINT_W={sn:3,who:20,photo:4,name:17,mda:20,department:14,designation:14,grade_level:6,status:6,gender:6,staff_id:10,phone:10};
   function buildPrint(){
@@ -740,7 +763,7 @@
   $("qList").addEventListener("click",e=>{const o=e.target.closest("[data-i]");if(o)choose(+o.dataset.i);});
   $("fZone").addEventListener("change",()=>{clearPick();updateZoneDependentFilters();page=1;render();});
   $("clear").onclick=()=>{only=null;clearPick();["q","fStatus","fPeriod","fMda","fGl","fZone","fGender","fSubject","fCategory","fCadre"].forEach(id=>$(id).value="");page=1;render();};$("csv").onclick=exportCsv;$("print").onclick=printRegister;$("out").onclick=()=>{leaveRecord();logAction("sign_out");signOut();};$("reload").addEventListener("click",load);
-  $("listView").onclick=()=>{viewMode="list";render();};$("gridView").onclick=()=>{viewMode="grid";render();};$("prevPage").onclick=()=>{page=Math.max(1,page-1);render();};$("nextPage").onclick=()=>{page=Math.min(Math.ceil(listed().length/pageSize),page+1);render();};
+  $("listView").onclick=()=>{viewMode="list";page=1;render();};$("gridView").onclick=()=>{viewMode="grid";page=1;render();};$("prevPage").onclick=()=>{page=Math.max(1,page-1);render();};$("nextPage").onclick=()=>{page=Math.min(Math.ceil(listed().length/pageSize),page+1);render();};
   $("pageLabel").addEventListener("click",e=>{const p=+e.target.dataset.p;if(p){page=p;render();}});if($("scrollFilters"))$("scrollFilters").onclick=()=>$("filterTrack").scrollBy({left:300,behavior:"smooth"});$("menuToggle").onclick=()=>innerWidth>850?$("app").classList.toggle("mini"):$("sidebar").classList.add("open");
   $("tbl").addEventListener("click",e=>{if(e.target.closest("[data-print]"))setTimeout(()=>window.print(),600);});
   addEventListener("scroll",()=>{$("top").hidden=scrollY<300;},{passive:true});

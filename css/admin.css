@@ -818,9 +818,32 @@ body[data-page=log] .content>#logPage{flex:1;min-height:0;margin:0;display:flex;
 .log-table .table-photo{flex:none;width:32px;height:32px}
 .log-table .face{position:relative;display:grid;place-items:center;font-size:12px}
 .log-table .face img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
-#logMore{align-self:center;margin-top:8px}
 }
 /* Log: stacked actions fit inside the row's normal height */
 .log-table td.log-acts{padding-top:2px;padding-bottom:2px;line-height:1.2}
 /* Log: name and email sit close together */
 .log-table .who b,.log-table .who small{display:block;line-height:1.15}
+/* Log: heading and its note sit together, close to the table */
+#logPage .log-head{margin-bottom:10px}
+#logPage .log-head p{margin:2px 0 0}
+#logPage .log-scroll{margin-top:0}
+/* Log: page controls under the table, as on the officer tables */
+#logPages{display:flex;gap:6px}
+#logPage .foot{flex:none;padding:8px 0 0}
+#logPage .pages button:disabled{opacity:.4}
+body[data-page=log] .content>#logPage{padding-bottom:8px}
+/* Log: one colour per kind of action. The cell takes the tint, each line its own ink */
+.log-table .k-in{--ink:#14663a;--tint:#e6f4ec}
+.log-table .k-out{--ink:#4d5560;--tint:#eceef1}
+.log-table .k-search{--ink:#1d4fa8;--tint:#e7effc}
+.log-table .k-open{--ink:#0f5f66;--tint:#e2f3f4}
+.log-table .k-doc{--ink:#8a5300;--tint:#fdf1da}
+.log-table .k-print{--ink:#6b2a9b;--tint:#f2e9f9}
+.log-table .k-self{--ink:#a01d55;--tint:#fce8f0}
+.log-table td.log-acts[class*=" k-"]{background:var(--tint)}
+.log-table .log-acts span{color:var(--ink);font-weight:600}
+/* Log: empty cells show a centred dash */
+.log-table .log-empty{text-align:center;color:var(--muted,#6f6469)}
+/* Log: tinted backdrop (as on My profile) so the white panel stands above it */
+body[data-page=log],body[data-page=log] .main{background:#eae2e6}
+body[data-page=log] .content>#logPage{background:#fff;box-shadow:0 10px 28px rgba(74,16,32,.14)}

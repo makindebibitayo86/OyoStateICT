@@ -117,7 +117,7 @@ Because of this, the form treats an upload as "already done" for 30 minutes only
 Hover rules use `any-hover` / `any-pointer`, so touchscreen laptops with a mouse or trackpad still get them (do not use `hover` / `pointer` alone). The hover lift on admin cards and panels stays on under reduced motion, as the owner asked; loaders and larger animations still respect it.
 
 ## Admin activity log
-Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log page (`#log`). Every admin can read all entries. Rows are added only through `log_admin_action` (actor and time set by the database) and triggers refuse update, delete and truncate. Logged: sign in, Sign out button, record opened, record left (with time on screen), document opened, record or list printed, list exported, own profile updated. Not captured: closing the tab or an expired session, printing from inside a document viewer, and reads made outside the app with an admin's login. Someone with Supabase dashboard access could remove the triggers.
+Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log page (`#log`). Every admin can read all entries. Rows are added only through `log_admin_action` (actor and time set by the database) and triggers refuse update, delete and truncate. Logged: sign in, Sign out button, record opened (and from where: search, Dashboard, Officers, Register, Log, notifications or the Officers menu), record left (with time on screen), document opened, record or list printed, list exported, own profile updated. Not captured: closing the tab or an expired session, printing from inside a document viewer, and reads made outside the app with an admin's login. Someone with Supabase dashboard access could remove the triggers.
 
 ## Change log
 - Removed the "Before you start" page; navbar is now Guidelines and Record; the form is the home page.
@@ -345,3 +345,10 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin Log: fixed the Action cell borders (its class name clashed with the table header buttons). `admin.js?v=77`, `admin.css?v=96`.
 - Admin Log: less space between an admin’s name and email. `admin.css?v=97`.
 - Admin Log: Detail entries are stacked one per line; a repeated one shows a count. `admin.js?v=78`.
+- Admin Log: says where a record was opened from, e.g. "Opened from search". Kept in the entry's detail. Older entries still read "Opened a record". `admin.js?v=79`. No database change.
+- Admin Log: less space around the heading; the note sits right under "Log". `admin.css?v=98`.
+- Admin Log: 50 lines a page with numbered page buttons, like the officer tables (replaces "Show older"), and less space under the table. `admin.js?v=80`, `admin.css?v=99`. No database change.
+- Admin Log: the Action column is colour coded (sign in: green, sign out: grey, search: blue, record opened: teal, documents: amber, print and export: purple, own profile: pink). `admin.js?v=81`, `admin.css?v=100`. No database change.
+- Admin Log: empty Officer and Detail cells show a centred dash. `admin.js?v=82`, `admin.css?v=101`.
+- Admin Log: tinted backdrop behind the panel, as on My profile. `admin.css?v=102`.
+- Admin card view shows 60 officers a page so the rows fill evenly; tables stay at 50. Switching view goes back to page 1. `admin.js?v=83`.
