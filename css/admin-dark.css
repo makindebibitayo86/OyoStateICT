@@ -276,7 +276,6 @@ html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-open{
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-doc{--ink:#edd2aa;--tint:#3f3118}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-print{--ink:#c499e3;--tint:#310d17}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-self{--ink:#c8b9bf;--tint:#320d17}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table td.log-acts[class*=" k-"]{background:var(--tint)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .log-acts span{color:var(--ink)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .log-empty{color:var(--muted,#bfb8bb)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=log],html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=log] .main{background:#441220}

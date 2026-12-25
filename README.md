@@ -374,3 +374,4 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Dark mode: the officers table header is solid, so scrolling rows no longer show through it. `admin-dark.css?v=14`.
 - Admin bell button: circular outline, fills wine on hover and while open. `admin.css?v=111`.
 - Admin theme and profile buttons: wine hover to match the bell. `admin.css?v=112`, `admin-dark.css?v=15`.
+- Admin Log: the Action column has no background tint; only the words are colour coded. `admin.css?v=113`, `admin-dark.css?v=16`.

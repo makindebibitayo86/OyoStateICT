@@ -840,7 +840,6 @@ body[data-page=log] .content>#logPage{padding-bottom:8px}
 .log-table .k-doc{--ink:#8a5300;--tint:#fdf1da}
 .log-table .k-print{--ink:#6b2a9b;--tint:#f2e9f9}
 .log-table .k-self{--ink:#a01d55;--tint:#fce8f0}
-.log-table td.log-acts[class*=" k-"]{background:var(--tint)}
 .log-table .log-acts span{color:var(--ink);font-weight:600}
 /* Log: empty cells show a centred dash */
 .log-table .log-empty{text-align:center;color:var(--muted,#6f6469)}
