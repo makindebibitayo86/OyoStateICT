@@ -117,7 +117,7 @@ Because of this, the form treats an upload as "already done" for 30 minutes only
 Hover rules use `any-hover` / `any-pointer`, so touchscreen laptops with a mouse or trackpad still get them (do not use `hover` / `pointer` alone). The hover lift on admin cards and panels stays on under reduced motion, as the owner asked; loaders and larger animations still respect it.
 
 ## Admin activity log
-Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log page (`#log`). Every admin can read all entries. Rows are added only through `log_admin_action` (actor and time set by the database) and triggers refuse update, delete and truncate. Logged: sign in, Sign out button, record opened (and from where: search, Dashboard, Officers, Register, Log, notifications or the Officers menu), record left (with time on screen), document opened, record or list printed, list exported, own profile updated. Not captured: closing the tab or an expired session, printing from inside a document viewer, and reads made outside the app with an admin's login. Someone with Supabase dashboard access could remove the triggers.
+Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log page (`#log`). Until the first entries arrive the page shows its own skeleton, shaped like the loaded table and side panels (`logSkeleton` in `js/admin.js`). Every admin can read all entries. Rows are added only through `log_admin_action` (actor and time set by the database) and triggers refuse update, delete and truncate. Logged: sign in, Sign out button, record opened (and from where: search, Dashboard, Officers, Register, Log, notifications or the Officers menu), record left (with time on screen), document opened, record or list printed, list exported, own profile updated. Not captured: closing the tab or an expired session, printing from inside a document viewer, and reads made outside the app with an admin's login. Someone with Supabase dashboard access could remove the triggers.
 
 ## Change log
 - Removed the "Before you start" page; navbar is now Guidelines and Record; the form is the home page.
@@ -380,3 +380,4 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin Log: page buttons sit under the table; both side panels always fit the screen without scrolling, their contents scaling with its height. `admin.css?v=116`.
 - Admin Log dark mode: both side panels are black, like the table. `admin-dark.css?v=17`.
 - Admin Log: page buttons fill wine on hover and press in on click; disabled arrows do not react. `admin.css?v=117`.
+- Admin Log: its own loading skeleton, matching the loaded table and side panels. `admin.js?v=88`, `admin.css?v=118`. No database change.

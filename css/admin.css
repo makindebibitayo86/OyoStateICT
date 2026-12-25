@@ -965,6 +965,11 @@ body .admin-menu:hover .am-who :is(b,small){color:#fff}
 }
 @media(max-width:1200px){.log-side{display:none}}
 @media print{.log-side{display:none}}
+/* Log skeleton: each bar sits in the text line it replaces, so rows and panels keep their loaded size */
+#logPage span.sk{display:inline-block;flex:none;vertical-align:middle;height:.75em;margin:0;max-width:100%}
+#logPage .log-table span.sk.table-photo{width:32px;height:32px;border-radius:50%}
+#logPage .log-top span.sk.table-photo{width:min(30px,11cqh)!important;height:min(30px,11cqh);border-radius:50%}
+#logPage .log-top i.sk{background:linear-gradient(90deg,#eee3e8 25%,#f8f2f5 50%,#eee3e8 75%) 0 0/200% 100%}
 /* Log page buttons: wine fill on hover, press in on click */
 #logPages button,#logPrev,#logNext{cursor:pointer;transition:background-color .15s,border-color .15s,color .15s,transform .08s,box-shadow .08s}
 body #logPage .foot .pages button:not(:disabled):hover{background:#650d2b;border-color:#650d2b;color:#fff}

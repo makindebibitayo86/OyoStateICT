@@ -643,12 +643,24 @@
     return Object.keys(n).map(a=>{const text=a==="view_record"&&from?"Opened from "+from:LOG_TEXT[a]||a;return{kind:a==="view_record"&&from==="search"?"search":KIND[a]||"open",text:n[a]>1?`${text} (${n[a]}×)`:text};});
   }
   const actionCell=lines=>`<td class="log-acts k-${KIND_RANK.find(k=>lines.some(x=>x.kind===k))}">${lines.map(x=>`<span class="k-${x.kind}">${esc(x.text)}</span>`).join("<br>")}</td>`;
+  // The Log page's own skeleton: the same cells, faces and side panels as the loaded page, shown until the first entries arrive
+  function logSkeleton(){
+    const sk=(w,cls="")=>`<span class="sk${cls}" style="width:${w}px"></span>`,face=sk(32," table-photo"),dash='<div class="log-empty">—</div>';
+    // A visit has a photo, a link and its action lines; signing in or out has neither officer nor detail
+    const shape=[[112,80,142,[152,124],150,116],[108,92,148,[96],0,0],[113,80,142,[140],132,104],[110,104,146,[148,124,110],163,119],[109,80,142,[92],0,0],[113,92,148,[154,118],144,110]];
+    $("logBody").innerHTML=Array.from({length:14},(_,i)=>{const[when,name,mail,acts,officer,note]=shape[i%shape.length];
+      return `<tr aria-hidden="true"><td>${sk(when)}</td><td><span class="who">${face}<span><b>${sk(name)}</b><small>${sk(mail)}</small></span></span></td><td class="log-acts">${acts.map(w=>sk(w)).join("<br>")}</td><td>${officer?`<span class="who">${face}${sk(officer)}</span>`:dash}</td><td class="log-acts">${note?sk(note):dash}</td></tr>`;}).join("");
+    $("logToday").innerHTML=`<div class="log-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="s-none" r="42" cx="50" cy="50"/></svg><div><b>${sk(30)}</b><small>${sk(44)}</small></div></div><ul class="log-key" aria-hidden="true">${[52,96,58,104].map(w=>`<li class="s-none"><span>${sk(w)}</span><b>${sk(14)}</b></li>`).join("")}</ul>`;
+    $("logTop").innerHTML=`<ol class="log-top" aria-hidden="true">${[1,.8,.6,.45,.3].map((n,i)=>`<li style="--w:${n}">${sk(30," table-photo")}<div><a>${sk([150,128,164,116,140][i])}</a><i class="sk"></i></div><b>${sk(10)}</b></li>`).join("")}</ol>`;
+    $("logPages").innerHTML="";$("logPrev").disabled=$("logNext").disabled=true;
+  }
   // Fifty lines a page, like the officer tables. Entries are fetched only as far as the page being shown needs
   const LOG_SIZE=50,LOG_BATCH=500;
   let logAt=1,logDone=false,logBusy=false;
   async function loadLog(to){
     if(logBusy)return;logBusy=true;
     const say=t=>{$("logNote").textContent=t;},fresh=!to;say("Loading…");
+    if(fresh&&!logRows.length)logSkeleton();
     try{
       let got=fresh?[]:logRows,done=!fresh&&logDone;const want=(to||1)*LOG_SIZE+10; // a few spare, so a visit is never cut in two
       while(!done&&visits(got).length<=want){
@@ -657,7 +669,7 @@
         const more=await res.json();got=got.concat(more);done=more.length<LOG_BATCH;
       }
       logRows=got;logDone=done;logAt=to||1;drawLog();drawSide();if(fresh)playSide();
-    }catch(err){console.error(err);say("The log could not be loaded. Try Refresh.");}
+    }catch(err){console.error(err);if(!logRows.length)["logBody","logToday","logTop"].forEach(id=>$(id).innerHTML="");say("The log could not be loaded. Try Refresh.");}
     finally{logBusy=false;}
   }
   // Side panels. They animate only on a fresh load (opening the page or Refresh), not when changing page
