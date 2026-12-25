@@ -975,3 +975,22 @@ body .admin-menu:hover .am-who :is(b,small){color:#fff}
 body #logPage .foot .pages button:not(:disabled):hover{background:#650d2b;border-color:#650d2b;color:#fff}
 body #logPage .foot .pages button:not(:disabled):active{background:#4a0a20;border-color:#4a0a20;color:#fff;transform:scale(.9);box-shadow:inset 0 3px 6px rgba(0,0,0,.45)}
 body #logPage .foot .pages button:disabled{cursor:default}
+
+/* Sign-in: brand and form share one centred panel over the clear photo */
+.login-wrap{grid-template-columns:minmax(0,1fr);place-items:center}
+.login-wrap::before{inset:0;opacity:1}
+.login-wrap::after{display:none}
+.gate{display:grid;justify-items:center;width:100%}
+@media(min-width:851px){
+.gate{grid-template-columns:1fr 1fr;justify-items:stretch;width:min(880px,calc(100% - 48px));margin:24px 0;overflow:hidden;border-radius:24px;background:#fffdfc;box-shadow:0 30px 80px #1c000a80}
+.gate .lside{display:flex;flex-direction:column;justify-content:center;position:static;transform:none;width:auto;padding:40px 32px;background:#4b071d}
+.gate .stage{width:100%;padding:0}
+.gate .stage .login-card{min-height:540px;height:100%;border:0;border-radius:0;box-shadow:none;background:#fffdfc;-webkit-backdrop-filter:none;backdrop-filter:none;padding-left:48px;padding-right:48px}
+}
+/* Reset password: the two halves slide across and swap sides */
+@media(min-width:851px){
+.gate .lside,.gate .stage{position:relative;top:auto;transition:transform .55s cubic-bezier(.77,0,.175,1)}
+.gate:has(#recover.front) .lside{transform:translateX(100%)}
+.gate:has(#recover.front) .stage{transform:translateX(-100%)}
+}
+@media(prefers-reduced-motion:reduce){.gate .lside,.gate .stage{transition:none}}
