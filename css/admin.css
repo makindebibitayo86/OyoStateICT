@@ -855,3 +855,9 @@ body[data-page=log] .content>#logPage{background:#fff;box-shadow:0 10px 28px rgb
 .admin-menu:hover{border-color:var(--wine)}
 .admin-menu.todo::after,.admin-menu.verified::after{left:25px;bottom:1px}
 @media screen and (max-width:600px){.admin-menu{padding-right:3px}}
+
+/* Light / dark switch */
+#themeBtn .sun,html[data-theme="dark"] #themeBtn .moon{display:none}
+html[data-theme="dark"] #themeBtn .sun{display:block}
+.sidebar .nl-wine,html[data-theme="dark"] .sidebar .nl:not(.nl-wine){display:none}
+html[data-theme="dark"] .sidebar .nl-wine{display:block}

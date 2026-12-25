@@ -27,7 +27,7 @@
     logo.src=local?window.LOGO.data:"assets/logo-it-officers.png";
   }
   hat.addEventListener("load",favicon);
-  hat.onload=()=>document.querySelectorAll('img[src*="crest.png"],img[src*="logo-it-officers.png"]').forEach(img=>{
+  hat.onload=()=>document.querySelectorAll('img[src*="crest.png"],img[src*="logo-it-officers"]').forEach(img=>{
     const original=img.getAttribute("src"),logo=new Image();
     logo.onload=()=>{
       // Same size and shape as the logo, so no layout changes: the logo shrinks a little to make room for the hat
@@ -35,6 +35,8 @@
       c.width=w;c.height=h;
       const S=.84,lw=w*S,lh=h*S,lx=w*.04,ly=h-lh,crest=original.includes("crest.png");
       x.imageSmoothingQuality="high";x.drawImage(logo,lx,ly,lw,lh);
+      // The wine logo is tinted before the hat goes on (from disk the built-in copy is white)
+      if(img.classList.contains("nl-wine")){x.globalCompositeOperation="source-in";x.fillStyle="#4b071d";x.fillRect(0,0,w,h);x.globalCompositeOperation="source-over";}
       const hw=lw*(crest?.72:.6),hh=hw*hat.naturalHeight/hat.naturalWidth;
       x.drawImage(hat,lx+lw*(crest?.3:.48),0,hw,hh);
       const hatted=c.toDataURL();img.src=hatted;
