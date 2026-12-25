@@ -285,7 +285,7 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin officer cards: the photo is as tall as the four lines beside it (name, post, MDA, flags); card size unchanged (`admin.css?v=48`). No database change.
 - Admin filters: the dropdown lists are styled to match the page (rounded white list, wine tick on the chosen item) using `appearance: base-select`; the list is always centred under its button; browsers without it keep their native list (`admin.css?v=50`). No database change.
 - Admin filters: a long chosen value stays inside its box and is cut with "…"; the MDA filter grows into spare space (`admin.js?v=40`, `admin.css?v=51`). No database change.
-- Admin print: the register prints as ruled A4 landscape pages (title, filters, date, page numbers; all matching officers; chosen columns without Actions; 19 rows a page, unused rows left blank). Code: `buildPrint` in `js/admin.js` (`?v=41`), "Printed register" at the end of `css/admin.css` (`?v=52`). Profile printing is unchanged. No database change.
+- Admin print: the register prints as ruled A4 landscape pages (title, filters, date, page numbers; all matching officers; chosen columns without Actions; 20 rows a page, unused rows left blank). Code: `buildPrint` in `js/admin.js` (`?v=41`), "Printed register" at the end of `css/admin.css` (`?v=52`). Profile printing is unchanged. No database change.
 - Admin print: round photo, with no line between Photo and Name (`admin.js?v=42`, `admin.css?v=53`). No database change.
 - Admin print: photo and name are one "Name" column with the photo close to the name; the # column is centred (`admin.js?v=43`, `admin.css?v=54`). No database change.
 - Admin profile print: matches the screen (photo, name and the four figures on one line, three columns, Progress above Documents), shows long values in full, has a heading and fills one A4 landscape page (`admin.css?v=55`). No database change.
@@ -381,3 +381,4 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin Log dark mode: both side panels are black, like the table. `admin-dark.css?v=17`.
 - Admin Log: page buttons fill wine on hover and press in on click; disabled arrows do not react. `admin.css?v=117`.
 - Admin Log: its own loading skeleton, matching the loaded table and side panels. `admin.js?v=88`, `admin.css?v=118`. No database change.
+- Admin register printout: 20 officers per page (was 19), rows 7.6mm so a page fits on A4 and Letter. `admin.js?v=89`, `admin.css?v=119`. No database change.
