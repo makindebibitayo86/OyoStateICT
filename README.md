@@ -385,3 +385,10 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin: the notification bell button looks the same as the theme button (frosted glass not kept).
 - Admin sign-in: brand and form joined in one centred panel; wine fade removed from the photo (`admin.css?v=122`). No database change.
 - Admin sign-in: on Reset password the two halves slide and swap sides (`admin.css?v=123`). No database change.
+- Admin My profile: cards now stretch to the bottom of the screen at 125% scaling too (`admin.css?v=124`). No database change.
+- Admin My profile: Record health and ICT strengths rows now spread over the full card height (`admin.css?v=125`). No database change.
+- Admin My profile: the left card now fills its height, with a larger photo and the save button at the bottom (`admin.css?v=126`). No database change.
+- Admin My profile, dark mode: black background behind the panels (`admin-dark.css?v=20`). No database change.
+- Admin My profile, dark mode: name and role boxes use a wine shade instead of grey (`admin-dark.css?v=21`). No database change.
+- Admin My profile: photo, name and role moved up; register box and save button kept at the bottom (`admin.css?v=127`). No database change.
+- Admin My profile: photo, name and role set a little lower (`admin.css?v=128`). No database change.

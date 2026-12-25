@@ -994,3 +994,31 @@ body #logPage .foot .pages button:disabled{cursor:default}
 .gate:has(#recover.front) .stage{transform:translateX(-100%)}
 }
 @media(prefers-reduced-motion:reduce){.gate .lside,.gate .stage{transition:none}}
+/* My profile: the cards reach the bottom of the screen at every scaling */
+@media screen and (min-width:851px){body[data-page=me] .main>.content>#mePage{min-height:calc(100dvh / var(--z,1) - 84px)}}
+/* My profile: Record health and ICT strengths spread over the card's full height */
+@media screen and (min-width:851px){
+#meData .me-card:has(>.me-check){display:flex;flex-direction:column}
+#meData .me-card>.me-check{flex:1 0 auto;height:auto;gap:12px;font-size:14px;border-top:1px solid var(--line)}
+#meData .me-card>.me-check i:not(.skl){width:22px;height:22px;font-size:12px}
+#meData .me-skills{min-height:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+#meData .me-skills li{gap:10px;font-size:13.5px;border-top:1px solid var(--line)}
+#meData .me-skills i{width:38px;height:38px;border-radius:11px}
+#meData .me-skills .i{width:20px;height:20px}
+}
+/* My profile: the left card uses its full height; spare room is shared between the parts */
+@media screen and (min-width:851px){
+body[data-page=me] #mePage .me-side{display:flex;flex-direction:column}
+#mePage #meForm{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+#mePage #meForm>*{margin-top:0;margin-bottom:0}
+#mePage .me-photo{flex:1;display:flex;align-items:center;justify-content:center;min-height:150px}
+#mePage .me-face{width:clamp(130px,24vh,200px);height:clamp(130px,24vh,200px)}
+#mePage #meMsg:empty{display:none}
+}
+/* My profile: photo, name and role sit at the top; the register box and save button sit at the bottom */
+@media screen and (min-width:851px){
+#mePage #meForm{justify-content:flex-start}
+#mePage #meForm .me-photo{flex:none;min-height:0;padding:28px 0 8px}
+#mePage #meRecord{margin-top:auto}
+#mePage #meRecord:empty+#meStaffWrap{margin-top:auto}
+}
