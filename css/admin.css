@@ -847,3 +847,6 @@ body[data-page=log] .content>#logPage{padding-bottom:8px}
 /* Log: tinted backdrop (as on My profile) so the white panel stands above it */
 body[data-page=log],body[data-page=log] .main{background:#eae2e6}
 body[data-page=log] .content>#logPage{background:#fff;box-shadow:0 10px 28px rgba(74,16,32,.14)}
+/* Officer cards: four to a row on computer screens, with a slimmer photo when space is tight */
+@media screen and (min-width:1180px){.officer-list.is-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media screen and (min-width:1180px) and (max-width:1439px){.oc-head>.oc-photo{width:52px;height:68px}.oc-head>.demo-pill{width:52px}.oc-flag{padding:0 4px;font-size:10px}}

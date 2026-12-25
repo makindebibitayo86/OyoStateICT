@@ -352,3 +352,4 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin Log: empty Officer and Detail cells show a centred dash. `admin.js?v=82`, `admin.css?v=101`.
 - Admin Log: tinted backdrop behind the panel, as on My profile. `admin.css?v=102`.
 - Admin card view shows 60 officers a page so the rows fill evenly; tables stay at 50. Switching view goes back to page 1. `admin.js?v=83`.
+- Admin Officers cards: four per row on screens 1180px and wider. `admin.css?v=103`.
