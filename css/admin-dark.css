@@ -351,3 +351,7 @@ html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu:hover{b
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu:hover .am-who :is(b,small){color:#fff}
 }
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #logPage .log-side section{background:#000}
+
+/* Bell button: same colours as the theme button (the shared .round rule was overriding them). */
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-wrap>button.bell{background-color:#000000d9;border:1px solid #ffffff8c;color:#fff}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-wrap>button.bell:hover,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-wrap>button.bell[aria-expanded=true]{background-color:#7d1232}

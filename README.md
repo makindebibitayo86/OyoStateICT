@@ -382,3 +382,4 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin Log: page buttons fill wine on hover and press in on click; disabled arrows do not react. `admin.css?v=117`.
 - Admin Log: its own loading skeleton, matching the loaded table and side panels. `admin.js?v=88`, `admin.css?v=118`. No database change.
 - Admin register printout: 20 officers per page (was 19), rows 7.6mm so a page fits on A4 and Letter. `admin.js?v=89`, `admin.css?v=119`. No database change.
+- Admin: the notification bell button looks the same as the theme button (frosted glass not kept).
