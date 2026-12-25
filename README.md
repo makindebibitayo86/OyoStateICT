@@ -330,3 +330,5 @@ Hover rules use `any-hover` / `any-pointer`, so touchscreen laptops with a mouse
 - Christmas hats on the crest and IT Officers logos from 1 December to 2 January (`js/festive.js`, set `ON=false` to switch off). Printed pages and PDFs keep the plain logos. No database change.
 - Christmas hats now also show on pages opened straight from disk (`festive.js?v=2`).
 - Christmas hat on the browser tab icon; coming public holidays in the admin bell; new empty Log page in the admin sidebar (`#log`) (`admin.js?v=70`, `admin.css?v=92`, `festive.js?v=3`). No database change.
+- New Christmas hat on the logos and tab icon, taken from the owner's artwork and built into `js/festive.js` (`festive.js?v=4`). No database change.
+- Christmas tab icon now matches the usual one: black logo in bright mode, white in dark mode, no maroon tile (`festive.js?v=5`).
