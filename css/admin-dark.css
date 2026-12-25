@@ -319,3 +319,18 @@ html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chead *,html[data-
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .content>#insights .donut>div{background:#220810}
 
 }
+
+/* The Log page is deep black: the ground, the panel and the table */
+@media screen{
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=log]{background:#000}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=log] :is(.main,.content){background:transparent}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #logPage{background:#000;border-color:#ffffff1a;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #logPage :is(.log-scroll,table,tbody,tr,td){background-color:#000}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #logPage thead th{background-color:#111}
+}
+
+/* Bell and theme buttons: solid, so they read over the photo */
+@media screen{
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #themeBtn,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-wrap>button{background-color:#000000d9;border:1px solid #ffffff8c;color:#fff;box-shadow:0 4px 14px #0009}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #themeBtn:hover,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-wrap>button:hover{background-color:#7d1232}
+}

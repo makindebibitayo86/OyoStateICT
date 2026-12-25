@@ -367,3 +367,6 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin buttons, sidebar links and officer cards sink in when pressed. `admin.css?v=108`, `theme.js?v=2`. No database change.
 - Admin on 100% screens 1600px and wider is drawn at 1.25x, to match the 125% laptop it was designed on (end of `css/admin.css`; height-based breakpoints widened). If you add a `vh` height or a height breakpoint, add its scaled form there. `admin.css?v=109`, `admin.js?v=85`.
 - Admin Quick Insights never scrolls: the ring shrinks to the height left. `admin.css?v=110`.
+- Dark mode: the Log panel is deep black. `admin-dark.css?v=10`.
+- Dark mode Log: the ground around the panel and the panel itself are black too. `admin-dark.css?v=11`.
+- Dark mode: bell and theme buttons have a solid backing so they show over the photo. `admin-dark.css?v=12`.
