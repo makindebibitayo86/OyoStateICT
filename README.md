@@ -339,3 +339,9 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Log table: photos beside names, column dividers, fills the screen with only the entries scrolling (`admin.js?v=72`, `admin.css?v=94`). 99 demo officer records (`ref` `DEMO-001` to `DEMO-099`) added to the database for testing; remove with `delete from public.officer_records where ref like 'DEMO-%';`
 - Log now records leaving a record and how long it was on screen (database migration `admin_log_close_record`, applied; `admin.js?v=73`).
 - Log page shows one line per visit to a record (opened, printed, documents, time stayed); stored entries are unchanged (`visits` in `js/admin.js`, `admin.js?v=74`). No database change.
+- Admin search: picking a result on the Log or My profile page now opens that officer (before, nothing happened because those pages have no officer table). Overview and Register still filter the table. `admin.js?v=75`. No database change.
+- Admin: no visible scrollbars inside panels, tables and menus (they still scroll). The whole page keeps its normal scrollbar. The public form is unchanged. `sidebar.css?v=11`. No database change.
+- Admin Log: several actions in one visit are stacked in the Action column instead of side by side, without making the row taller. `admin.js?v=77`, `admin.css?v=96`. No database change.
+- Admin Log: fixed the Action cell borders (its class name clashed with the table header buttons). `admin.js?v=77`, `admin.css?v=96`.
+- Admin Log: less space between an admin’s name and email. `admin.css?v=97`.
+- Admin Log: Detail entries are stacked one per line; a repeated one shows a count. `admin.js?v=78`.

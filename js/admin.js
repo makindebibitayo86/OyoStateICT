@@ -291,7 +291,7 @@
       return true;
     });
   }
-  // Search: typing only fills the dropdown. The table changes when a result is picked.
+  // Search: typing only fills the dropdown. Picking a result filters the table on Overview and Register; other pages open the officer.
   let picked="",active=-1,hits=[],only=null;
   const LAST="oyo_admin_last",SEEN="oyo_admin_seen";
   const rowId=r=>String(r.ref||r.id||"");
@@ -305,7 +305,7 @@
     $("qList").innerHTML=hits.length?hits.map((r,i)=>`<div class="opt" role="option" id="opt${i}" data-i="${i}">${photo(r,"table-photo")}<span><b>${esc(fullName(r))}</b><small>${esc([r.staff_id,r.mda].filter(Boolean).join(" · "))}</small></span></div>`).join("")+(all.length>8?`<p>${all.length-8} more. Keep typing to narrow the list.</p>`:""):"<p>No officer matches that search.</p>";
     $("qList").hidden=false;$("q").setAttribute("aria-expanded","true");mark();
   }
-  function choose(i){const r=hits[i];if(!r)return;closeSearch();if(["profile","officers"].includes(document.body.dataset.page)){$("q").value="";$("q").blur();location.hash="o/"+encodeURIComponent(rowId(r));return;}picked=rowId(r);$("q").value=fullName(r);page=1;render();}
+  function choose(i){const r=hits[i];if(!r)return;closeSearch();if(!["overview","register"].includes(document.body.dataset.page)){$("q").value="";$("q").blur();location.hash="o/"+encodeURIComponent(rowId(r));return;}picked=rowId(r);$("q").value=fullName(r);page=1;render();}
   function clearPick(){picked="";$("q").value="";closeSearch();}
   // Placeholders in the shape of the real content, shown until the first records arrive
   const STAT_IDS=["statOfficers","statMdas","statRecent","statPhotos"];
@@ -630,11 +630,11 @@
     });
     return out.reverse();
   }
-  // "Opened · Printed"; leaving is only named when it is all there is, since the time stayed already says it
+  // Each action gets its own line in the Action cell; leaving is only named when it is all there is, since the time stayed already says it
   function did(acts){
     const shownActs=acts.length>1?acts.filter(a=>a!=="close_record"):acts,n={};
     shownActs.forEach(a=>n[a]=(n[a]||0)+1);
-    return Object.keys(n).map(a=>LOG_TEXT[a]||a).map((t,i)=>{const c=n[Object.keys(n)[i]];return c>1?`${t} (${c}×)`:t;}).join(" · ");
+    return Object.keys(n).map(a=>LOG_TEXT[a]||a).map((t,i)=>{const c=n[Object.keys(n)[i]];return c>1?`${t} (${c}×)`:t;});
   }
   async function loadLog(older){
     const say=t=>{$("logNote").textContent=t;};say("Loading…");
@@ -643,7 +643,7 @@
       if(!res.ok)throw new Error(res.status);
       const got=await res.json();logRows=older?logRows.concat(got):got;
       $("logBody").innerHTML=visits(logRows).map(l=>{const o=l.officer_ref&&rows.find(r=>rowId(r)===l.officer_ref),name=l.admin_name||l.admin_email;
-        return `<tr><td>${esc(new Date(l.at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}))}</td><td><span class="who">${logFace(l.admin_id,name)}<span><b>${esc(name)}</b><small>${esc(l.admin_name?l.admin_email:"")}</small></span></span></td><td>${esc(did(l.acts))}</td><td>${l.officer_ref?`<span class="who">${o?photo(o,"table-photo"):""}<a href="#o/${encodeURIComponent(l.officer_ref)}">${esc(l.officer_name||l.officer_ref)}</a></span>`:"—"}</td><td>${esc(l.notes.join(" · "))}</td></tr>`;}).join("");
+        return `<tr><td>${esc(new Date(l.at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}))}</td><td><span class="who">${logFace(l.admin_id,name)}<span><b>${esc(name)}</b><small>${esc(l.admin_name?l.admin_email:"")}</small></span></span></td><td class="log-acts">${did(l.acts).map(esc).join("<br>")}</td><td>${l.officer_ref?`<span class="who">${o?photo(o,"table-photo"):""}<a href="#o/${encodeURIComponent(l.officer_ref)}">${esc(l.officer_name||l.officer_ref)}</a></span>`:"—"}</td><td class="log-acts">${[...new Set(l.notes)].map(t=>{const c=l.notes.filter(x=>x===t).length;return esc(c>1?`${t} (${c}×)`:t);}).join("<br>")}</td></tr>`;}).join("");
       $("logMore").hidden=got.length<100;say(logRows.length?"":"Nothing logged yet.");
     }catch(err){console.error(err);say("The log could not be loaded. Try Refresh.");}
   }

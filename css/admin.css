@@ -820,3 +820,7 @@ body[data-page=log] .content>#logPage{flex:1;min-height:0;margin:0;display:flex;
 .log-table .face img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
 #logMore{align-self:center;margin-top:8px}
 }
+/* Log: stacked actions fit inside the row's normal height */
+.log-table td.log-acts{padding-top:2px;padding-bottom:2px;line-height:1.2}
+/* Log: name and email sit close together */
+.log-table .who b,.log-table .who small{display:block;line-height:1.15}

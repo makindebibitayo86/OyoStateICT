@@ -5,20 +5,6 @@
 /* Links sit just below the title; sign out stays at the bottom */
 .sidebar .side-nav{margin-top:32px}
 
-/* Table, grid and document sheet: slim scrollbars, no arrows, visible only on hover */
-.table-wrap::-webkit-scrollbar,.officer-list.is-grid::-webkit-scrollbar,.dv-sheet::-webkit-scrollbar{width:6px;height:6px}
-.table-wrap::-webkit-scrollbar-button,.officer-list.is-grid::-webkit-scrollbar-button,.dv-sheet::-webkit-scrollbar-button{display:none}
-.table-wrap::-webkit-scrollbar-track,.table-wrap::-webkit-scrollbar-corner,.officer-list.is-grid::-webkit-scrollbar-track,.dv-sheet::-webkit-scrollbar-track,.dv-sheet::-webkit-scrollbar-corner{background:transparent}
-.table-wrap::-webkit-scrollbar-thumb,.officer-list.is-grid::-webkit-scrollbar-thumb,.dv-sheet::-webkit-scrollbar-thumb{background:transparent;border-radius:6px}
-.table-wrap:hover::-webkit-scrollbar-thumb,.officer-list.is-grid:hover::-webkit-scrollbar-thumb,.dv-sheet:hover::-webkit-scrollbar-thumb{background:#650d2b40}
-.table-wrap::-webkit-scrollbar-thumb:hover,.officer-list.is-grid::-webkit-scrollbar-thumb:hover,.dv-sheet::-webkit-scrollbar-thumb:hover{background:#650d2b80}
-/* Firefox */
-@supports not selector(::-webkit-scrollbar){
-.table-wrap,.officer-list.is-grid,.dv-sheet{scrollbar-width:thin;scrollbar-color:transparent transparent}
-.table-wrap:hover,.officer-list.is-grid:hover,.dv-sheet:hover{scrollbar-color:#650d2b40 transparent}
-}
-
-
 /* Let the building show through at the foot of the sidebar */
 .sidebar{background:linear-gradient(#4b071d 48%,#4b071db3 66%,#4b071d59),url("../assets/admin-building.webp") left bottom/auto 50% no-repeat,#4b071d}
 .sidebar .side-note{background:#4b071d59}
@@ -26,3 +12,7 @@
 /* Frosted glass: the panel and Sign out sit above the image */
 .sidebar .side-note,.sidebar .signout{background:#5a1029d9;-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border:1px solid #ffffff3d;box-shadow:0 8px 20px #1c000a66,inset 0 1px 0 #ffffff1f}
 .sidebar .signout:hover{background:#fff}
+/* No scrollbars inside the admin's panels and tables. Wheel, touch and keyboard still scroll them. */
+.shell *{scrollbar-width:none}
+.shell *::-webkit-scrollbar{display:none}
+#filterTrack select::picker(select){scrollbar-width:none}
