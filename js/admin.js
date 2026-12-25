@@ -609,25 +609,48 @@
     const token=sessionStorage.getItem(TOKEN);if(!token)return;
     fetch(`${URL_}/rest/v1/rpc/log_admin_action`,{method:"POST",keepalive:true,headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_action:action,p_officer_ref:ref||null,p_detail:detail||null})}).then(res=>{if(!res.ok)console.error("Activity not logged",res.status);}).catch(err=>console.error(err));
   }
-  const LOG_TEXT={sign_in:"Signed in",sign_out:"Signed out",view_record:"Opened a record",view_document:"Opened a document",print_record:"Printed a record",print_register:"Printed the list",export_list:"Exported the list",update_own_profile:"Updated own profile"};
+  // Time on a record: counted only while the tab is showing, and logged on leaving it
+  let seenMs=0,seenSince=0;
+  const stayed=ms=>{const t=Math.round(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60);return "Stayed "+(h?`${h} hr ${m} min`:m?`${m} min ${t%60} sec`:`${t} sec`);};
+  function leaveRecord(){if(!seenRef)return;logAction("close_record",seenRef,stayed(seenMs+(seenSince?Date.now()-seenSince:0)));seenRef="";}
+  document.addEventListener("visibilitychange",()=>{if(!seenRef)return;if(document.hidden){if(seenSince)seenMs+=Date.now()-seenSince;seenSince=0;}else seenSince=Date.now();});
+  addEventListener("pagehide",leaveRecord);
+  const LOG_TEXT={close_record:"Left a record",sign_in:"Signed in",sign_out:"Signed out",view_record:"Opened a record",view_document:"Opened a document",print_record:"Printed a record",print_register:"Printed the list",export_list:"Exported the list",update_own_profile:"Updated own profile"};
   // An admin's photo sits over their initials and is removed if they have not uploaded one
   const logFace=(id,name)=>`<span class="table-photo person-initials face">${esc(String(name||"A").split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase())}<img src="${URL_}/storage/v1/object/public/${AVATARS}/${esc(id)}/avatar.jpg" alt="" loading="lazy"></span>`;
   $("logBody").addEventListener("error",e=>{if(e.target.matches(".face img"))e.target.remove();},true);
+  // One line per visit to a record: everything an admin did to it from opening to leaving. The stored entries are untouched
+  function visits(list){
+    const out=[],open={};
+    [...list].reverse().forEach(l=>{
+      let v=l.officer_ref&&l.action!=="view_record"?open[l.admin_id]:null;
+      if(!v||v.officer_ref!==l.officer_ref||Date.parse(l.at)-v.last>36e5){v={...l,acts:[],notes:[]};out.push(v);if(l.officer_ref)open[l.admin_id]=v;}
+      v.last=Date.parse(l.at);v.acts.push(l.action);if(l.detail)v.notes.push(l.detail);
+      if(l.action==="close_record")delete open[l.admin_id];
+    });
+    return out.reverse();
+  }
+  // "Opened · Printed"; leaving is only named when it is all there is, since the time stayed already says it
+  function did(acts){
+    const shownActs=acts.length>1?acts.filter(a=>a!=="close_record"):acts,n={};
+    shownActs.forEach(a=>n[a]=(n[a]||0)+1);
+    return Object.keys(n).map(a=>LOG_TEXT[a]||a).map((t,i)=>{const c=n[Object.keys(n)[i]];return c>1?`${t} (${c}×)`:t;}).join(" · ");
+  }
   async function loadLog(older){
     const say=t=>{$("logNote").textContent=t;};say("Loading…");
     try{
       const res=await fetch(`${URL_}/rest/v1/admin_log?select=*&order=id.desc&limit=100${older&&logRows.length?`&id=lt.${logRows[logRows.length-1].id}`:""}`,{headers:{apikey:KEY,Authorization:"Bearer "+sessionStorage.getItem(TOKEN)}});
       if(!res.ok)throw new Error(res.status);
       const got=await res.json();logRows=older?logRows.concat(got):got;
-      $("logBody").innerHTML=logRows.map(l=>{const o=l.officer_ref&&rows.find(r=>rowId(r)===l.officer_ref),name=l.admin_name||l.admin_email;
-        return `<tr><td>${esc(new Date(l.at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}))}</td><td><span class="who">${logFace(l.admin_id,name)}<span><b>${esc(name)}</b><small>${esc(l.admin_name?l.admin_email:"")}</small></span></span></td><td>${esc(LOG_TEXT[l.action]||l.action)}</td><td>${l.officer_ref?`<span class="who">${o?photo(o,"table-photo"):""}<a href="#o/${encodeURIComponent(l.officer_ref)}">${esc(l.officer_name||l.officer_ref)}</a></span>`:"—"}</td><td>${esc(l.detail||"")}</td></tr>`;}).join("");
+      $("logBody").innerHTML=visits(logRows).map(l=>{const o=l.officer_ref&&rows.find(r=>rowId(r)===l.officer_ref),name=l.admin_name||l.admin_email;
+        return `<tr><td>${esc(new Date(l.at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}))}</td><td><span class="who">${logFace(l.admin_id,name)}<span><b>${esc(name)}</b><small>${esc(l.admin_name?l.admin_email:"")}</small></span></span></td><td>${esc(did(l.acts))}</td><td>${l.officer_ref?`<span class="who">${o?photo(o,"table-photo"):""}<a href="#o/${encodeURIComponent(l.officer_ref)}">${esc(l.officer_name||l.officer_ref)}</a></span>`:"—"}</td><td>${esc(l.notes.join(" · "))}</td></tr>`;}).join("");
       $("logMore").hidden=got.length<100;say(logRows.length?"":"Nothing logged yet.");
     }catch(err){console.error(err);say("The log could not be loaded. Try Refresh.");}
   }
   $("logReload").onclick=()=>loadLog();$("logMore").onclick=()=>loadLog(true);
   // Documents opened in a new tab
   document.addEventListener("click",e=>{const a=e.target.closest('a[href*="/officer-document"]');if(a)logAction("view_document",a.closest("tr[data-ref]")?.dataset.ref||seenRef,a.title||"");});
-  function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register","me","log"].includes(hash)?hash:"overview";const dashboard=page!=="profile";document.body.dataset.page=page;["directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);["overview","insights"].forEach(id=>$(id).hidden=page!=="overview");$("directoryTitle").textContent=only?only.label:page==="register"?"Register":"IT Officers";$("filterTrack").parentElement.hidden=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));const rec=rows.find(r=>String(r.ref||r.id||"")===ref);if(rec)localStorage.setItem(LAST,ref);profile(rec);if(rec&&seenRef!==ref){seenRef=ref;logAction("view_record",ref);}}else seenRef="";if(page!=="log")logOpen=false;else if(!logOpen){logOpen=true;loadLog();}}
+  function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register","me","log"].includes(hash)?hash:"overview";const dashboard=page!=="profile";document.body.dataset.page=page;["directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);["overview","insights"].forEach(id=>$(id).hidden=page!=="overview");$("directoryTitle").textContent=only?only.label:page==="register"?"Register":"IT Officers";$("filterTrack").parentElement.hidden=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));const rec=rows.find(r=>String(r.ref||r.id||"")===ref);if(rec)localStorage.setItem(LAST,ref);profile(rec);if(rec&&seenRef!==ref){leaveRecord();seenRef=ref;seenMs=0;seenSince=document.hidden?0:Date.now();logAction("view_record",ref);}}else leaveRecord();if(page!=="log")logOpen=false;else if(!logOpen){logOpen=true;loadLog();}}
   // Printed register: ruled A4 landscape pages with a fixed number of rows; unused rows stay blank so every page is full
   const PRINT_ROWS=19,PRINT_W={sn:3,who:20,photo:4,name:17,mda:20,department:14,designation:14,grade_level:6,status:6,gender:6,staff_id:10,phone:10};
   function buildPrint(){
@@ -716,7 +739,7 @@
   $("qList").addEventListener("pointerdown",e=>e.preventDefault());
   $("qList").addEventListener("click",e=>{const o=e.target.closest("[data-i]");if(o)choose(+o.dataset.i);});
   $("fZone").addEventListener("change",()=>{clearPick();updateZoneDependentFilters();page=1;render();});
-  $("clear").onclick=()=>{only=null;clearPick();["q","fStatus","fPeriod","fMda","fGl","fZone","fGender","fSubject","fCategory","fCadre"].forEach(id=>$(id).value="");page=1;render();};$("csv").onclick=exportCsv;$("print").onclick=printRegister;$("out").onclick=()=>{logAction("sign_out");signOut();};$("reload").addEventListener("click",load);
+  $("clear").onclick=()=>{only=null;clearPick();["q","fStatus","fPeriod","fMda","fGl","fZone","fGender","fSubject","fCategory","fCadre"].forEach(id=>$(id).value="");page=1;render();};$("csv").onclick=exportCsv;$("print").onclick=printRegister;$("out").onclick=()=>{leaveRecord();logAction("sign_out");signOut();};$("reload").addEventListener("click",load);
   $("listView").onclick=()=>{viewMode="list";render();};$("gridView").onclick=()=>{viewMode="grid";render();};$("prevPage").onclick=()=>{page=Math.max(1,page-1);render();};$("nextPage").onclick=()=>{page=Math.min(Math.ceil(listed().length/pageSize),page+1);render();};
   $("pageLabel").addEventListener("click",e=>{const p=+e.target.dataset.p;if(p){page=p;render();}});if($("scrollFilters"))$("scrollFilters").onclick=()=>$("filterTrack").scrollBy({left:300,behavior:"smooth"});$("menuToggle").onclick=()=>innerWidth>850?$("app").classList.toggle("mini"):$("sidebar").classList.add("open");
   $("tbl").addEventListener("click",e=>{if(e.target.closest("[data-print]"))setTimeout(()=>window.print(),600);});
