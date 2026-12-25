@@ -375,3 +375,4 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin bell button: circular outline, fills wine on hover and while open. `admin.css?v=111`.
 - Admin theme and profile buttons: wine hover to match the bell. `admin.css?v=112`, `admin-dark.css?v=15`.
 - Admin Log: the Action column has no background tint; only the words are colour coded. `admin.css?v=113`, `admin-dark.css?v=16`.
+- Admin Log: two side panels, "Today at a glance" (ring of today's actions) and "Most viewed officers" (top five, from the loaded entries). Hidden under 1200px. No database change. `admin.js?v=86`, `admin.css?v=114`.

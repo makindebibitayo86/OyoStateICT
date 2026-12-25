@@ -922,3 +922,35 @@ body #themeBtn:focus-visible,body .admin-menu:focus-visible{outline:2px solid #c
 body #themeBtn:hover,body .admin-menu:hover{background:#650d2b;border-color:#650d2b;color:#fff}
 body .admin-menu:hover .am-who :is(b,small){color:#fff}
 }
+
+/* Log side panels */
+.log-cols{display:flex;gap:14px;flex:1;min-height:0}
+.log-cols>.log-scroll{min-width:0}
+.log-side{display:flex;flex-direction:column;gap:12px;width:290px;flex:none;min-height:0;overflow:auto;scrollbar-width:none}
+.log-side section{flex:none;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.log-side h3{margin:0 0 10px;font-size:15px}
+.log-ring{position:relative;width:130px;margin:0 auto}
+.log-ring svg{display:block;width:100%;transform:rotate(-90deg)}
+.log-ring circle{fill:none;stroke:var(--c);stroke-width:11}
+.log-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.log-ring b{font-size:28px;line-height:1.1}
+.log-ring small{color:var(--muted)}
+.s-in{--c:#1f8a50}.s-open{--c:#14808a}.s-search{--c:#2d6bd0}.s-doc{--c:#c47d0e}.s-print{--c:#8b46bf}.s-out{--c:#7b8490}.s-self{--c:#c22f6d}.s-none{--c:var(--line)}
+.log-key,.log-top{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+.log-key li{display:flex;align-items:center;gap:8px;padding:2px 0}
+.log-key li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.log-key b{margin-left:auto}
+.log-top{margin:0}
+.log-top li{display:flex;align-items:center;gap:9px;padding:6px 0}
+.log-top .table-photo{width:30px;height:30px;flex:none}
+.log-top div{flex:1;min-width:0}
+.log-top a{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.log-top i{display:block;height:5px;margin-top:4px;border-radius:3px;background:#a8324f;transform:scaleX(var(--w));transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+.log-side.play .log-ring svg{animation:logSpin .7s cubic-bezier(.2,.8,.2,1) both}
+.log-side.play .log-top i{animation:logGrow .6s cubic-bezier(.2,.8,.2,1) var(--d) backwards}
+}
+@keyframes logSpin{from{opacity:0;transform:rotate(-270deg) scale(.8)}to{opacity:1;transform:rotate(-90deg)}}
+@keyframes logGrow{from{transform:scaleX(0)}}
+@media(max-width:1200px){.log-side{display:none}}
+@media print{.log-side{display:none}}

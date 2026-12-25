@@ -656,9 +656,26 @@
         if(!res.ok)throw new Error(res.status);
         const more=await res.json();got=got.concat(more);done=more.length<LOG_BATCH;
       }
-      logRows=got;logDone=done;logAt=to||1;drawLog();
+      logRows=got;logDone=done;logAt=to||1;drawLog();drawSide();if(fresh)playSide();
     }catch(err){console.error(err);say("The log could not be loaded. Try Refresh.");}
     finally{logBusy=false;}
+  }
+  // Side panels. They animate only on a fresh load (opening the page or Refresh), not when changing page
+  const SIDE=[["in","Sign-ins"],["open","Records opened"],["search","Searches"],["doc","Documents"],["print","Print and export"],["out","Sign-outs"],["self","Profile updates"]];
+  function drawSide(){
+    const today=new Date().toDateString(),n={};let total=0;
+    logRows.forEach(l=>{if(l.action==="close_record"||new Date(l.at).toDateString()!==today)return;const k=l.action==="view_record"&&l.detail==="search"?"search":KIND[l.action]||"open";n[k]=(n[k]||0)+1;total++;});
+    let at=0;const parts=SIDE.filter(([k])=>n[k]),arcs=parts.map(([k])=>{const len=n[k]/total*100,c=`<circle class="s-${k}" r="42" cx="50" cy="50" pathLength="100" stroke-dasharray="${len} ${100-len}" stroke-dashoffset="${-at}"/>`;at+=len;return c;}).join("");
+    $("logToday").innerHTML=`<div class="log-ring"><svg viewBox="0 0 100 100" aria-hidden="true">${arcs||'<circle class="s-none" r="42" cx="50" cy="50"/>'}</svg><div><b id="logTotal">${total}</b><small>action${total===1?"":"s"}</small></div></div><ul class="log-key">${parts.map(([k,t])=>`<li class="s-${k}"><span>${t}</span><b>${n[k]}</b></li>`).join("")}</ul>`;
+    const seen={};
+    logRows.forEach(l=>{if(l.action!=="view_record"||!l.officer_ref)return;const s=seen[l.officer_ref]||(seen[l.officer_ref]={ref:l.officer_ref,name:l.officer_name||l.officer_ref,n:0});s.n++;});
+    const top=Object.values(seen).sort((a,b)=>b.n-a.n).slice(0,5);
+    $("logTop").innerHTML=top.length?`<ol class="log-top">${top.map((s,i)=>{const o=rows.find(r=>rowId(r)===s.ref);return `<li style="--w:${s.n/top[0].n};--d:${i*70}ms">${o?photo(o,"table-photo"):""}<div><a href="#o/${encodeURIComponent(s.ref)}">${esc(s.name)}</a><i></i></div><b>${s.n}</b></li>`;}).join("")}</ol>${logDone?"":'<p class="muted small">From recent entries.</p>'}`:'<p class="muted small">No records opened yet.</p>';
+  }
+  function playSide(){
+    const side=document.querySelector(".log-side");side.classList.remove("play");void side.offsetWidth;side.classList.add("play");
+    const el=$("logTotal"),end=+el.textContent;if(!end||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    const t0=performance.now(),step=t=>{const p=Math.min(1,(t-t0)/600);el.textContent=Math.round(end*(1-(1-p)**3));if(p<1)requestAnimationFrame(step);};el.textContent=0;requestAnimationFrame(step);
   }
   function drawLog(){
     const list=visits(logRows),pages=Math.max(1,Math.ceil(list.length/LOG_SIZE));logAt=Math.min(logAt,pages);const start=(logAt-1)*LOG_SIZE;
