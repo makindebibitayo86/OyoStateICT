@@ -327,3 +327,4 @@ Hover rules use `any-hover` / `any-pointer`, so touchscreen laptops with a mouse
 - Admin table: Actions heading and buttons centred (`admin.css?v=89`). No database change.
 - Admin officer profile: the "Active" pill is now a blue tick beside the name; "Retired" still shows as a pill. The tick means active (not retired), not identity verification (`admin.js?v=69`, `admin.css?v=90`). No database change.
 - Admin officer profile: smaller tick beside the name (`admin.css?v=91`). No database change.
+- Christmas hats on the crest and IT Officers logos from 1 December to 2 January (`js/festive.js`, set `ON=false` to switch off). Printed pages and PDFs keep the plain logos. No database change.
