@@ -116,6 +116,9 @@ Because of this, the form treats an upload as "already done" for 30 minutes only
 ## Hover and motion
 Hover rules use `any-hover` / `any-pointer`, so touchscreen laptops with a mouse or trackpad still get them (do not use `hover` / `pointer` alone). The hover lift on admin cards and panels stays on under reduced motion, as the owner asked; loaders and larger animations still respect it.
 
+## Admin activity log
+Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log page (`#log`). Every admin can read all entries. Rows are added only through `log_admin_action` (actor and time set by the database) and triggers refuse update, delete and truncate. Logged: sign in, Sign out button, record opened, document opened, record or list printed, list exported, own profile updated. Not captured: closing the tab or an expired session, printing from inside a document viewer, and reads made outside the app with an admin's login. Someone with Supabase dashboard access could remove the triggers.
+
 ## Change log
 - Removed the "Before you start" page; navbar is now Guidelines and Record; the form is the home page.
 - Added the strict one-registration rule (database indexes, `check_duplicate`, early checks in the form, safe retries).
@@ -332,3 +335,5 @@ Hover rules use `any-hover` / `any-pointer`, so touchscreen laptops with a mouse
 - Christmas hat on the browser tab icon; coming public holidays in the admin bell; new empty Log page in the admin sidebar (`#log`) (`admin.js?v=70`, `admin.css?v=92`, `festive.js?v=3`). No database change.
 - New Christmas hat on the logos and tab icon, taken from the owner's artwork and built into `js/festive.js` (`festive.js?v=4`). No database change.
 - Christmas tab icon now matches the usual one: black logo in bright mode, white in dark mode, no maroon tile (`festive.js?v=5`).
+- Admin activity log added: new table and function (database migration `admin_log`, applied), Log page filled in (`admin.js?v=71`, `admin.css?v=93`).
+- Log table: photos beside names, column dividers, fills the screen with only the entries scrolling (`admin.js?v=72`, `admin.css?v=94`). 99 demo officer records (`ref` `DEMO-001` to `DEMO-099`) added to the database for testing; remove with `delete from public.officer_records where ref like 'DEMO-%';`

@@ -242,7 +242,7 @@
       }
       const res=await fetch(`${URL_}/auth/v1/user`,{method:"PUT",headers:{...auth,"Content-Type":"application/json"},body:JSON.stringify({data})});
       if(!res.ok)throw new Error(res.status===401?"session":"save");
-      showMe(await res.json());say("Profile saved.");
+      showMe(await res.json());say("Profile saved.");logAction("update_own_profile");
     }catch(err){say(err.message==="session"?"Your session has expired. Sign in again.":err.message==="photo"?"The photo could not be uploaded, so nothing was saved.":"Could not save. Check your connection and try again.");}
     finally{$("meSave").disabled=false;}
   };
@@ -572,6 +572,7 @@
     }catch(e){if(run===docRun)useReader(view,url);}
   }
   function showDoc(url,title){
+    logAction("view_document",seenRef,title);
     const view=$("docView");
     if(view.hidden)docFrom=title;
     $("profile").classList.add("reading");view.hidden=false;
@@ -602,7 +603,31 @@
   const pageOf=()=>{const h=location.hash.slice(1);return h.startsWith("o/")?"profile":["officers","register","me","log"].includes(h)?h:"overview";};
   // Officers opens as photo cards, the other pages as a table
   const viewFor=p=>p==="officers"?"grid":"list";
-  function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register","me","log"].includes(hash)?hash:"overview";const dashboard=page!=="profile";document.body.dataset.page=page;["directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);["overview","insights"].forEach(id=>$(id).hidden=page!=="overview");$("directoryTitle").textContent=only?only.label:page==="register"?"Register":"IT Officers";$("filterTrack").parentElement.hidden=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));const rec=rows.find(r=>String(r.ref||r.id||"")===ref);if(rec)localStorage.setItem(LAST,ref);profile(rec);}}
+  // Activity log. The database fills in who and when; entries can be added and read, never changed or deleted
+  let seenRef="",logOpen=false,logRows=[];
+  function logAction(action,ref="",detail=""){
+    const token=sessionStorage.getItem(TOKEN);if(!token)return;
+    fetch(`${URL_}/rest/v1/rpc/log_admin_action`,{method:"POST",keepalive:true,headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({p_action:action,p_officer_ref:ref||null,p_detail:detail||null})}).then(res=>{if(!res.ok)console.error("Activity not logged",res.status);}).catch(err=>console.error(err));
+  }
+  const LOG_TEXT={sign_in:"Signed in",sign_out:"Signed out",view_record:"Opened a record",view_document:"Opened a document",print_record:"Printed a record",print_register:"Printed the list",export_list:"Exported the list",update_own_profile:"Updated own profile"};
+  // An admin's photo sits over their initials and is removed if they have not uploaded one
+  const logFace=(id,name)=>`<span class="table-photo person-initials face">${esc(String(name||"A").split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase())}<img src="${URL_}/storage/v1/object/public/${AVATARS}/${esc(id)}/avatar.jpg" alt="" loading="lazy"></span>`;
+  $("logBody").addEventListener("error",e=>{if(e.target.matches(".face img"))e.target.remove();},true);
+  async function loadLog(older){
+    const say=t=>{$("logNote").textContent=t;};say("Loading…");
+    try{
+      const res=await fetch(`${URL_}/rest/v1/admin_log?select=*&order=id.desc&limit=100${older&&logRows.length?`&id=lt.${logRows[logRows.length-1].id}`:""}`,{headers:{apikey:KEY,Authorization:"Bearer "+sessionStorage.getItem(TOKEN)}});
+      if(!res.ok)throw new Error(res.status);
+      const got=await res.json();logRows=older?logRows.concat(got):got;
+      $("logBody").innerHTML=logRows.map(l=>{const o=l.officer_ref&&rows.find(r=>rowId(r)===l.officer_ref),name=l.admin_name||l.admin_email;
+        return `<tr><td>${esc(new Date(l.at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}))}</td><td><span class="who">${logFace(l.admin_id,name)}<span><b>${esc(name)}</b><small>${esc(l.admin_name?l.admin_email:"")}</small></span></span></td><td>${esc(LOG_TEXT[l.action]||l.action)}</td><td>${l.officer_ref?`<span class="who">${o?photo(o,"table-photo"):""}<a href="#o/${encodeURIComponent(l.officer_ref)}">${esc(l.officer_name||l.officer_ref)}</a></span>`:"—"}</td><td>${esc(l.detail||"")}</td></tr>`;}).join("");
+      $("logMore").hidden=got.length<100;say(logRows.length?"":"Nothing logged yet.");
+    }catch(err){console.error(err);say("The log could not be loaded. Try Refresh.");}
+  }
+  $("logReload").onclick=()=>loadLog();$("logMore").onclick=()=>loadLog(true);
+  // Documents opened in a new tab
+  document.addEventListener("click",e=>{const a=e.target.closest('a[href*="/officer-document"]');if(a)logAction("view_document",a.closest("tr[data-ref]")?.dataset.ref||seenRef,a.title||"");});
+  function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register","me","log"].includes(hash)?hash:"overview";const dashboard=page!=="profile";document.body.dataset.page=page;["directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);["overview","insights"].forEach(id=>$(id).hidden=page!=="overview");$("directoryTitle").textContent=only?only.label:page==="register"?"Register":"IT Officers";$("filterTrack").parentElement.hidden=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));const rec=rows.find(r=>String(r.ref||r.id||"")===ref);if(rec)localStorage.setItem(LAST,ref);profile(rec);if(rec&&seenRef!==ref){seenRef=ref;logAction("view_record",ref);}}else seenRef="";if(page!=="log")logOpen=false;else if(!logOpen){logOpen=true;loadLog();}}
   // Printed register: ruled A4 landscape pages with a fixed number of rows; unused rows stay blank so every page is full
   const PRINT_ROWS=19,PRINT_W={sn:3,who:20,photo:4,name:17,mda:20,department:14,designation:14,grade_level:6,status:6,gender:6,staff_id:10,phone:10};
   function buildPrint(){
@@ -625,12 +650,12 @@
   // The Print button waits for the photographs before opening the print window
   async function printRegister(){const sheet=buildPrint();if(sheet)await Promise.race([Promise.all([...sheet.querySelectorAll("img")].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,8000))]);sheetReady=Boolean(sheet);window.print();}
   let sheetReady=false;
-  addEventListener("beforeprint",()=>{if(!sheetReady)buildPrint();});
+  addEventListener("beforeprint",()=>{if(!$("app").hidden&&pageOf()!=="log")pageOf()==="profile"?logAction("print_record",seenRef):logAction("print_register","",`${listed().length} records`);if(!sheetReady)buildPrint();});
   addEventListener("afterprint",()=>{sheetReady=false;$("printSheet")?.remove();document.body.classList.remove("print-register");});
-  function exportCsv(){const cols=COLS.filter(c=>shown.has(c[0])&&c[0]!=="photo");const cell=s=>{s=String(s??"");return '"'+(/^[=+\-@\t\r]/.test(s)?"'"+s:s).replace(/"/g,'""')+'"';};const lines=[cols.map(c=>cell(c[1])).join(","),...listed().map((r,i)=>cols.map(([k])=>cell(k==="sn"?i+1:value(r,k))).join(","))];const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="oyo-state-it-officers-register.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function exportCsv(){logAction("export_list","",`${listed().length} records`);const cols=COLS.filter(c=>shown.has(c[0])&&c[0]!=="photo");const cell=s=>{s=String(s??"");return '"'+(/^[=+\-@\t\r]/.test(s)?"'"+s:s).replace(/"/g,'""')+'"';};const lines=[cols.map(c=>cell(c[1])).join(","),...listed().map((r,i)=>cols.map(([k])=>cell(k==="sn"?i+1:value(r,k))).join(","))];const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="oyo-state-it-officers-register.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function show(signed){document.documentElement.classList.toggle("signed",signed);$("loginWrap").hidden=signed;$("app").hidden=!signed;$("out").hidden=!signed;}
-  function signOut(note=""){showMe(null);sessionStorage.removeItem("oyo_admin_asked");sessionStorage.removeItem(TOKEN);sessionStorage.removeItem(DOC_AT);localStorage.removeItem(LAST);only=null;$("bellMenu").hidden=true;rows=filtered=[];show(false);$("msg").textContent=note;}
-  $("login").addEventListener("submit",async e=>{e.preventDefault();$("msg").textContent="";busy(true);try{const res=await fetch(`${URL_}/auth/v1/token?grant_type=password`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email:$("email").value,password:$("pass").value})});if(!res.ok){busy(false);$("msg").textContent="Wrong email or password.";return;}const data=await res.json();sessionStorage.setItem(TOKEN,data.access_token);$("remember").checked?localStorage.setItem("oyo_admin_email",$("email").value):localStorage.removeItem("oyo_admin_email");$("pass").value="";$("msg").textContent="";await greet(data.user||{});show(true);resetCard();await load();}catch(err){console.error(err);busy(false);$("msg").textContent="No connection. Try again.";}});
+  function signOut(note=""){seenRef="";logOpen=false;logRows=[];showMe(null);sessionStorage.removeItem("oyo_admin_asked");sessionStorage.removeItem(TOKEN);sessionStorage.removeItem(DOC_AT);localStorage.removeItem(LAST);only=null;$("bellMenu").hidden=true;rows=filtered=[];show(false);$("msg").textContent=note;}
+  $("login").addEventListener("submit",async e=>{e.preventDefault();$("msg").textContent="";busy(true);try{const res=await fetch(`${URL_}/auth/v1/token?grant_type=password`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email:$("email").value,password:$("pass").value})});if(!res.ok){busy(false);$("msg").textContent="Wrong email or password.";return;}const data=await res.json();sessionStorage.setItem(TOKEN,data.access_token);logAction("sign_in");$("remember").checked?localStorage.setItem("oyo_admin_email",$("email").value):localStorage.removeItem("oyo_admin_email");$("pass").value="";$("msg").textContent="";await greet(data.user||{});show(true);resetCard();await load();}catch(err){console.error(err);busy(false);$("msg").textContent="No connection. Try again.";}});
   const saved=localStorage.getItem("oyo_admin_email");if(saved){$("email").value=saved;$("remember").checked=true;}
   $("eye").onclick=()=>{const show=$("pass").type==="password";$("pass").type=show?"text":"password";$("eye").setAttribute("aria-label",show?"Hide password":"Show password");};
   // Sign-in gate: sign in and password recovery
@@ -691,7 +716,7 @@
   $("qList").addEventListener("pointerdown",e=>e.preventDefault());
   $("qList").addEventListener("click",e=>{const o=e.target.closest("[data-i]");if(o)choose(+o.dataset.i);});
   $("fZone").addEventListener("change",()=>{clearPick();updateZoneDependentFilters();page=1;render();});
-  $("clear").onclick=()=>{only=null;clearPick();["q","fStatus","fPeriod","fMda","fGl","fZone","fGender","fSubject","fCategory","fCadre"].forEach(id=>$(id).value="");page=1;render();};$("csv").onclick=exportCsv;$("print").onclick=printRegister;$("out").onclick=()=>signOut();$("reload").addEventListener("click",load);
+  $("clear").onclick=()=>{only=null;clearPick();["q","fStatus","fPeriod","fMda","fGl","fZone","fGender","fSubject","fCategory","fCadre"].forEach(id=>$(id).value="");page=1;render();};$("csv").onclick=exportCsv;$("print").onclick=printRegister;$("out").onclick=()=>{logAction("sign_out");signOut();};$("reload").addEventListener("click",load);
   $("listView").onclick=()=>{viewMode="list";render();};$("gridView").onclick=()=>{viewMode="grid";render();};$("prevPage").onclick=()=>{page=Math.max(1,page-1);render();};$("nextPage").onclick=()=>{page=Math.min(Math.ceil(listed().length/pageSize),page+1);render();};
   $("pageLabel").addEventListener("click",e=>{const p=+e.target.dataset.p;if(p){page=p;render();}});if($("scrollFilters"))$("scrollFilters").onclick=()=>$("filterTrack").scrollBy({left:300,behavior:"smooth"});$("menuToggle").onclick=()=>innerWidth>850?$("app").classList.toggle("mini"):$("sidebar").classList.add("open");
   $("tbl").addEventListener("click",e=>{if(e.target.closest("[data-print]"))setTimeout(()=>window.print(),600);});

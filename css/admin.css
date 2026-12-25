@@ -796,3 +796,27 @@ body[data-page=log] .content>#logPage{display:block;grid-column:1/-1;min-height:
 .holiday-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}
 .holiday-row b,.holiday-row small{display:block}
 .holiday-row small,.holiday-row em{color:var(--muted,#6f6469);font-size:12px;font-style:normal;white-space:nowrap}
+/* Activity log table */
+.log-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.log-scroll{overflow-x:auto}
+.log-table{width:100%;border-collapse:collapse;font-size:13px}
+.log-table th,.log-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.log-table td:first-child{white-space:nowrap}
+.log-table small{display:block;color:var(--muted,#6f6469)}
+/* Log fills the screen; only the entries scroll. Dividers and avatars match the register table */
+@media screen{
+body[data-page=log]{overflow:hidden}
+body[data-page=log] .main{display:flex;flex-direction:column;height:100dvh;min-height:0}
+body[data-page=log] .main>.content{flex:1;min-height:0;display:flex;flex-direction:column;margin:0;padding:12px}
+body[data-page=log] .content>#logPage{flex:1;min-height:0;margin:0;display:flex;flex-direction:column}
+.log-scroll{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.log-table{border-collapse:separate;border-spacing:0}
+.log-table th,.log-table td{border-right:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.log-table tr>:last-child{border-right:0;width:100%}
+.log-table thead th{position:sticky;top:0;z-index:1;background:#f6f1f4}
+.log-table .who{display:flex;align-items:center;gap:8px}
+.log-table .table-photo{flex:none;width:32px;height:32px}
+.log-table .face{position:relative;display:grid;place-items:center;font-size:12px}
+.log-table .face img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+#logMore{align-self:center;margin-top:8px}
+}
