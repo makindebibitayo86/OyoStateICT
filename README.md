@@ -357,3 +357,7 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin dark mode on every admin screen: a sun/moon button in the top bar, right of the profile pill; follows the device until one is chosen, kept in the browser (`js/theme.js`). Colours are in `css/admin-dark.css`; print and document sheets stay white. `admin.css?v=105`, `admin-dark.css?v=1`, `theme.js?v=1`. No database change.
 - Dark mode: surfaces are deep plum instead of near-black, and the sidebar is inverted (pale with wine text). `admin-dark.css?v=2`. No database change.
 - Dark sidebar logo: the wine tile is gone; a wine copy of the logo (`assets/logo-it-officers-wine.png`) is shown instead, hat kept. `festive.js?v=6`, `admin.css?v=106`, `admin-dark.css?v=3`.
+- Dark mode no longer touches the sign-in gate: every rule in `admin-dark.css` applies only once signed in. `admin-dark.css?v=4`.
+- Dark mode contrast: deeper page, raised panels with visible borders, lighter controls and brighter wine accents. `admin-dark.css?v=5`.
+- Dark mode is now the inverse of light mode: the content takes the light sidebar's wine, the sidebar takes the pale page colour, and wine headers and primary buttons turn pale with wine text. Fixed the boxed search field. `admin-dark.css?v=6`.
+- Dark mode: near-black ground under deep wine panels; card headers are wine with a gold line instead of pale. `admin-dark.css?v=7`.
