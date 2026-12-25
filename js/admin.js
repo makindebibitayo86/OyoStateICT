@@ -661,10 +661,10 @@
     finally{logBusy=false;}
   }
   // Side panels. They animate only on a fresh load (opening the page or Refresh), not when changing page
-  const SIDE=[["in","Sign-ins"],["open","Records opened"],["search","Searches"],["doc","Documents"],["print","Print and export"],["out","Sign-outs"],["self","Profile updates"]];
+  const SIDE=[["in","Sign-ins"],["open","Records opened"],["search","Searches"],["print","Print and export"],["out","Sign-outs"],["self","Profile updates"]];
   function drawSide(){
     const today=new Date().toDateString(),n={};let total=0;
-    logRows.forEach(l=>{if(l.action==="close_record"||new Date(l.at).toDateString()!==today)return;const k=l.action==="view_record"&&l.detail==="search"?"search":KIND[l.action]||"open";n[k]=(n[k]||0)+1;total++;});
+    logRows.forEach(l=>{if(l.action==="close_record"||new Date(l.at).toDateString()!==today)return;const k=l.action==="view_record"&&l.detail==="search"?"search":KIND[l.action]||"open";if(k==="doc")return;n[k]=(n[k]||0)+1;total++;});
     let at=0;const parts=SIDE.filter(([k])=>n[k]),arcs=parts.map(([k])=>{const len=n[k]/total*100,c=`<circle class="s-${k}" r="42" cx="50" cy="50" pathLength="100" stroke-dasharray="${len} ${100-len}" stroke-dashoffset="${-at}"/>`;at+=len;return c;}).join("");
     $("logToday").innerHTML=`<div class="log-ring"><svg viewBox="0 0 100 100" aria-hidden="true">${arcs||'<circle class="s-none" r="42" cx="50" cy="50"/>'}</svg><div><b id="logTotal">${total}</b><small>action${total===1?"":"s"}</small></div></div><ul class="log-key">${parts.map(([k,t])=>`<li class="s-${k}"><span>${t}</span><b>${n[k]}</b></li>`).join("")}</ul>`;
     const seen={};

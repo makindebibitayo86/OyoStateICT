@@ -350,3 +350,4 @@ html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #tbl thead th{backg
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu:hover{background-color:#7d1232;border-color:#a8324f;color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu:hover .am-who :is(b,small){color:#fff}
 }
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #logPage .log-side section{background:#000}

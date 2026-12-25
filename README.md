@@ -376,3 +376,7 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin theme and profile buttons: wine hover to match the bell. `admin.css?v=112`, `admin-dark.css?v=15`.
 - Admin Log: the Action column has no background tint; only the words are colour coded. `admin.css?v=113`, `admin-dark.css?v=16`.
 - Admin Log: two side panels, "Today at a glance" (ring of today's actions) and "Most viewed officers" (top five, from the loaded entries). Hidden under 1200px. No database change. `admin.js?v=86`, `admin.css?v=114`.
+- Admin Log: the two side panels are the same height. "Today at a glance" no longer shows Documents, and its total leaves them out; the table still lists them. `admin.js?v=87`, `admin.css?v=115`.
+- Admin Log: page buttons sit under the table; both side panels always fit the screen without scrolling, their contents scaling with its height. `admin.css?v=116`.
+- Admin Log dark mode: both side panels are black, like the table. `admin-dark.css?v=17`.
+- Admin Log: page buttons fill wine on hover and press in on click; disabled arrows do not react. `admin.css?v=117`.
