@@ -332,7 +332,7 @@
     renderTable(items,start);renderCards(items);renderInsights();renderRoute();fit();$("tableWrap").scrollTop=$("officers").scrollTop=0;
   }
   // On wide screens the table card and Quick Insights run to the bottom of the window
-  function fit(){const dir=$("directory"),side=$("insights");dir.style.height=side.style.height="";if(!matchMedia("screen and (min-width:1201px)").matches||dir.hidden||$("app").hidden)return;const h=Math.max(420,innerHeight-(dir.getBoundingClientRect().top+scrollY)-16)+"px";dir.style.height=side.style.height=h;}
+  function fit(){const dir=$("directory"),side=$("insights");dir.style.height=side.style.height="";if(!matchMedia("screen and (min-width:1201px)").matches||dir.hidden||$("app").hidden)return;const h=Math.max(420,(innerHeight-(dir.getBoundingClientRect().top+scrollY))/(+getComputedStyle(document.documentElement).getPropertyValue("--z")||1)-16)+"px";dir.style.height=side.style.height=h;}
   addEventListener("resize",fit);
   function photo(r,cls="person-photo"){return safeUrl(r.passport_link)?`<img class="${cls}" src="${esc(r.passport_link)}" alt="Passport photograph" loading="lazy">`:`<span class="${cls} person-initials">${esc((r.surname||fullName(r)||"O").slice(0,1)+(r.first_name||r.second_name||"").slice(0,1))}</span>`;}
   function actions(r){const u="#o/"+encodeURIComponent(r.ref||r.id||""),doc=[r.career_documents_link,r.qualification_documents_link].find(safeUrl);return `<td class="ab"><a href="${u}" title="View">👁</a><a href="${u}" data-print title="Print profile">⎙</a>${doc?`<a href="${esc(doc)}" target="_blank" rel="noopener" title="Open document">📄</a>`:""}</td>`;}
@@ -462,7 +462,7 @@
   function donut(r){
     const served=years(r.first_appt_date),left=-years(r.expected_retirement),ok=served>=0&&Number.isFinite(left);
     const rest=ok?Math.max(0,left):0,pct=ok&&served+rest>0?Math.round(served/(served+rest)*100):0;
-    return `<div class="ring" role="img" aria-label="${ok?pct+"% of service completed":"Service dates not set"}" style="background:conic-gradient(var(--wine) ${pct}%,#e8b86a 0)"><div><b>${ok?pct+"%":"—"}</b><small>served</small></div></div><table class="ptable"><tbody><tr><th scope="row"><i class="dot"></i>Served</th><td>${ok?Math.floor(served)+" yrs":"—"}</td></tr><tr><th scope="row"><i class="dot g"></i>Remaining</th><td>${ok?Math.floor(rest)+" yrs":"—"}</td></tr></tbody></table>`;
+    return `<div class="ring" role="img" aria-label="${ok?pct+"% of service completed":"Service dates not set"}" style="background:conic-gradient(var(--ring,var(--wine)) ${pct}%,#e8b86a 0)"><div><b>${ok?pct+"%":"—"}</b><small>served</small></div></div><table class="ptable"><tbody><tr><th scope="row"><i class="dot"></i>Served</th><td>${ok?Math.floor(served)+" yrs":"—"}</td></tr><tr><th scope="row"><i class="dot g"></i>Remaining</th><td>${ok?Math.floor(rest)+" yrs":"—"}</td></tr></tbody></table>`;
   }
   // Scalloped blue tick shown beside an active officer's name
   const SEAL='<svg class="seal" viewBox="0 0 24 24" role="img" aria-label="Active officer"><title>Active officer</title><g fill="#1d9bf0"><circle cx="12" cy="12" r="8"/><circle cx="19.00" cy="12.00" r="4"/><circle cx="16.95" cy="16.95" r="4"/><circle cx="12.00" cy="19.00" r="4"/><circle cx="7.05" cy="16.95" r="4"/><circle cx="5.00" cy="12.00" r="4"/><circle cx="7.05" cy="7.05" r="4"/><circle cx="12.00" cy="5.00" r="4"/><circle cx="16.95" cy="7.05" r="4"/></g><path d="M7.8 12.2l2.9 2.9 5.6-5.8" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -524,7 +524,7 @@
   // Like the dashboard, the cards run to the bottom of the window; rows share any spare height
   function fitProfile(){
     const box=$("profile").querySelector(".masonry");if(!box||!box.clientWidth)return;
-    box.style.height=matchMedia("screen and (min-width:1101px)").matches?Math.max(580,Math.floor(innerHeight-(box.getBoundingClientRect().top+scrollY)-12))+"px":"";
+    box.style.height=matchMedia("screen and (min-width:1101px)").matches?Math.max(580,Math.floor((innerHeight-(box.getBoundingClientRect().top+scrollY))/(+getComputedStyle(document.documentElement).getPropertyValue("--z")||1)-12))+"px":"";
     markClipped();
   }
   // Only rows with hidden text are clickable

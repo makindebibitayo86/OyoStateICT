@@ -387,10 +387,10 @@ tr.open:not(.rec) .cell::after{content:"▴"}
 @media print{.records b,.records small{white-space:normal}.records .yr{width:44px}.ptable td.act{display:none}.ptable th{width:92px}}
 @media print{.masonry{flex-wrap:nowrap;min-height:0!important}.masonry .col{flex:1 1 0}.pcard.grow,.duo:last-child{flex:none}.ring,.dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pdf-grid a{display:none}.pdf-logo{width:30px;height:36px}}
 /* Tall screens: bigger donut and icons, long text shows on up to four lines */
-@media screen and (min-height:800px){.ring{width:148px;height:148px}.ring>div{width:108px;height:108px}.ring b{font-size:28px}.pdf-logo{width:68px;height:82px}.chips{gap:6px}.chips span,.chips button{padding:3px 10px;font-size:12.5px}
+@media screen and (min-height:800px) and (max-width:1599px), screen and (min-height:800px) and (min-resolution:1.06dppx), screen and (min-height:1000px){.ring{width:148px;height:148px}.ring>div{width:108px;height:108px}.ring b{font-size:28px}.pdf-logo{width:68px;height:82px}.chips{gap:6px}.chips span,.chips button{padding:3px 10px;font-size:12.5px}
 .ptable tr:not(.open) .cell .v{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;white-space:normal;overflow-wrap:anywhere}}
 /* Short laptop screens: tighter rows so everything stays in one view */
-@media screen and (min-width:1101px) and (max-height:700px){.profile-back{margin-bottom:5px}.masonry{margin-top:7px;gap:7px}.masonry .col,.duo{gap:7px}.profile-hero{padding:5px 10px 5px 5px}#profile .photo{width:58px;height:58px}.who-info h1{font-size:19px}.who-info p{margin:0}.figures div{padding:3px 12px}.figures b{font-size:17px}
+@media screen and (min-width:1101px) and (max-height:700px), screen and (min-width:1101px) and (max-height:875px) and (min-width:1600px) and (max-resolution:1.05dppx){.profile-back{margin-bottom:5px}.masonry{margin-top:7px;gap:7px}.masonry .col,.duo{gap:7px}.profile-hero{padding:5px 10px 5px 5px}#profile .photo{width:58px;height:58px}.who-info h1{font-size:19px}.who-info p{margin:0}.figures div{padding:3px 12px}.figures b{font-size:17px}
 .ptable{font-size:12px}.ptable th,.ptable td{height:22px;padding-top:1px;padding-bottom:1px}.fold{padding:4px 10px}.records b,.records small{line-height:1.3}.chips{gap:3px}.chips span,.chips button{padding:0 7px;font-size:11px}
 .ring{width:88px;height:88px}.ring>div{width:64px;height:64px}.ring b{font-size:17px}.ring-card .body{padding-top:5px}.pcard.ring-card .body>.ptable{margin-top:5px}.pdf-logo{width:36px;height:44px}}
 /* Sidebar links sit in the middle of the free space */
@@ -726,8 +726,8 @@ body[data-page=me] .content>#mePage{height:calc(100dvh - 84px);min-height:0}
 #mePage.loading .me-face>*,#mePage.loading .me-cam{visibility:hidden}
 @keyframes me-wait{to{opacity:.45}}
 @media(prefers-reduced-motion:reduce){#mePage.loading .me-face,#mePage.loading input,#mePage.loading #meEmail{animation:none}}
-@media(min-width:851px) and (max-width:1500px){.me-tiles,.me-grid,#meData{gap:10px}.me-card,.me-tile{padding:12px}.me-tile b{font-size:22px}.me-check{padding:2px 0;font-size:12px}}
-@media(min-width:851px) and (max-height:750px){.me-tile{padding:8px 12px}.me-tile b{font-size:21px}.me-card{padding:10px 12px}.me-check{padding:1px 0;font-size:12px}}
+@media (min-width:851px) and (max-width:1500px), (min-width:851px) and (max-width:1875px) and (min-width:1600px) and (max-resolution:1.05dppx){.me-tiles,.me-grid,#meData{gap:10px}.me-card,.me-tile{padding:12px}.me-tile b{font-size:22px}.me-check{padding:2px 0;font-size:12px}}
+@media (min-width:851px) and (max-height:750px), (min-width:851px) and (max-height:937px) and (min-width:1600px) and (max-resolution:1.05dppx){.me-tile{padding:8px 12px}.me-tile b{font-size:21px}.me-card{padding:10px 12px}.me-check{padding:1px 0;font-size:12px}}
 #mePage.loading input::placeholder{color:transparent}#mePage.loading #meStaffWrap{display:none}
 .skl{display:inline-block;height:.75em;vertical-align:baseline;max-width:100%}
 /* Skeleton pieces keep the size of what replaces them */
@@ -849,7 +849,7 @@ body[data-page=log],body[data-page=log] .main{background:#eae2e6}
 body[data-page=log] .content>#logPage{background:#fff;box-shadow:0 10px 28px rgba(74,16,32,.14)}
 /* Officer cards: four to a row on computer screens, with a slimmer photo when space is tight */
 @media screen and (min-width:1180px){.officer-list.is-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media screen and (min-width:1180px) and (max-width:1439px){.oc-head>.oc-photo{width:52px;height:68px}.oc-head>.demo-pill{width:52px}.oc-flag{padding:0 4px;font-size:10px}}
+@media screen and (min-width:1180px) and (max-width:1439px), screen and (min-width:1180px) and (max-width:1798px) and (min-width:1600px) and (max-resolution:1.05dppx){.oc-head>.oc-photo{width:52px;height:68px}.oc-head>.demo-pill{width:52px}.oc-flag{padding:0 4px;font-size:10px}}
 /* Profile button: a visible pill, styled like the search box; the tick moves in with the photo */
 .admin-menu{padding:3px 14px 3px 3px;background:#fff;border:1px solid #d9c8d1;border-radius:40px;box-shadow:0 4px 14px #35142318}
 .admin-menu:hover{border-color:var(--wine)}
@@ -870,4 +870,36 @@ html[data-theme="dark"] .sidebar .nl-wine{display:block}
 #insights .leg{margin:8px 0}
 #insights .last{margin-top:auto;padding:16px}
 #insights>.wide{margin-top:14px}
+}
+
+/* Press: every control sinks in while held. Uses `scale` so hover lifts (transform) are left alone */
+:is(button,summary,a.btn,a.pill,.side-nav a,.me-pick,[role=button],[role=option]):active:not(:disabled){scale:.94;translate:0 1px;filter:brightness(.9);box-shadow:inset 0 3px 8px #0006!important;transition:scale 60ms,translate 60ms,filter 60ms}
+:is(.officer-card,.signin,.signout,.side-nav a,.wide):active:not(:disabled){scale:.975}
+
+/* Screens at 100% scaling: draw the admin at 1.25x so it matches a laptop set to 125%, which it was designed on.
+   Screen heights are divided by the same figure, and the breakpoints above are widened to match. */
+@media screen and (min-width:1600px) and (max-resolution:1.05dppx){
+html{zoom:1.25;--z:1.25}
+.shell,.login-wrap{min-height:calc(100vh / 1.25)}
+.sidebar{height:calc(100vh / 1.25)}
+iframe{height:calc(80vh / 1.25)}
+#pdfDlg{height:calc(90vh / 1.25)}
+.qlist{max-height:min(380px,48vh)}
+.bell-menu{max-height:min(480px,60vh)}
+#filterTrack select::picker(select){max-height:min(320px,40vh)}
+body[data-page=me] .content>#mePage{min-height:calc(100vh / 1.25 - 84px);height:calc(100dvh / 1.25 - 84px)}
+body[data-page=log] .content>#logPage{min-height:48vh}
+body[data-page=log] .main{height:calc(100dvh / 1.25)}
+#insights .donut{width:min(100%,240px,25.6vh)}
+#insights .donut b{font-size:clamp(24px,3.2vh,38px)}
+}
+
+/* Quick Insights is one fitted card: the ring takes only the height left over, and nothing scrolls */
+@media screen and (min-width:1201px){
+.content>#insights{overflow:hidden}
+#insights>.donut{flex:1 1 0;min-height:60px;max-height:190px;width:auto;height:auto;aspect-ratio:1;align-self:center;margin:auto}
+#insights>.donut>div{width:78%;height:auto;aspect-ratio:1}
+#insights>.donut b{font-size:26px}
+#insights .last{padding:10px 12px}
+#insights>.wide{margin-top:10px}
 }

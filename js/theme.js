@@ -15,3 +15,5 @@ document.addEventListener("DOMContentLoaded",()=>{apply(root.dataset.theme);
   try{localStorage.setItem(KEY,t)}catch(e){}
   apply(t)})});
 })();
+/* iPhones only show the pressed state when a touch listener exists */
+document.addEventListener("touchstart",()=>{},{passive:true});

@@ -362,3 +362,8 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Dark mode is now the inverse of light mode: the content takes the light sidebar's wine, the sidebar takes the pale page colour, and wine headers and primary buttons turn pale with wine text. Fixed the boxed search field. `admin-dark.css?v=6`.
 - Dark mode: near-black ground under deep wine panels; card headers are wine with a gold line instead of pale. `admin-dark.css?v=7`.
 - Admin Quick Insights: the ring grows and spare height is shared out, so the card is filled. `admin.css?v=107`. No database change.
+- Dark mode Quick Insights ring is visible again: pale band (`var(--wine)` in `js/donut.js`) around a centre matching the card. `donut.js?v=2`, `admin-dark.css?v=8`.
+- Dark mode restyled: frosted dark burgundy panels on black, neutral borders and text instead of pink; the ring band is burgundy so the gold shows while it spins (`--ring`). `admin-dark.css?v=9`, `admin.js?v=84`, `donut.js?v=3`.
+- Admin buttons, sidebar links and officer cards sink in when pressed. `admin.css?v=108`, `theme.js?v=2`. No database change.
+- Admin on 100% screens 1600px and wider is drawn at 1.25x, to match the 125% laptop it was designed on (end of `css/admin.css`; height-based breakpoints widened). If you add a `vh` height or a height breakpoint, add its scaled form there. `admin.css?v=109`, `admin.js?v=85`.
+- Admin Quick Insights never scrolls: the ring shrinks to the height left. `admin.css?v=110`.

@@ -4,7 +4,7 @@
   let armed = true, frame = 0, last = "";
   document.getElementById("reload").addEventListener("click", () => { armed = true; });
   const draw = (value, turn) => {
-    donut.style.background = `conic-gradient(from ${turn}deg,#650d2b ${value}%,#e8b86a 0)`;
+    donut.style.background = `conic-gradient(from ${turn}deg,var(--ring,var(--wine)) ${value}%,#e8b86a 0)`;
     last = donut.style.background;
     pct.textContent = Math.round(value) + "%";
   };

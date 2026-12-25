@@ -2,26 +2,26 @@
 @media screen{
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))){color-scheme:dark}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body{background:#4b071d;color:#fff}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))){--wine:#650d2b;--ink:#e2d7e0;--muted:#bcb5ba;--line:#85324d;--paper:#5b0c26}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))){--wine:#650d2b;--ink:#e1d9df;--muted:#bcb5ba;--line:#482831;--paper:#330e18}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body{background:var(--paper);color:var(--ink)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) button,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) select,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) input{color:inherit}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) a{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) a{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .i{fill:none;stroke:currentColor}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar{color:#fff;background:linear-gradient(#4b071d 55%,#4b071de0 70%,#3a0516f2),url("../assets/admin-building.webp") left 62%/auto 45% no-repeat,#4b071d}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .side-nav a{color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .side-nav a.active{background:linear-gradient(90deg,#d28a18,#7a3a1c)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .side-note,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-chip{border-color:#85324d26;background:#4b071d99}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .avatar{background:#650e2a;color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .side-note,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-chip{border-color:#48283126;background:#4b071d99}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .avatar{background:#3c101c;color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .logout{background:none;color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .hero::before{background:url("../assets/admin-building.webp") center 35%/cover}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .round{border-color:var(--line);background:#650e2ad9}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .search{background:#650e2ae6;border-color:var(--line)}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .round{border-color:var(--line);background:#3c101cd9}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .search{background:#3c101ce6;border-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .search input{background:none}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) kbd{background:var(--paper)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell b{background:#d91f3a;color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .av{background:#4b071d}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .filters,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .panel,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stat{background:#650e2af0;border-color:#85324d}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack select{border-color:var(--line);background:#650e2a}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .filters,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .panel,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stat{background:#3c101cf0;border-color:#482831}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack select{border-color:var(--line);background:#3c101c}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .div{background:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .link{background:none}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .tile{color:#fff;background:var(--c,var(--wine))}
@@ -29,7 +29,7 @@ html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stat small{color:v
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .trend{color:var(--c)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .trend svg{fill:none;stroke:currentColor}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .trend .area{stroke:none;fill:currentColor}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .c1{--c:#eda9bf}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .c1{--c:#d1c5c9}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .c2{--c:#e6c389}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .c3{--c:#abedd0}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .c4{--c:#a086e0}
@@ -38,22 +38,22 @@ html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pill.out{border-co
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pill.solid,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pill.selected,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #listView.selected,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #gridView.selected{background:var(--wine);color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) th,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) td{border-bottom-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) th{background:var(--paper)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) tbody tr:hover{background:#5f0d27}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .person-initials{background:#570c24;color:#f09ab5}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .grade-pill,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .st,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .demo-pill{background:#580c25;color:#f09ab5}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .st.Active{background:#700f2f;color:#a9edcb}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .st.Retired{background:#5c4823;color:#ecd2a6}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) tbody tr:hover{background:#370f19}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .person-initials{background:#300d16;color:#ecdfe3}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .grade-pill,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .st,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .demo-pill{background:#310d17;color:#ecdfe3}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .st.Active{background:#441220;color:#a9edcb}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .st.Retired{background:#3f3118;color:#ecd2a6}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ab a{border-color:var(--line)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pages button{border-color:var(--line);background:#650e2a}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pages button{border-color:var(--line);background:#3c101c}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pages button.on{background:var(--wine);color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-card{border-color:var(--line);color:inherit}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .person-info small{color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .donut>div{background:#650e2a}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .donut>div{background:#3c101c}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .leg i{background:var(--wine)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .leg i.g{background:#5c4723}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .leg i.g{background:#3f3018}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .last{background:var(--paper)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) footer{color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .btn{border-color:var(--line);background:#650e2a}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .btn{border-color:var(--line);background:#3c101c}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .btn-primary{background:var(--wine);color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) dt{color:var(--muted)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #top{background:var(--wine);color:#fff}
@@ -67,45 +67,45 @@ html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .lside{color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .lside .service{color:#f0c778}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .lside .nbrand .rule{background:#d9a552}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .lside .notice{border-color:#d9a55266;background:#0000001f}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .login-card{background:#620d29f2;border-color:#85324d}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .login-card h1{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .login-card{background:#3a0f1bf2;border-color:#482831}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .login-card h1{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .login-card .sub{color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .field{background:#650e2a;border-color:var(--line)}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .field{background:#3c101c;border-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .field input{background:none}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .field:focus-within{border-color:var(--wine)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .field button,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #forgot{background:none;color:inherit}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #forgot{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #forgot{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .signin{color:#fff;background:linear-gradient(#84102f,#5b0620)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .signin.busy::before{border-color:#85324d55;border-top-color:#85324d}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .signin.busy::before{border-color:#48283155;border-top-color:#482831}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .cardfoot{border-top-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .cardfoot>*{color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #msg{color:#e79490}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #msg{color:#c4b4b3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .nbrand{color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .nbrand i{background:#c4962a}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .onwine{background:#4b071d}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #hello svg{fill:none;stroke:#abedd0}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #hello p{color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #hello strong{color:#f09ab5}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .login-card{background:#640e29d9;border-color:#85324da6}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #hello strong{color:#ecdfe3}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .login-card{background:#3b101bd9;border-color:#482831a6}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage h1{color:#dcdcde}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .sub,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .view p{color:#c3bfc3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .field{border-color:#0000001a}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .field:focus-within{border-color:var(--wine)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .signin{background:var(--wine)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage button:focus-visible,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage input[type=checkbox]:focus-visible{outline-color:#650d2b66}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage #forgot,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .link{background:none;color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage #forgot,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .link{background:none;color:#ecdfe3}
 @media(any-hover:hover) and (any-pointer:fine){
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .signin:hover{background:#7a1337}
 }
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #rmsg{color:#e79490}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #rmsg{color:#c4b4b3}
 @media(prefers-reduced-transparency:reduce){
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .login-card{background:#640e29}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .login-card{background:#3b101b}
 }
 @media(prefers-contrast:more){
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .login-card{background:#650e2a}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .login-card{background:#3c101c}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stage .field{border-color:#1d1d1f}
 }
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .qlist{background:#650e2a;border-color:var(--line)}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .qlist{background:#3c101c;border-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .qlist .opt[aria-selected=true]{background:var(--paper)}
 @media(any-hover:hover) and (any-pointer:fine){
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .qlist .opt:hover{background:var(--paper)}
@@ -118,142 +118,142 @@ html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #tbl th,html[data-t
 @media screen and (min-width:1201px){
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #directory>.foot{border-top-color:var(--line)}
 }
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body:not([data-page=overview]) .hero{background:#650e2a;border-bottom-color:#c4962a}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body:not([data-page=overview]) .hero{background:#3c101c;border-bottom-color:#c4962a}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu{color:inherit;background:none}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .am-who small{color:var(--muted)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .face{background:#3b2a35;color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .crumbs a{color:var(--ink)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .crumbs span{color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #profile .btn-line{border-color:var(--wine);color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #profile .btn-line{border-color:var(--wine);color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #profile .btn-primary{background:var(--wine);border-color:var(--wine)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #profile .btn[aria-pressed=true]{background:var(--wine);color:#fff}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .profile-hero,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pcard{background:#650e2a;border-color:var(--line)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .who-info h1{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .profile-hero,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pcard{background:#3c101c;border-color:var(--line)}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .who-info h1{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .who-info .meta{color:var(--muted)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .figures{border-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .figures div+div{border-left-color:var(--line)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .figures b{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .figures b{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .figures small{color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ring>div{background:#650e2a}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ring b{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ring>div{background:#3c101c}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ring b{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ring small{color:var(--muted)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pcard.ring-card .body>.ptable{border-top-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dot{background:var(--wine)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dot.g{background:#5c4723}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dot.g{background:#3f3018}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pdf-grid figure+figure{border-left-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pdf-grid figure:nth-child(n+3){border-top-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pdf-grid button{background:none}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pdf-grid button:hover{background:#5f0d27}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pdf-grid button:hover{background:#370f19}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .fold{background:var(--wine);color:#fff}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .fold em{background:#650e2a26}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .fold em{background:#3c101c26}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ptable th,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ptable td{border-bottom-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ptable tr>*+*{border-left-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ptable th{background:var(--paper)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ptable tbody tr:hover{background:#5f0d27}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ptable tbody tr:hover{background:#370f19}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ptable tr:focus-visible{outline-color:var(--wine)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) tr.can:not(.rec) .cell::after{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) tr.can:not(.rec) .cell::after{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .copy{background:none;color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .copy:hover{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .copy:hover{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .copy.done{color:#a9edcb}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chips span,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chips button{border-color:var(--line);background:#650e2a}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chips span,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chips button{border-color:var(--line);background:#3c101c}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chips button{background:var(--wine);color:#fff}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .records .tog{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .records .tog{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .records small{color:var(--muted)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .records .detail>td{background:var(--paper)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pdf{background:#c62828;color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .none{color:var(--muted)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #pdfDlg::backdrop{background:#2a000f99}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #registerTools summary{color:#f09ab5}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-menu{background:#650e2a;border-color:var(--line)}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #registerTools summary{color:#ecdfe3}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-menu{background:#3c101c;border-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-menu h3{background:var(--wine);color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-menu h4{background:var(--paper);border-bottom-color:var(--line);color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .note-row,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sub-row{border-bottom-color:var(--line);background:#650e2a;color:inherit}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .note-row:hover,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sub-row:hover{background:#5f0d27}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .note-row b{background:#580c25;color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .note-row,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sub-row{border-bottom-color:var(--line);background:#3c101c;color:inherit}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .note-row:hover,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sub-row:hover{background:#370f19}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .note-row b{background:#310d17;color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sub-row small,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sub-row em{color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sub-row.unread{background:#5a0c26}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sub-row.unread{background:#330e18}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .search.pulse{border-color:#c4962a}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chead{background:var(--wine);color:#fff}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chead em{background:#650e2a26}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ptitle h2{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chead em{background:#3c101c26}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ptitle h2{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .ptitle p{color:var(--muted)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .profile-hero::after{background:url(../assets/admin-building.webp) center/cover}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .figures div{border-left-color:#85324d}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pdf-grid i{border-color:var(--wine);color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .figures div{border-left-color:#482831}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pdf-grid i{border-color:var(--wine);color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #infoDlg::backdrop{background:#2a000f99}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sk{background:linear-gradient(90deg,#700f2f 25%,#5c0d26 50%,#700f2f 75%) 0 0/200% 100%}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .signout{border-color:#85324d59;background:#650e2a14;color:#fff}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .signout:hover{background:#650e2a;color:#f09ab5}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .signout:focus-visible{outline-color:#85324d}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-list.is-grid{background:#700f2f}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-card{background:#650e2a;border-color:#85324d}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sk{background:linear-gradient(90deg,#441220 25%,#350e18 50%,#441220 75%) 0 0/200% 100%}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .signout{border-color:#48283159;background:#3c101c14;color:#fff}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .signout:hover{background:#3c101c;color:#ecdfe3}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .signout:focus-visible{outline-color:#482831}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-list.is-grid{background:#441220}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-card{background:#3c101c;border-color:#482831}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-card:hover{border-color:var(--wine)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-card:focus-visible{outline-color:#c4962a}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .oc-post{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .oc-post{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .oc-mda{color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .oc-facts{border-top-color:var(--line);background:#5f0d27}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .oc-facts{border-top-color:var(--line);background:#370f19}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .oc-facts>span{border-left-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .oc-facts small{color:var(--muted)}
 @media screen{
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .filters,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stat,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .content>#insights{border-color:#0000000d}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .filters{background:#650e2acc}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .filters{background:#3c101ccc}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack select{border-color:transparent;background-color:#7676801a}
 }
 @media screen and (any-hover:hover) and (any-pointer:fine){
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack select:hover{background-color:#7676802b}
 }
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .oc-flag{background:#700f2f;color:#b0edcb}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .oc-flag.miss{background:#5c4a23;color:#edd0a9}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .oc-flag{background:#441220;color:#b0edcb}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .oc-flag.miss{background:#3f3218;color:#edd0a9}
 @supports (appearance:base-select){
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack select:open{background-color:#650e2a;border-color:var(--wine)}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack select:open{background-color:#3c101c;border-color:var(--wine)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack select:focus-visible{outline-color:var(--wine)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack select::picker-icon{border-color:currentColor}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack select::picker(select){background:#650e2a;border-color:var(--line)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack option::checkmark{color:#f09ab5}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack option:hover,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack option:focus-visible{background:#580c25}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack option:checked{background:#580c25;color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack select::picker(select){background:#3c101c;border-color:var(--line)}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack option::checkmark{color:#ecdfe3}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack option:hover,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack option:focus-visible{background:#310d17}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack option:checked{background:#310d17;color:#ecdfe3}
 }
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dv-bar>a.btn{color:#fff}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dv-tabs{background:#700f2f}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dv-tabs{background:#441220}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dv-tabs button{background:none}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dv-tabs button[aria-pressed=true]{background:var(--wine);color:#fff}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #docView iframe{border-color:var(--line);background:#650e2a}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dv-page{background:#650e2a}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #docView iframe{border-color:var(--line);background:#3c101c}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dv-page{background:#3c101c}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dv-page+.dv-page{border-top-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #meForm>label input{border-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-photo label:focus-within{outline-color:var(--wine)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-face{background:#3b2a35;color:#fff}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu.todo::after,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu.verified::after,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) button.av.todo::after,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) button.av.verified::after{border-color:#85324d;color:#fff}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu.todo::after,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu.verified::after,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) button.av.todo::after,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) button.av.verified::after{border-color:#482831;color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu.todo::after,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) button.av.todo::after{background:#b86e00}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu.verified::after,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) button.av.verified::after{background:#1d7a46}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-record{border-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-record.ok b{color:#a7eac5}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-figs b{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-figs b{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-figs small{color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-card h3{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-card h3{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-card dl>div{border-top-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-card dt{color:var(--muted)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-cam{background:#0007;color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-pick:hover .me-cam{background:#000b}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-lab{background:#650e2a}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-lab{background:#3c101c}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-tile small,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-tile span{color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-tile b{color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-tile b{color:#ecdfe3}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-card p{color:var(--muted)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-bar{background:#700f2f}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-bar{background:#441220}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-bar i{background:var(--wine)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-line li{border-top-color:#85324d}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-line li{border-top-color:#482831}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-line li.past{border-color:var(--wine)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-line small{color:var(--muted)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-row{border-top-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-row small{color:var(--muted)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-check i{background:#b86e00;color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-check.ok i{background:#1d7a46}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #mePage.loading .me-face,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #mePage.loading input,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #mePage.loading #meEmail{color:transparent;background:#700f2f}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #mePage.loading .me-face,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #mePage.loading input,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #mePage.loading #meEmail{color:transparent;background:#441220}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #mePage.loading input::placeholder{color:transparent}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-check i.sk{background:#700f2f}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-skills i{background:rgba(109,31,46,.08);color:#f09ab5}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-check i.sk{background:#441220}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .me-skills i{background:rgba(109,31,46,.08);color:#ecdfe3}
 @media screen{
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=me],html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=me] .main{background:#700f2f}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=me],html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=me] .main{background:#441220}
 }
 @media screen{
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #mePage .me-side,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #mePage .me-tile,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #mePage .me-card{border-color:transparent}
@@ -267,28 +267,28 @@ html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table small{co
 @media screen{
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-scroll{border-color:var(--line)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table th,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table td{border-right-color:var(--line)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table thead th{background:#5b0c26}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table thead th{background:#330e18}
 }
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-in{--ink:#b0eecd;--tint:#700f2f}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-out{--ink:#bdc3ca;--tint:#560c24}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-search{--ink:#94b2e8;--tint:#590c25}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-open{--ink:#b2eaef;--tint:#700f2f}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-doc{--ink:#edd2aa;--tint:#5c4923}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-print{--ink:#c499e3;--tint:#590c25}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-self{--ink:#e997ba;--tint:#5a0c25}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-in{--ink:#b0eecd;--tint:#441220}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-out{--ink:#bdc3ca;--tint:#2f0d16}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-search{--ink:#94b2e8;--tint:#320d17}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-open{--ink:#b2eaef;--tint:#441220}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-doc{--ink:#edd2aa;--tint:#3f3118}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-print{--ink:#c499e3;--tint:#310d17}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .k-self{--ink:#c8b9bf;--tint:#320d17}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table td.log-acts[class*=" k-"]{background:var(--tint)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .log-acts span{color:var(--ink)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .log-table .log-empty{color:var(--muted,#bfb8bb)}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=log],html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=log] .main{background:#700f2f}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=log] .content>#logPage{background:#650e2a}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu{background:#650e2a;border-color:#85324d}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=log],html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=log] .main{background:#441220}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body[data-page=log] .content>#logPage{background:#3c101c}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu{background:#3c101c;border-color:#482831}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu:hover{border-color:var(--wine)}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .nbrand .gov{color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .nbrand .service{color:#f0c778}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar{background:linear-gradient(#4b071d 48%,#4b071db3 66%,#4b071d59),url("../assets/admin-building.webp") left bottom/auto 50% no-repeat,#4b071d}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .side-note{background:#4b071d59}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .side-note,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .signout{background:#5a1029d9;border-color:#85324d3d}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .signout:hover{background:#650e2a}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .side-note,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .signout{background:#5a1029d9;border-color:#4828313d}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .signout:hover{background:#3c101c}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar{color:#4b071d;background:linear-gradient(#f6ecef 48%,#f6ecefd9 66%,#f6ecef80),url("../assets/admin-building.webp") left bottom/auto 50% no-repeat,#f6ecef}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .nbrand,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .nbrand .gov,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .side-nav a{color:#4b071d}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .nbrand .service{color:#8a5a08}
@@ -297,26 +297,25 @@ html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .side-nav 
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .side-note,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .signout{color:#4b071d;background:#fffffff0;border-color:#4b071d33;box-shadow:0 8px 20px #1c000a26}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .sidebar .signout:hover{color:#fff;background:#4b071d}
 
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))){--paper:#1c0910;--line:#8c3a57;--wine:#f3cdd9;--ink:#fff;--muted:#e6c6d1}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body{background:#4b071d}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .panel,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stat,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .filters,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .content>#insights{background-color:#5d0f2a;border:1px solid #93405d;box-shadow:0 10px 26px #1c000a59}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-card{background-color:#6b1634;border:1px solid #a34e6b}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack select,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pill:not(.solid):not(.selected),html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .round:not(.av),html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .search,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pages button{background-color:#6f1a37;border:1px solid #a8566f;color:#fff}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))){--paper:#140509;--line:#3b1b26;--wine:#c2486a;--ring:#8f1537;--ink:#f4edef;--muted:#b9a6ac}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .main,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .content{background-color:#0a0507}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body{background-image:radial-gradient(60% 50% at 85% 0%,#5a0c2355,#0000 70%),radial-gradient(50% 55% at 20% 100%,#4b071d66,#0000 70%);background-attachment:fixed}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .main,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .content{background-color:transparent}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .topbar{border-color:#ffffff14}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body:not([data-page=overview]) .hero{background-color:#12070bcc;border-color:#ffffff14}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .panel,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stat,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .filters,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .content>#insights,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pcard,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-card{background-color:#3d0a1a8c;border:1px solid #ffffff17;box-shadow:0 14px 34px #0009,inset 0 1px 0 #ffffff12;-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%)}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-card{background-color:#48101f99}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-menu,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .qlist{background-color:#1d0a10f2;border-color:#ffffff1f;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #filterTrack select,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pill:not(.solid):not(.selected),html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .round:not(.av),html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .search,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pages button{background-color:#ffffff0d;border:1px solid #ffffff1f;color:#f4edef}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .search input{background:transparent;border:0}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) table th{background-color:#741d3b;color:#fff}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) table td,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) table th{border-color:#8c3a57}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .last{background-color:#6b1634;border:1px solid #93405d}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .leg i.g{background:#e8b86a}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pill.solid,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pill.selected,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #listView.selected,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #gridView.selected,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pages button.on,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .btn-primary,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #profile .btn-primary,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #profile .btn[aria-pressed=true],html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chips button,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dv-tabs button[aria-pressed=true],html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #top,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chead,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-menu h3{background-color:#f6ecef;border-color:#f6ecef;color:#4b071d}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chead *,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-menu h3 *{color:#4b071d}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .main,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .content{background-color:#12060a}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .topbar{border-color:#3a1422}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) body:not([data-page=overview]) .hero{background-color:#1c0910;border-color:#4a1a2b}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .panel,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .stat,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .filters,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .content>#insights{background-color:#3a0a19;border-color:#6d2a41;box-shadow:0 12px 30px #000a}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-card{background-color:#47101f;border-color:#7a344b}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) table th{background-color:#220710}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) table td,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) table th{border-color:#5c2034}
-html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chead,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-menu h3{background-color:#5f0f2a;border-bottom:2px solid #d9a552;color:#fff}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) table th{background-color:#00000059;color:#fff}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) table td,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) table th{border-color:#ffffff14}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .last{background-color:#00000040;border:1px solid #ffffff14}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .leg i{background:#8f1537;box-shadow:0 0 0 1px #ffffff40}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .leg i.g{background:#e8b86a;box-shadow:none}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pill.solid,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pill.selected,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #listView.selected,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #gridView.selected,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .pages button.on,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .btn-primary,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #profile .btn-primary,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #profile .btn[aria-pressed=true],html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chips button,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .dv-tabs button[aria-pressed=true],html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #top{background-color:#7d1232;border-color:#a8324f;color:#fff}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chead,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-menu h3{background-color:#00000066;border-bottom:1px solid #d9a552;color:#fff}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .chead *,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-menu h3 *{color:#fff}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .content>#insights .donut>div{background:#220810}
 
 }
