@@ -361,3 +361,4 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Dark mode contrast: deeper page, raised panels with visible borders, lighter controls and brighter wine accents. `admin-dark.css?v=5`.
 - Dark mode is now the inverse of light mode: the content takes the light sidebar's wine, the sidebar takes the pale page colour, and wine headers and primary buttons turn pale with wine text. Fixed the boxed search field. `admin-dark.css?v=6`.
 - Dark mode: near-black ground under deep wine panels; card headers are wine with a gold line instead of pale. `admin-dark.css?v=7`.
+- Admin Quick Insights: the ring grows and spare height is shared out, so the card is filled. `admin.css?v=107`. No database change.
