@@ -370,3 +370,7 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Dark mode: the Log panel is deep black. `admin-dark.css?v=10`.
 - Dark mode Log: the ground around the panel and the panel itself are black too. `admin-dark.css?v=11`.
 - Dark mode: bell and theme buttons have a solid backing so they show over the photo. `admin-dark.css?v=12`.
+- Admin, IT Officers grid view (dark mode): the area behind the officer cards is now black; the cards keep their wine colour.
+- Dark mode: the officers table header is solid, so scrolling rows no longer show through it. `admin-dark.css?v=14`.
+- Admin bell button: circular outline, fills wine on hover and while open. `admin.css?v=111`.
+- Admin theme and profile buttons: wine hover to match the bell. `admin.css?v=112`, `admin-dark.css?v=15`.

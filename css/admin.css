@@ -903,3 +903,23 @@ body[data-page=log] .main{height:calc(100dvh / 1.25)}
 #insights .last{padding:10px 12px}
 #insights>.wide{margin-top:10px}
 }
+
+/* Bell button: a circle like the theme button, filling wine on hover and while its list is open. */
+@media screen{
+body .bell-wrap>button.bell{border:1px solid var(--line);border-radius:50%;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+body .bell-wrap>button.bell[aria-expanded=true]{background:#650d2b;border-color:#650d2b;color:#fff}
+body .bell-wrap>button.bell:focus-visible{outline:2px solid #c4962a;outline-offset:2px}
+}
+@media screen and (any-hover:hover){
+body .bell-wrap>button.bell:hover{background:#650d2b;border-color:#650d2b;color:#fff}
+}
+
+/* Theme and profile buttons: the same wine hover as the bell. */
+@media screen{
+body #themeBtn,body .admin-menu{cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+body #themeBtn:focus-visible,body .admin-menu:focus-visible{outline:2px solid #c4962a;outline-offset:2px}
+}
+@media screen and (any-hover:hover){
+body #themeBtn:hover,body .admin-menu:hover{background:#650d2b;border-color:#650d2b;color:#fff}
+body .admin-menu:hover .am-who :is(b,small){color:#fff}
+}

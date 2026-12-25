@@ -334,3 +334,20 @@ html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #logPage thead th{b
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #themeBtn,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-wrap>button{background-color:#000000d9;border:1px solid #ffffff8c;color:#fff;box-shadow:0 4px 14px #0009}
 html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #themeBtn:hover,html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .bell-wrap>button:hover{background-color:#7d1232}
 }
+
+/* IT Officers grid: black ground behind the cards. The cards are solid so they keep their wine colour on it. */
+@media screen{
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-list.is-grid{background:#000}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .officer-list.is-grid .officer-card{background-color:#490f1f}
+}
+
+/* Officers table: solid header, so rows scrolling underneath do not show through (same behaviour as light mode). */
+@media screen{
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) #tbl thead th{background-color:#16060b}
+}
+
+/* Profile button hover in dark mode, matching the bell and theme buttons. */
+@media screen and (any-hover:hover){
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu:hover{background-color:#7d1232;border-color:#a8324f;color:#fff}
+html[data-theme="dark"]:is(.signed,:has(#app:not([hidden]))) .admin-menu:hover .am-who :is(b,small){color:#fff}
+}
