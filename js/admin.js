@@ -130,6 +130,57 @@
       card(many(7,i=>`<div class="me-check"><i class="sk"></i>${skl(90+i*23%70+"px")}</div>`))+
       card(`<p>${skl("90px")}</p><div class="chips">${[130,110,140,170,90,160,150,120,130].map(w=>`<span class="sk" style="width:${w}px">&nbsp;</span>`).join("")}</div>`)+`</div>`;
   }
+  // Coming up: public holidays and birthdays. Islamic dates follow the calendar estimate, so they read "expected".
+  const day=(y,m,d)=>new Date(y,m-1,d);
+  function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,n=h+l-7*Math.floor((a+11*h+22*l)/451)+114;return day(y,Math.floor(n/31),n%31+1);}
+  function holidays(from,to){
+    const out=[];
+    for(let y=from.getFullYear();y<=to.getFullYear();y++){
+      [[1,1,"New Year’s Day"],[5,1,"Workers’ Day"],[6,12,"Democracy Day"],[8,20,"Isese Day (Oyo)"],[10,1,"Independence Day"],[12,25,"Christmas Day"],[12,26,"Boxing Day"]].forEach(([m,d,t])=>out.push([t,day(y,m,d)]));
+      const e=easter(y);out.push(["Good Friday",day(y,e.getMonth()+1,e.getDate()-2)],["Easter Monday",day(y,e.getMonth()+1,e.getDate()+1)]);
+    }
+    try{
+      const hijri=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric"});
+      for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1)){
+        const p=hijri.formatToParts(d),get=k=>+p.find(x=>x.type===k).value,key=get("month")+"/"+get("day"),t={"10/1":"Eid al-Fitr","12/10":"Eid al-Adha","3/12":"Eid-el-Maulud"}[key];
+        if(t)out.push([t+" (expected)",new Date(d)]);
+      }
+    }catch(e){}
+    return out.filter(x=>x[1]>=from&&x[1]<=to);
+  }
+  // Next time this date of birth comes round, today included
+  function birthday(dob,from){
+    const m=/^\d{4}-(\d\d)-(\d\d)/.exec(String(dob||""));if(!m)return null;
+    const d=day(from.getFullYear(),+m[1],+m[2]);if(d<from)d.setFullYear(d.getFullYear()+1);return d;
+  }
+  function comingUp(r,milestones){
+    const t=new Date(),today=day(t.getFullYear(),t.getMonth()+1,t.getDate()),ahead=n=>day(t.getFullYear(),t.getMonth()+1,t.getDate()+n);
+    const items=holidays(today,ahead(90)).map(([n,d])=>[n,d,"holiday"]),mine=birthday(r.dob,today);
+    if(mine)items.push(["Your birthday",mine,"birthday"]);
+    rows.forEach(o=>{if(rowId(o)===rowId(r))return;const d=birthday(o.dob,today);if(d&&d<=ahead(30))items.push([`${fullName(o)}’s birthday`,d,"birthday"]);});
+    milestones.forEach(([n,d])=>items.push([n,new Date(d),"service"]));
+    const when=d=>{const n=Math.round((d-today)/864e5);if(n<=0)return "today";if(n===1)return "tomorrow";if(n<61)return `in ${n} days`;const mo=Math.floor(n/30.4375),y=Math.floor(mo/12);return y?`in ${y} yr ${mo%12} mo`:`in ${mo} mo`;};
+    return items.sort((a,b)=>a[1]-b[1]).map(([n,d,k])=>`<div class="me-row ${k}"><span>${esc(n)}<small>${esc(longDate(d))}</small></span><b>${when(d)}</b></div>`).join("");
+  }
+  // One line icon per skill on the form's list; anything else (older records) gets the plain chip icon
+  const SKILL_ICON={
+    "Software development":"M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
+    "Web development":"M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18",
+    "Artificial Intelligence":"M10 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM18 3v5M15.5 5.5h5",
+    "Database management":"M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0",
+    "Networking":"M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",
+    "Systems administration":"M4 4h16v7H4zM4 13h16v7H4zM8 7.5h.01M8 16.5h.01M12 7.5h5M12 16.5h5",
+    "Cloud computing":"M7 19h10a4 4 0 00.5-7.97A6 6 0 006 9.5 4.8 4.8 0 007 19z",
+    "Cyber security":"M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5",
+    "Hardware repair & maintenance":"M14.500 6a4 4 0 005 5l-9 9a2.100 2.100 0 01-3-3l9-9M14.500 6a4 4 0 014-3l-2 3 2 2 3-2a4 4 0 01-2 5",
+    "Data analysis":"M4 3v18h17M9 17v-5M13.500 17V8M18 17v-8",
+    "Graphic design / Multimedia":"M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4",
+    "GIS":"M12 21s7-6.200 7-11.500a7 7 0 00-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 100-5 2.500 2.500 0 000 5z",
+    "Technical support / Helpdesk":"M4 14v-2a8 8 0 0116 0v2M4 13h3v6H4zM17 13h3v6h-3zM18.500 19c0 2-3 2.500-6 2.500",
+    "Project management":"M8 5H5v16h14V5h-3M8 3h8v4H8zM8.500 14l2.500 2.500 4.500-5",
+    "Data entry / Digitisation":"M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"
+  };
+  const skillIcon=k=>`<svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="${SKILL_ICON[k]||"M6 6h12v12H6zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"}"/></svg>`;
   // An outlook on the linked record: only what the form beside it does not already say
   function showRecord(r){
     const box=$("meData");
@@ -147,7 +198,7 @@
     if(end>now)next.push(["Retirement",end]);
     const checks=[["Passport photograph",safeUrl(r.passport_link)],["Career documents",safeUrl(r.career_documents_link),r.career_documents_link],["Qualification documents",safeUrl(r.qualification_documents_link),r.qualification_documents_link],["Qualifications",list(r.academic_qualifications).length],["ICT skills",list(r.ict_skills).length],["Trainings",has(r.trainings)],["Projects",has(r.projects)]];
     const done=checks.filter(c=>c[1]).length,score=Math.round(done/checks.length*100);
-    const chips=list(r.ict_skills).map(k=>`<span>${esc(k)}</span>`).join("")||"<p>No skills recorded.</p>";
+    const skills=list(r.ict_skills).map(k=>`<li><i>${skillIcon(k)}</i>${esc(k)}</li>`).join("");
     box.innerHTML=`<div class="me-tiles">`+
       tile(r.grade_level||"—","Grade level",r.department||r.mda||"")+
       tile(start?span(now-start):"—","In service",start?"since "+longDate(r.first_appt_date):"")+
@@ -155,9 +206,9 @@
       tile(end?span(end-now):"—","Until retirement",longDate(r.expected_retirement))+`</div>`+
       card("Career journey",`<div class="me-bar" role="img" aria-label="${Math.round(pct)}% of service completed"><i style="width:${pct}%"></i></div><p>${Math.round(pct)}% of your service completed</p><ol class="me-line">${steps.map(([t,d])=>`<li class="${at(d)<=now?"past":""}"><b>${esc(longDate(d))}</b><small>${t}</small></li>`).join("")}</ol>`)+
       `<div class="me-grid">`+
-      card("Coming up",next.map(([t,d])=>`<div class="me-row"><span>${t}<small>${esc(longDate(d))}</small></span><b>in ${span(d-now)}</b></div>`).join("")||"<p>No dates to show.</p>")+
+      card("Coming up",`<div class="me-next" tabindex="0">${comingUp(r,next)||"<p>No dates to show.</p>"}</div>`,"next")+
       card(`Record health <em>${score}%</em>`,checks.map(([t,ok,u])=>`<div class="me-check${ok?" ok":""}"><i>${ok?"✓":"!"}</i>${u&&ok?`<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`:t+(ok?"":" missing")}</div>`).join(""))+
-      card("ICT strengths",`<p><b>${esc(has(r.ict_years)?r.ict_years:"—")}</b> years in ICT</p><div class="chips">${chips}</div>`)+`</div>`;
+      card("ICT strengths",`<p><b>${esc(has(r.ict_years)?r.ict_years:"—")}</b> years in ICT</p><div class="me-next" tabindex="0">${skills?`<ul class="me-skills">${skills}</ul>`:"<p>No skills recorded.</p>"}</div>`,"next")+`</div>`;
   }
   // Square 256px JPEG, so a large phone photo never goes up as it is
   async function squarePhoto(file){
@@ -261,8 +312,8 @@
   function listSkeleton(){
     const bar=w=>`<i class="sk" style="width:${w}%"></i>`;
     viewMode=viewFor(pageOf());
-    const cols=COLS.filter(c=>shown.has(c[0]));
-    $("tbl").innerHTML="<thead><tr>"+cols.map(c=>`<th>${esc(c[1])}</th>`).join("")+'<th>Actions</th></tr></thead><tbody aria-hidden="true">'+Array.from({length:12},(_,i)=>"<tr>"+`<td>${bar(55+i*13%35)}</td>`.repeat(cols.length+1)+"</tr>").join("")+"</tbody>";
+    const cols=tableCols();
+    $("tbl").innerHTML="<thead><tr>"+cols.map(c=>`<th data-k="${c[0]}">${esc(c[1])}</th>`).join("")+'<th>Actions</th></tr></thead><tbody aria-hidden="true">'+Array.from({length:12},(_,i)=>"<tr>"+cols.map(([k])=>`<td${k==="status"?' class="c-status"':""}>${bar(55+i*13%35)}</td>`).join("")+`<td>${bar(55+i*13%35)}</td>`+"</tr>").join("")+"</tbody>";
     $("officers").innerHTML=Array.from({length:12},(_,i)=>`<span class="officer-card loading" aria-hidden="true"><span class="oc-head"><i class="sk oc-photo"></i><span class="oc-who">${bar(75+i*7%20)}${bar(50+i*11%30)}${bar(65+i*5%25)}${bar(70)}</span></span><span class="oc-facts"><span>${bar(60)}</span><span>${bar(75)}</span></span></span>`).join("");
     $("tableWrap").hidden=viewMode!=="list";$("officers").classList.toggle("is-grid",viewMode==="grid");$("listView").classList.toggle("selected",viewMode==="list");$("gridView").classList.toggle("selected",viewMode==="grid");
     STAT_IDS.forEach(id=>$(id).innerHTML='<i class="sk stat-sk"></i>');
@@ -285,9 +336,11 @@
   addEventListener("resize",fit);
   function photo(r,cls="person-photo"){return safeUrl(r.passport_link)?`<img class="${cls}" src="${esc(r.passport_link)}" alt="Passport photograph" loading="lazy">`:`<span class="${cls} person-initials">${esc((r.surname||fullName(r)||"O").slice(0,1)+(r.first_name||r.second_name||"").slice(0,1))}</span>`;}
   function actions(r){const u="#o/"+encodeURIComponent(r.ref||r.id||""),doc=[r.career_documents_link,r.qualification_documents_link].find(safeUrl);return `<td class="ab"><a href="${u}" title="View">👁</a><a href="${u}" data-print title="Print profile">⎙</a>${doc?`<a href="${esc(doc)}" target="_blank" rel="noopener" title="Open document">📄</a>`:""}</td>`;}
-  function renderTable(items,start){const cols=COLS.filter(c=>shown.has(c[0]));let html="<thead><tr>"+cols.map(([k,label])=>`<th data-k="${k}">${esc(label)} ${sort.key===k?(sort.dir===1?"↑":"↓"):""}</th>`).join("")+"<th>Actions</th></tr></thead><tbody>";
+  // Photo next to Name shows as one "Name" column, on screen as in print (the key stays "name", so sorting works)
+  function tableCols(){const cols=COLS.filter(c=>shown.has(c[0])),at=cols.findIndex((c,i)=>c[0]==="photo"&&cols[i+1]?.[0]==="name");if(at>=0)cols.splice(at,2,["name","Name",1,true]);return cols;}
+  function renderTable(items,start){const cols=tableCols();let html="<thead><tr>"+cols.map(([k,label])=>`<th data-k="${k}">${esc(label)} ${sort.key===k?(sort.dir===1?"↑":"↓"):""}</th>`).join("")+"<th>Actions</th></tr></thead><tbody>";
     if(!items.length)html+=`<tr><td colspan="${cols.length+1}" class="empty-state"><b>No officers found</b>Try adjusting or clearing your filters.</td></tr>`;
-    else html+=items.map((r,i)=>`<tr data-ref="${esc(encodeURIComponent(r.ref||r.id||""))}">`+cols.map(([k])=>{if(k==="sn")return `<td>${start+i+1}</td>`;if(k==="photo")return `<td>${photo(r,"table-photo")}</td>`;if(k==="status")return `<td><span class="st ${status(r)}">${status(r)}</span></td>`;if(k==="grade_level")return `<td><span class="grade-pill inline">${esc(value(r,k)||"—")}</span></td>`;if(k.endsWith("_link"))return `<td>${safeUrl(r[k])?`<a href="${esc(r[k])}" target="_blank" rel="noopener" class="subtle-link">Open ↗</a>`:"—"}</td>`;return `<td>${esc(value(r,k)||"—")}</td>`;}).join("")+actions(r)+"</tr>").join("")+`<tr class="filler" aria-hidden="true">${"<td></td>".repeat(cols.length+1)}</tr>`;
+    else html+=items.map((r,i)=>`<tr data-ref="${esc(encodeURIComponent(r.ref||r.id||""))}">`+cols.map(([k,,,withPhoto])=>{if(k==="sn")return `<td>${start+i+1}</td>`;if(withPhoto)return `<td><span class="who">${photo(r,"table-photo")}<span>${esc(value(r,k)||"—")}</span></span></td>`;if(k==="photo")return `<td>${photo(r,"table-photo")}</td>`;if(k==="status")return `<td class="c-status"><span class="st ${status(r)}">${status(r)}</span></td>`;if(k==="grade_level")return `<td><span class="grade-pill inline">${esc(value(r,k)||"—")}</span></td>`;if(k.endsWith("_link"))return `<td>${safeUrl(r[k])?`<a href="${esc(r[k])}" target="_blank" rel="noopener" class="subtle-link">Open ↗</a>`:"—"}</td>`;return `<td>${esc(value(r,k)||"—")}</td>`;}).join("")+actions(r)+"</tr>").join("")+`<tr class="filler" aria-hidden="true">${cols.map(([k])=>k==="status"?`<td class="c-status"></td>`:"<td></td>").join("")}<td></td></tr>`;
     $("tbl").innerHTML=html;$("tableWrap").hidden=viewMode!=="list";$("officers").classList.toggle("is-grid",viewMode==="grid");$("listView").classList.toggle("selected",viewMode==="list");$("gridView").classList.toggle("selected",viewMode==="grid");
   }
   function renderCards(items){$("officers").innerHTML=items.length?items.map(r=>{
@@ -297,7 +350,25 @@
     const flag=(label,v)=>{const ok=safeUrl(v),say=`${label} documents ${ok?"uploaded":"missing"}`;return `<i class="oc-flag${ok?"":" miss"}" title="${say}"><span aria-hidden="true">${ok?"✓":"!"} ${label}</span><span class="sr">${say}</span></i>`;};
     return `<a class="officer-card" href="#o/${encodeURIComponent(r.ref||r.id||"")}"><span class="oc-head">${photo(r,"oc-photo")}<span class="oc-who"><b title="${esc(fullName(r))}">${esc(fullName(r))}</b><span class="oc-post" title="${esc(r.designation||"")}">${esc(r.designation||"")}</span><span class="oc-mda" title="${esc(r.mda||"")}">${esc(r.mda||"")}</span><span class="oc-flags">${flag("Career",r.career_documents_link)}${flag("Qualifications",r.qualification_documents_link)}</span></span>${demo}</span><span class="oc-facts">${fact("GL",String(r.grade_level||"").replace(/^GL\s*/i,""))}${fact("ID",r.staff_id)}</span></a>`;
   }).join(""):`<div class="empty-state"><b>No officers found</b>Try adjusting or clearing your filters.</div>`;}
-  function spark(id,count){const pts=Array.from({length:14},(_,i)=>{const t=Date.now()-(13-i)*864e5;return count(filtered.filter(r=>Date.parse(r.submitted_at)<=t));});const max=Math.max(1,...pts),d=pts.map((v,i)=>`${i?"L":"M"}${(i*90/13).toFixed(1)} ${(32-v/max*28).toFixed(1)}`).join("");$(id+"S").innerHTML=`<path class="area" d="${d}V34H0Z"/><path d="${d}"/>`;const now=pts[13],was=pts[6];$(id+"T").textContent=was&&now!==was?`↑ ${((now-was)/was*100).toFixed(1)}%`:"";}
+  // Smooth line through the points that never dips or overshoots between them, so it cannot show counts that did not happen
+  function curve(p){
+    const n=p.length,sl=p.slice(1).map((q,i)=>(q[1]-p[i][1])/(q[0]-p[i][0]));
+    const m=p.map((_,i)=>{if(!i)return sl[0];if(i===n-1)return sl[n-2];const a=sl[i-1],b=sl[i];return a*b<=0?0:2*a*b/(a+b);});
+    return p.reduce((d,q,i)=>{if(!i)return `M${q[0].toFixed(1)} ${q[1].toFixed(1)}`;const a=p[i-1],h=(q[0]-a[0])/3;return d+`C${(a[0]+h).toFixed(1)} ${(a[1]+m[i-1]*h).toFixed(1)} ${(q[0]-h).toFixed(1)} ${(q[1]-m[i]*h).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`;},"");
+  }
+  // Running total from just before the first submission to now (at most the last 90 days)
+  function spark(id,count){
+    const now=Date.now(),upTo=t=>count(filtered.filter(r=>Date.parse(r.submitted_at)<=t));
+    const first=Math.min(now,...filtered.map(r=>Date.parse(r.submitted_at)).filter(Number.isFinite));
+    const span=Math.min(90*864e5,Math.max(36e5,(now-first)*1.15));
+    const pts=Array.from({length:12},(_,i)=>upTo(now-span+i*span/11)),max=Math.max(1,...pts);
+    // Keep only the points where the total changes, then stretch them across the box: one long sweep instead of flat steps
+    const rise=pts.map((v,i)=>[i,v]).filter(([i,v])=>!i||v!==pts[i-1]),end=rise[rise.length-1][0]||1;
+    if(rise.length<2)rise.push([end,pts[0]]);
+    const d=curve(rise.map(([i,v])=>[i*90/end,32-v/max*28]));
+    $(id+"S").innerHTML=`<path class="area" d="${d}L90 34H0Z"/><path d="${d}"/>`;
+    const total=pts[11],was=upTo(now-7*864e5);$(id+"T").textContent=was&&total!==was?`↑ ${((total-was)/was*100).toFixed(1)}%`:"";
+  }
   function renderInsights(){const n=filtered.length,a=filtered.filter(r=>status(r)==="Active").length,p=n?Math.round(a/n*100):0;$("donut").style.background=`conic-gradient(#650d2b ${p}%,#e8b86a 0)`;$("pct").textContent=p+"%";$("nA").textContent=a.toLocaleString();$("nR").textContent=(n-a).toLocaleString();
     const last=rows.map(r=>r.submitted_at).filter(Boolean).sort().pop();$("lastSub").textContent=last?new Date(last).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"—";
     spark("statOfficers",l=>l.length);spark("statMdas",l=>new Set(l.map(r=>r.mda)).size);spark("statRecent",l=>new Set(l.map(r=>r.grade_level)).size);spark("statPhotos",l=>l.filter(hasDoc).length);
@@ -315,11 +386,17 @@
     const since=seenAt(),n=rows.filter(r=>Date.parse(r.submitted_at)>since).length;
     $("bellN").hidden=!n;$("bellN").textContent=n>99?"99+":n;
   }
+  // The bell's holiday list: the next four within 90 days
+  function holidayNotes(){
+    const t=new Date(),today=day(t.getFullYear(),t.getMonth()+1,t.getDate()),next=holidays(today,day(t.getFullYear(),t.getMonth()+1,t.getDate()+90)).sort((a,b)=>a[1]-b[1]).slice(0,4);
+    const when=d=>{const n=Math.round((d-today)/864e5);return n===0?"Today":n===1?"Tomorrow":`in ${n} days`;};
+    return next.length?`<h4>Coming holidays</h4>${next.map(([n,d])=>`<div class="holiday-row"><span><b>${esc(n)}</b><small>${esc(longDate(d))}</small></span><em>${when(d)}</em></div>`).join("")}`:"";
+  }
   function openBell(open){
     const menu=$("bellMenu");menu.hidden=!open;$("bell").setAttribute("aria-expanded",open);if(!open)return;
     const since=seenAt(),recent=[...rows].filter(r=>r.submitted_at).sort((a,b)=>Date.parse(b.submitted_at)-Date.parse(a.submitted_at)).slice(0,8),notes=alerts();
     menu.innerHTML=`<h3>Updates</h3>`+(notes.length?`<h4>Needs attention</h4>${notes.map((a,i)=>`<button type="button" class="note-row" data-alert="${i}"><span>${a.label}</span><b>${a.ids.size}</b></button>`).join("")}`:"")+
-      `<h4>Recent submissions</h4>`+(recent.length?recent.map(r=>`<a class="sub-row${Date.parse(r.submitted_at)>since?" unread":""}" href="#o/${encodeURIComponent(rowId(r))}">${photo(r,"table-photo")}<span><b>${esc(fullName(r))}</b><small>${esc(r.mda||"")}</small></span><em>${ago(r.submitted_at)}</em></a>`).join(""):'<p class="none">No submissions yet.</p>');
+      holidayNotes()+`<h4>Recent submissions</h4>`+(recent.length?recent.map(r=>`<a class="sub-row${Date.parse(r.submitted_at)>since?" unread":""}" href="#o/${encodeURIComponent(rowId(r))}">${photo(r,"table-photo")}<span><b>${esc(fullName(r))}</b><small>${esc(r.mda||"")}</small></span><em>${ago(r.submitted_at)}</em></a>`).join(""):'<p class="none">No submissions yet.</p>');
     menu.notes=notes;
     localStorage.setItem(SEEN,new Date().toISOString());renderBell();
   }
@@ -387,6 +464,8 @@
     const rest=ok?Math.max(0,left):0,pct=ok&&served+rest>0?Math.round(served/(served+rest)*100):0;
     return `<div class="ring" role="img" aria-label="${ok?pct+"% of service completed":"Service dates not set"}" style="background:conic-gradient(var(--wine) ${pct}%,#e8b86a 0)"><div><b>${ok?pct+"%":"—"}</b><small>served</small></div></div><table class="ptable"><tbody><tr><th scope="row"><i class="dot"></i>Served</th><td>${ok?Math.floor(served)+" yrs":"—"}</td></tr><tr><th scope="row"><i class="dot g"></i>Remaining</th><td>${ok?Math.floor(rest)+" yrs":"—"}</td></tr></tbody></table>`;
   }
+  // Scalloped blue tick shown beside an active officer's name
+  const SEAL='<svg class="seal" viewBox="0 0 24 24" role="img" aria-label="Active officer"><title>Active officer</title><g fill="#1d9bf0"><circle cx="12" cy="12" r="8"/><circle cx="19.00" cy="12.00" r="4"/><circle cx="16.95" cy="16.95" r="4"/><circle cx="12.00" cy="19.00" r="4"/><circle cx="7.05" cy="16.95" r="4"/><circle cx="5.00" cy="12.00" r="4"/><circle cx="7.05" cy="7.05" r="4"/><circle cx="12.00" cy="5.00" r="4"/><circle cx="16.95" cy="7.05" r="4"/></g><path d="M7.8 12.2l2.9 2.9 5.6-5.8" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const PDF_LOGO='<svg class="pdf-logo" viewBox="0 0 48 58" aria-hidden="true"><path d="M6 0h26l16 16v36a6 6 0 01-6 6H6a6 6 0 01-6-6V6a6 6 0 016-6z" fill="#c62828"/><path d="M32 0l16 16H36a4 4 0 01-4-4z" fill="#f4b4b4"/><text x="24" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="DM Sans,Arial,sans-serif">PDF</text></svg>';
   const pdfTile=(url,title)=>`<figure><button type="button" data-pdf="${esc(url)}" data-title="${title}" title="Preview">${PDF_LOGO}<span>${title}</span><i>View</i></button><a href="${esc(url)}" target="_blank" rel="noopener" title="Open in a new tab" aria-label="Open ${title} in a new tab">${svg(ICON.open)}</a></figure>`;
   function skeleton(){
@@ -414,7 +493,7 @@
     const stat=(n,t)=>`<div><b>${esc(n)}</b><small>${t}</small></div>`;
     $("profile").innerHTML=
       `<div class="profile-back"><div class="ptitle"><nav class="crumbs" aria-label="Breadcrumb"><a href="#overview" aria-label="Dashboard">${svg(ICON.home)}</a><span>›</span><a href="#officers">Officers</a><span>›</span><span aria-current="page">${esc(fullName(r))}</span></nav><h2>Officer Profile</h2><p>Personnel record and professional information</p></div><a class="btn btn-line" href="#officers">${svg(ICON.back)}Back to officers</a><button class="btn btn-primary" id="profilePrint">${svg(ICON.print)}Print profile</button></div>`+
-      `<div class="profile-hero">${photo(r,"photo")}<div class="who-info"><h1>${esc(fullName(r))} <span class="st ${status(r)}">${svg(ICON.check)}${status(r)}</span></h1><p>${svg(ICON.job)}<b>${esc(r.designation||"—")}</b></p><p>${svg(ICON.home)}${esc(r.mda||"—")}</p><p class="meta"><span>${svg(ICON.file)}Ref: ${esc(r.ref||"—")}${has(r.ref)?copyBtn(r.ref):""}</span><span>${svg(ICON.cal)}Submitted ${esc(longDate(r.submitted_at)||"—")}</span></p></div><div class="figures">${stat(r.grade_level||"—","Grade level")}${stat(service==null?"—":service,"Years in service")}${stat(has(r.ict_years)?r.ict_years:"—","Years in ICT")}${stat(left>0?Math.floor(left):"—","Years to retire")}</div></div>`+
+      `<div class="profile-hero">${photo(r,"photo")}<div class="who-info"><h1>${esc(fullName(r))} ${status(r)==="Active"?SEAL:`<span class="st ${status(r)}">${status(r)}</span>`}</h1><p>${svg(ICON.job)}<b>${esc(r.designation||"—")}</b></p><p>${svg(ICON.home)}${esc(r.mda||"—")}</p><p class="meta"><span>${svg(ICON.file)}Ref: ${esc(r.ref||"—")}${has(r.ref)?copyBtn(r.ref):""}</span><span>${svg(ICON.cal)}Submitted ${esc(longDate(r.submitted_at)||"—")}</span></p></div><div class="figures">${stat(r.grade_level||"—","Grade level")}${stat(service==null?"—":service,"Years in service")}${stat(has(r.ict_years)?r.ict_years:"—","Years in ICT")}${stat(left>0?Math.floor(left):"—","Years to retire")}</div></div>`+
       `<div class="masonry"><div class="col">`+
       card("Personal &amp; Contact","user",table(line("Gender",r.gender,{icon:"user"})+line("Born",has(r.dob)?longDate(r.dob)+age:"",{icon:"cal"})+line("Marital",r.marital_status,{icon:"ring"})+line("Origin",[r.lga_origin,r.state_origin].filter(Boolean).join(", "),{icon:"pin"})+line("Phone",r.phone,{html:phone,copy:true,icon:"phone"})+line("Email",r.official_email,{html:mail,copy:true,icon:"mail"})))+
       card("ICT Profile","ict",`<table class="ptable records"><tbody>${[["Skills",skills.join(", "),skills.length],["Trainings",r.trainings],["Projects",r.projects],["Remarks",r.remarks]].map(([t,v,n])=>record(t,has(v)?v:"—",n,[[t,has(v)?v:"None recorded"]])).join("")}</tbody></table>`,`<em>${skills.length} skills</em>`,"grow")+
@@ -520,15 +599,15 @@
   $("profile").addEventListener("click",profileClick);
   $("profile").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("tr.can")){e.preventDefault();showRow(e.target);}});
   new ResizeObserver(()=>fitProfile()).observe($("profile"));
-  const pageOf=()=>{const h=location.hash.slice(1);return h.startsWith("o/")?"profile":["officers","register","me"].includes(h)?h:"overview";};
+  const pageOf=()=>{const h=location.hash.slice(1);return h.startsWith("o/")?"profile":["officers","register","me","log"].includes(h)?h:"overview";};
   // Officers opens as photo cards, the other pages as a table
   const viewFor=p=>p==="officers"?"grid":"list";
-  function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register","me"].includes(hash)?hash:"overview";const dashboard=page!=="profile";document.body.dataset.page=page;["directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);["overview","insights"].forEach(id=>$(id).hidden=page!=="overview");$("directoryTitle").textContent=only?only.label:page==="register"?"Register":"IT Officers";$("filterTrack").parentElement.hidden=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));const rec=rows.find(r=>String(r.ref||r.id||"")===ref);if(rec)localStorage.setItem(LAST,ref);profile(rec);}}
+  function renderRoute(){const hash=location.hash.slice(1),isProfile=hash.startsWith("o/"),page=isProfile?"profile":["officers","register","me","log"].includes(hash)?hash:"overview";const dashboard=page!=="profile";document.body.dataset.page=page;["directory","registerTools"].forEach(id=>$(id).hidden=!dashboard);["overview","insights"].forEach(id=>$(id).hidden=page!=="overview");$("directoryTitle").textContent=only?only.label:page==="register"?"Register":"IT Officers";$("filterTrack").parentElement.hidden=!dashboard;$("profile").hidden=dashboard;$("pageName").textContent=isProfile?"Officer profile":page[0].toUpperCase()+page.slice(1);document.querySelectorAll(".side-nav a").forEach(a=>a.classList.toggle("active",a.dataset.page===(isProfile?"officers":page)));if(isProfile){const ref=decodeURIComponent(hash.slice(2));const rec=rows.find(r=>String(r.ref||r.id||"")===ref);if(rec)localStorage.setItem(LAST,ref);profile(rec);}}
   // Printed register: ruled A4 landscape pages with a fixed number of rows; unused rows stay blank so every page is full
   const PRINT_ROWS=19,PRINT_W={sn:3,who:20,photo:4,name:17,mda:20,department:14,designation:14,grade_level:6,status:6,gender:6,staff_id:10,phone:10};
   function buildPrint(){
     $("printSheet")?.remove();document.body.classList.remove("print-register");
-    if($("app").hidden||pageOf()==="profile"||!rows.length)return null;
+    if($("app").hidden||["profile","log"].includes(pageOf())||!rows.length)return null;
     const data=listed(),cols=COLS.filter(c=>shown.has(c[0]));
     // Photo next to Name prints as one "Name" column
     const at=cols.findIndex((c,i)=>c[0]==="photo"&&cols[i+1]?.[0]==="name");if(at>=0)cols.splice(at,2,["who","Name"]);

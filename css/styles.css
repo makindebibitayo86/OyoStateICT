@@ -108,7 +108,7 @@ footer.site{margin-top:auto;background:linear-gradient(0deg,#4a1220 0%,#5e1927 1
 .tab:first-child{border-radius:9px 0 0 9px}
 .tab:last-child{border-right:0;border-radius:0 9px 9px 0}
 .tab .n{width:26px;height:26px;border-radius:50%;border:1.5px solid #a8868f;display:grid;place-items:center;font-size:.8rem;font-weight:700;flex-shrink:0;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
-@media(hover:hover) and (pointer:fine){.tab:not(.locked):not([aria-selected=true]):hover{background:var(--tint);color:var(--wine)}}
+@media(any-hover:hover) and (any-pointer:fine){.tab:not(.locked):not([aria-selected=true]):hover{background:var(--tint);color:var(--wine)}}
 .tab:not(.locked):not([aria-selected=true]):active{background:#f1dfe3}
 .tab.ok{color:var(--wine)}
 .tab.ok .n{background:var(--wine);border-color:var(--wine);color:#fff;font-size:0}
@@ -335,7 +335,7 @@ body:has(dialog[open]){overflow:hidden}
 .passport-drop u{color:var(--wine);font-weight:600}
 .passport-drop small{font-size:.8rem;color:var(--muted);margin-top:4px}
 .passport-drop:focus-visible{border-color:var(--wine);background:var(--tint);outline:none}
-@media (hover:hover) and (pointer:fine){.passport-drop:hover{border-color:var(--wine);background:var(--tint)}}
+@media (any-hover:hover) and (any-pointer:fine){.passport-drop:hover{border-color:var(--wine);background:var(--tint)}}
 .passport-drop.is-over{border-color:var(--wine);border-style:solid;background:#f3e3e7}
 .passport-camera{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:.86rem;color:var(--muted)}
 
@@ -471,7 +471,7 @@ nav.site.solo .navlink{white-space:nowrap}
 .pp-stage .btn,.pp-stage .passport-drop{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .pp-stage .btn{transition:transform 160ms var(--ease-out),background-color 160ms ease}
 .pp-stage .btn:active{transform:scale(.97)}
-@media (hover:none){.pp-stage .btn.ghost:hover{background:none}}
+@media (any-hover:none){.pp-stage .btn.ghost:hover{background:none}}
 
 /* Photo card: photo on the left, status, file and the two buttons together beside it. */
 .pp-stage .document-preview--photo{flex:1;gap:32px;padding:18px 28px 18px 18px;border-radius:10px;align-items:center}

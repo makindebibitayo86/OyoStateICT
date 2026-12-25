@@ -787,3 +787,12 @@ body[data-page=me] .main>.content>#mePage{margin-top:0}
 #tbl .ab a:last-child{margin-right:0}
 /* Verified-style tick beside the officer's name */
 .who-info h1 .seal{flex:none;width:16px;height:16px;margin-left:-4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* Log page: empty for now */
+#logPage{display:none}
+body[data-page=log] .content>:not(#logPage){display:none!important}
+body[data-page=log] .content>#logPage{display:block;grid-column:1/-1;min-height:60vh;padding:18px 20px}
+#logPage h2{margin:0}
+/* Holidays in the bell */
+.holiday-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}
+.holiday-row b,.holiday-row small{display:block}
+.holiday-row small,.holiday-row em{color:var(--muted,#6f6469);font-size:12px;font-style:normal;white-space:nowrap}
