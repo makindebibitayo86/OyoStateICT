@@ -850,3 +850,8 @@ body[data-page=log] .content>#logPage{background:#fff;box-shadow:0 10px 28px rgb
 /* Officer cards: four to a row on computer screens, with a slimmer photo when space is tight */
 @media screen and (min-width:1180px){.officer-list.is-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media screen and (min-width:1180px) and (max-width:1439px){.oc-head>.oc-photo{width:52px;height:68px}.oc-head>.demo-pill{width:52px}.oc-flag{padding:0 4px;font-size:10px}}
+/* Profile button: a visible pill, styled like the search box; the tick moves in with the photo */
+.admin-menu{padding:3px 14px 3px 3px;background:#fff;border:1px solid #d9c8d1;border-radius:40px;box-shadow:0 4px 14px #35142318}
+.admin-menu:hover{border-color:var(--wine)}
+.admin-menu.todo::after,.admin-menu.verified::after{left:25px;bottom:1px}
+@media screen and (max-width:600px){.admin-menu{padding-right:3px}}

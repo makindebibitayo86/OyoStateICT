@@ -353,3 +353,4 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin Log: tinted backdrop behind the panel, as on My profile. `admin.css?v=102`.
 - Admin card view shows 60 officers a page so the rows fill evenly; tables stay at 50. Switching view goes back to page 1. `admin.js?v=83`.
 - Admin Officers cards: four per row on screens 1180px and wider. `admin.css?v=103`.
+- Admin top bar: the profile button has a visible pill outline. `admin.css?v=104`.
