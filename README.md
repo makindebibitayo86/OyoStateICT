@@ -392,3 +392,4 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin My profile, dark mode: name and role boxes use a wine shade instead of grey (`admin-dark.css?v=21`). No database change.
 - Admin My profile: photo, name and role moved up; register box and save button kept at the bottom (`admin.css?v=127`). No database change.
 - Admin My profile: photo, name and role set a little lower (`admin.css?v=128`). No database change.
+- Fixed the built-in crest (`js/crest-data.js?v=8`, `festive.js?v=7`): its white ribbon was missing, so the motto was unreadable on dark backgrounds. Rebuilt from `assets/crest.png`. No database change.
