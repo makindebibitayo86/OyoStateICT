@@ -568,12 +568,19 @@ nav.site.solo .navlink{white-space:nowrap}
 .career-echo .document-preview__actions .btn{min-height:44px}
 }
 
-/* Footer brand: packed tighter so it stays inside its own column and never crowds the link columns */
-footer.site .fbrand{min-width:0;padding-right:32px}
-footer.site .fbrand .brandwrap,footer.site .fbrand .brand{gap:9px}
-footer.site .fbrand .crest img{height:44px}
-footer.site .fbrand .brand .itlogo{height:46px}
-footer.site .fbrand .brand .sep{min-height:30px}
-footer.site .fbrand .brand .tag{font-size:9px;letter-spacing:.08em}
-footer.site .fbrand .brand .tag span:first-child{letter-spacing:.03em}
-@media(max-width:980px){footer.site .fbrand{padding-right:0}}
+/* Footer columns: even gaps, last column ends flush with the right edge of the bottom line */
+@media(min-width:981px){
+  footer.site .in .fgrid{grid-template-columns:max-content repeat(3,max-content);justify-content:space-between;column-gap:32px}
+  footer.site .fbrand{padding-right:0}
+  footer.site .fbrand p{max-width:34ch}
+}
+
+/* Press-in feel: buttons sit slightly raised and sink when pressed. translate/scale leave existing transforms alone */
+:is(button,.btn,nav.site.solo .navlink){touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:translate .08s ease,scale .08s ease,box-shadow .08s ease,background-color .16s ease,filter .16s ease}
+body .btn:not(:disabled),body nav.site.solo .navlink{box-shadow:0 3px 0 rgba(53,13,24,.35),0 5px 10px rgba(53,13,24,.14)}
+body .btn.ghost:not(:disabled){box-shadow:0 3px 0 rgba(53,13,24,.16)}
+body :is(button,.btn):not(:disabled):active,body nav.site.solo .navlink:active{translate:0 2px;scale:.97;transform:none}
+body .btn:not(:disabled):active,body nav.site.solo .navlink:active{box-shadow:inset 0 3px 6px rgba(0,0,0,.28)}
+body .tab:active{translate:0;scale:1}
+body .tab:not(.locked):active{box-shadow:inset 0 3px 8px rgba(53,13,24,.28)}
+@media(prefers-reduced-motion:reduce){body :is(button,.btn,.navlink):active{translate:0;scale:1}}

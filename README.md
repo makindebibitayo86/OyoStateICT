@@ -394,4 +394,6 @@ Table `admin_log` (`supabase/migrations/admin_log.sql`), shown on the admin Log 
 - Admin My profile: photo, name and role set a little lower (`admin.css?v=128`). No database change.
 - Fixed the built-in crest (`js/crest-data.js?v=8`, `festive.js?v=7`): its white ribbon was missing, so the motto was unreadable on dark backgrounds. Rebuilt from `assets/crest.png`. No database change.
 - Header text now matches the admin sign-in: white "Oyo State Government" with gold "Public / Civil Service" centred below (`styles.css?v=108`). No database change.
-- Footer brand packed tighter so it stays clear of the link columns (`styles.css?v=109`). No database change.
+- Footer brand is the same size as the navbar brand and stays clear of the link columns (`styles.css?v=111`). No database change.
+- Footer columns spread evenly to the right edge (`styles.css?v=110`). No database change.
+- Press-in feel on the public site buttons (`styles.css?v=112`, `site.js?v=33`). Admin page unchanged. No database change.

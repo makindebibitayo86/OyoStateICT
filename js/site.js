@@ -102,3 +102,6 @@
     if (!choose(location.hash.slice(1))) spy();
   }
 })();
+
+// iPhones only show pressed (:active) styles when a touch listener exists
+document.addEventListener("touchstart", () => {}, {passive: true});
